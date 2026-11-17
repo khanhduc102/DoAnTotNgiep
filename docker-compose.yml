@@ -16,7 +16,8 @@ services:
     volumes:
       - db-data:/var/lib/mysql
     healthcheck:
-      test: ['CMD-SHELL', 'mysqladmin ping -h localhost -u root -p"$$MYSQL_ROOT_PASSWORD" --silent']
+      # Ping qua TCP: khi MySQL còn khởi tạo lần đầu, server tạm chỉ nghe socket nên chưa tính là sẵn sàng
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 --protocol=tcp -u root -p"$$MYSQL_ROOT_PASSWORD" --silent']
       interval: 5s
       timeout: 5s
       retries: 30
