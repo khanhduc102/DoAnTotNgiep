@@ -1,0 +1,289 @@
+// Schema DUCHOME - bám theo sơ đồ lớp hệ thống (Hình 1.45) và ERD (Hình 1.46 - 1.48)
+// Tên bảng đặt snake_case số nhiều bằng @@map vì MySQL trên Windows tự đổi tên bảng về chữ thường.
+// Mọi thay đổi cấu trúc bảng đi qua `prisma migrate dev`, không sửa tay trong Workbench.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ===================== ENUM =====================
+
+enum UserRole {
+  TENANT
+  OWNER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  LOCKED
+}
+
+enum RoomStatus {
+  AVAILABLE
+  RENTED
+}
+
+enum RentalRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ContractStatus {
+  ACTIVE
+  TERMINATED
+}
+
+enum InvoiceStatus {
+  UNPAID
+  PAID
+}
+
+enum PostStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// ===================== NGƯỜI DÙNG =====================
+
+model User {
+  id        Int        @id @default(autoincrement())
+  email     String     @unique
+  phone     String
+  password  String
+  fullName  String
+  avatar    String?
+  role      UserRole
+  status    UserStatus @default(ACTIVE)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  properties      Property[]      @relation("PropertyOwner")
+  rentalRequests  RentalRequest[] @relation("RequestTenant")
+  tenantContracts Contract[]      @relation("ContractTenant")
+  ownerContracts  Contract[]      @relation("ContractOwner")
+  reviewedPosts   Post[]          @relation("PostReviewer")
+
+  @@map("users")
+}
+
+// ===================== KHU TRỌ / PHÒNG =====================
+
+model Property {
+  id            Int      @id @default(autoincrement())
+  ownerId       Int
+  name          String
+  address       String
+  province      String
+  district      String
+  ward          String
+  description   String?  @db.Text
+  electricPrice Int
+  waterPrice    Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  owner       User         @relation("PropertyOwner", fields: [ownerId], references: [id])
+  rooms       Room[]
+  serviceFees ServiceFee[]
+
+  // Tìm kiếm phòng theo khu vực (UC-11)
+  @@index([province, district])
+  @@map("properties")
+}
+
+model ServiceFee {
+  id         Int      @id @default(autoincrement())
+  propertyId Int
+  name       String
+  price      Int
+  unit       String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  property Property @relation(fields: [propertyId], references: [id])
+
+  @@map("service_fees")
+}
+
+model Room {
+  id           Int        @id @default(autoincrement())
+  propertyId   Int
+  code         String
+  area         Float
+  price        Int
+  deposit      Int
+  maxOccupants Int
+  status       RoomStatus @default(AVAILABLE)
+  description  String?    @db.Text
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  property       Property        @relation(fields: [propertyId], references: [id])
+  images         RoomImage[]
+  amenities      RoomAmenity[]
+  rentalRequests RentalRequest[]
+  contracts      Contract[]
+  posts          Post[]
+
+  @@unique([propertyId, code])
+  // Tìm kiếm phòng còn trống theo giá, diện tích (UC-11)
+  @@index([status, price])
+  @@index([area])
+  @@map("rooms")
+}
+
+model RoomImage {
+  id        Int      @id @default(autoincrement())
+  roomId    Int
+  url       String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@map("room_images")
+}
+
+model Amenity {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  rooms RoomAmenity[]
+
+  @@map("amenities")
+}
+
+// Bảng nối N-N giữa Room và Amenity
+model RoomAmenity {
+  roomId    Int
+  amenityId Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  room    Room    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  amenity Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([roomId, amenityId])
+  @@map("room_amenities")
+}
+
+// ===================== THUÊ PHÒNG =====================
+
+model RentalRequest {
+  id             Int                 @id @default(autoincrement())
+  roomId         Int
+  tenantId       Int
+  note           String?
+  expectedMoveIn DateTime?           @db.Date
+  status         RentalRequestStatus @default(PENDING)
+  ownerReply     String?
+  respondedAt    DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  room   Room @relation(fields: [roomId], references: [id])
+  tenant User @relation("RequestTenant", fields: [tenantId], references: [id])
+
+  @@map("rental_requests")
+}
+
+model Contract {
+  id           Int            @id @default(autoincrement())
+  code         String         @unique
+  roomId       Int
+  tenantId     Int
+  ownerId      Int
+  startDate    DateTime       @db.Date
+  endDate      DateTime       @db.Date
+  price        Int
+  deposit      Int
+  status       ContractStatus @default(ACTIVE)
+  note         String?
+  terminatedAt DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  room          Room           @relation(fields: [roomId], references: [id])
+  tenant        User           @relation("ContractTenant", fields: [tenantId], references: [id])
+  owner         User           @relation("ContractOwner", fields: [ownerId], references: [id])
+  meterReadings MeterReading[]
+  invoices      Invoice[]
+
+  @@map("contracts")
+}
+
+// ===================== ĐIỆN NƯỚC / HÓA ĐƠN =====================
+
+model MeterReading {
+  id          Int      @id @default(autoincrement())
+  contractId  Int
+  month       Int
+  year        Int
+  electricOld Int
+  electricNew Int
+  waterOld    Int
+  waterNew    Int
+  note        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  contract Contract @relation(fields: [contractId], references: [id])
+
+  @@unique([contractId, month, year])
+  @@map("meter_readings")
+}
+
+model Invoice {
+  id             Int           @id @default(autoincrement())
+  contractId     Int
+  month          Int
+  year           Int
+  roomAmount     Int
+  electricAmount Int
+  waterAmount    Int
+  otherFees      Int           @default(0)
+  totalAmount    Int
+  status         InvoiceStatus @default(UNPAID)
+  paidAt         DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  contract Contract @relation(fields: [contractId], references: [id])
+
+  @@unique([contractId, month, year])
+  @@map("invoices")
+}
+
+// ===================== TIN ĐĂNG =====================
+
+model Post {
+  id           Int        @id @default(autoincrement())
+  roomId       Int
+  title        String
+  description  String?    @db.Text
+  status       PostStatus @default(PENDING)
+  reviewedById Int?
+  rejectReason String?
+  viewCount    Int        @default(0)
+  publishedAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  room       Room  @relation(fields: [roomId], references: [id])
+  reviewedBy User? @relation("PostReviewer", fields: [reviewedById], references: [id])
+
+  // Lọc tin đã duyệt, sắp xếp theo ngày duyệt (UC-11); hàng đợi kiểm duyệt (UC-07)
+  @@index([status, publishedAt])
+  @@map("posts")
+}

@@ -1,0 +1,33 @@
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
+
+// Ngưỡng đọc từ biến môi trường (số nguyên dương), không có thì dùng mặc định
+function limitFromEnv(key, fallback) {
+  const value = Number(process.env[key]);
+  return Number.isInteger(value) && value > 0 ? value : fallback;
+}
+
+const FIFTEEN_MINUTES = 15 * 60 * 1000;
+const ONE_HOUR = 60 * 60 * 1000;
+
+// Đăng nhập: tối đa LOGIN_RATE_LIMIT lần SAI trong 15 phút cho mỗi cặp IP + email (mặc định 10).
+// Đăng nhập đúng không bị tính (skipSuccessfulRequests); vượt ngưỡng -> 429.
+const loginLimiter = rateLimit({
+  windowMs: FIFTEEN_MINUTES,
+  limit: limitFromEnv('LOGIN_RATE_LIMIT', 10),
+  skipSuccessfulRequests: true,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => `${ipKeyGenerator(req.ip)}|${String(req.body?.email ?? '').trim().toLowerCase()}`,
+  message: { message: 'Bạn đã đăng nhập sai quá nhiều lần, vui lòng thử lại sau 15 phút' },
+});
+
+// Đăng ký: tối đa REGISTER_RATE_LIMIT lần trong 1 giờ cho mỗi IP (mặc định 20)
+const registerLimiter = rateLimit({
+  windowMs: ONE_HOUR,
+  limit: limitFromEnv('REGISTER_RATE_LIMIT', 20),
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { message: 'Bạn đã đăng ký quá nhiều lần, vui lòng thử lại sau' },
+});
+
+module.exports = { loginLimiter, registerLimiter };

@@ -1,0 +1,319 @@
+# DUCHOME — Website cho thuê phòng trọ, căn hộ
+
+DUCHOME là đồ án tốt nghiệp: một website cho thuê phòng trọ dùng chung cho 3 vai trò.
+
+- **Người thuê (TENANT):** tìm phòng theo khu vực, giá, diện tích, tiện ích; xem chi tiết; gửi và theo dõi yêu cầu thuê; xem hợp đồng, hóa đơn, công nợ.
+- **Người cho thuê (OWNER):** tạo nhà trọ, phòng, đăng tin; duyệt yêu cầu thuê (hệ thống tự tạo hợp đồng); nhập chỉ số điện nước, lập hóa đơn, ghi nhận thanh toán; xem thống kê doanh thu, công nợ, tỷ lệ lấp đầy.
+- **Quản trị viên (ADMIN):** kiểm duyệt tin đăng, khóa/mở khóa tài khoản, xem thống kê toàn hệ thống.
+
+Hệ thống có 16 use case (UC-01 → UC-16). Báo cáo kiểm thử và bảng truy vết nằm trong [docs/testing](docs/testing).
+
+## Mục lục
+1. [Công nghệ](#1-công-nghệ)
+2. [Chạy nhanh bằng Docker (khuyên dùng)](#2-chạy-nhanh-bằng-docker-khuyên-dùng)
+3. [Chạy môi trường phát triển (không Docker)](#3-chạy-môi-trường-phát-triển-không-docker)
+4. [Tài khoản demo](#4-tài-khoản-demo)
+5. [Biến môi trường](#5-biến-môi-trường)
+6. [Chạy kiểm thử](#6-chạy-kiểm-thử)
+7. [Danh sách API](#7-danh-sách-api)
+8. [Cấu trúc thư mục](#8-cấu-trúc-thư-mục)
+9. [Build production](#9-build-production)
+10. [Bảo mật](#10-bảo-mật)
+11. [Triển khai đám mây (tham khảo)](#11-triển-khai-đám-mây-tham-khảo)
+12. [Xử lý sự cố](#12-xử-lý-sự-cố)
+
+## 1. Công nghệ
+
+| Phần | Công nghệ |
+|---|---|
+| Frontend | React 19, Vite 8, Ant Design 6, React Router 7, Recharts 3 (biểu đồ), dayjs |
+| Backend | Node.js 24, Express 5, Prisma 6.19 (ORM), JWT (jsonwebtoken), bcryptjs, multer (upload ảnh), helmet, express-rate-limit |
+| Database | MySQL 8 |
+| Kiểm thử | Jest 30 + Supertest 7 (database kiểm thử riêng `<tên>_test`) |
+| Đóng gói | Docker Compose: MySQL + backend + nginx phục vụ frontend |
+
+Kiến trúc backend: **Route → Controller → Service → Repository** (thư mục `backend/src`).
+
+## 2. Chạy nhanh bằng Docker (khuyên dùng)
+
+**Yêu cầu:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS) hoặc Docker Engine + Compose v2 (Linux), Git. Không cần cài Node.js hay MySQL.
+
+```bash
+git clone <địa-chỉ-repo> duchome
+cd duchome
+```
+
+1. Tạo file cấu hình từ file mẫu:
+   ```bash
+   cp .env.docker.example .env
+   ```
+   (Windows PowerShell: `Copy-Item .env.docker.example .env`)
+2. Mở `.env` và sửa:
+   - `JWT_SECRET`: dán một chuỗi ngẫu nhiên **ít nhất 32 ký tự**. Có thể sinh bằng `openssl rand -hex 48`, hoặc nếu máy có Node.js: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+   - `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`: đặt mật khẩu riêng, chỉ dùng chữ, số, `-`, `_`.
+   - Mật khẩu demo `SEED_ADMIN_PASSWORD`, `SEED_DEMO_PASSWORD`: nên đổi.
+3. Bật Docker Desktop, rồi dựng và chạy:
+   ```bash
+   docker compose up -d --build
+   ```
+   Lần đầu mất vài phút để tải image và cài thư viện. Backend tự áp migration và tạo dữ liệu mẫu (admin, 2 tài khoản demo, 10 tiện ích).
+4. Mở **http://localhost:8080** và đăng nhập bằng [tài khoản demo](#4-tài-khoản-demo).
+
+Lệnh thường dùng:
+
+| Việc | Lệnh |
+|---|---|
+| Xem trạng thái | `docker compose ps` |
+| Xem log backend | `docker compose logs -f backend` |
+| Dừng (giữ dữ liệu) | `docker compose down` |
+| Dừng và **xóa toàn bộ dữ liệu** (MySQL, ảnh) | `docker compose down -v` |
+| Cập nhật sau khi sửa code | `docker compose up -d --build` |
+
+## 3. Chạy môi trường phát triển (không Docker)
+
+**Yêu cầu:** Node.js **24** trở lên (kèm npm), MySQL **8**, Git.
+
+### 3.1. Backend (cổng 5000)
+```bash
+cd backend
+npm ci
+cp .env.example .env
+```
+Mở `backend/.env` và điền:
+- `DATABASE_URL`: tài khoản MySQL và tên database. Database chưa có sẽ được tạo ở bước migrate; tài khoản cần quyền tạo database.
+- `JWT_SECRET`: chuỗi ngẫu nhiên dài.
+- `SEED_ADMIN_PASSWORD`, `SEED_DEMO_PASSWORD`: mật khẩu demo, ít nhất 8 ký tự.
+
+Xem [bảng biến môi trường](#5-biến-môi-trường). Sau đó chạy:
+```bash
+npx prisma migrate deploy   # tạo bảng theo các migration có sẵn
+npm run prisma:seed         # admin, tài khoản demo, tiện ích (chạy lại không bị trùng)
+npm run dev                 # http://localhost:5000/api — tự khởi động lại khi sửa code
+```
+Kiểm tra: mở http://localhost:5000/api/health, kết quả phải là `{"data":{"server":"ok","db":"ok"}}`.
+
+### 3.2. Frontend (cổng 5173)
+Mở một terminal khác:
+```bash
+cd frontend
+npm ci
+cp .env.example .env        # VITE_API_URL=http://localhost:5000/api
+npm run dev                 # http://localhost:5173
+```
+Frontend phải chạy ở cổng 5173, vì backend chỉ cho phép CORS từ `CLIENT_URL=http://localhost:5173`.
+
+## 4. Tài khoản demo
+
+Seed tạo sẵn 3 tài khoản. Mật khẩu là giá trị bạn đặt trong file `.env`.
+
+| Vai trò | Email | Mật khẩu (biến trong `.env`) | Mặc định trong file mẫu Docker |
+|---|---|---|---|
+| ADMIN | `admin@duchome.local` (`SEED_ADMIN_EMAIL`) | `SEED_ADMIN_PASSWORD` | `Admin-Demo-2026` |
+| OWNER | `owner@duchome.local` | `SEED_DEMO_PASSWORD` | `Demo-Duchome-2026` |
+| TENANT | `tenant@duchome.local` | `SEED_DEMO_PASSWORD` | `Demo-Duchome-2026` |
+
+**Đổi mật khẩu demo khi tài khoản đã được tạo:**
+1. Sửa `SEED_ADMIN_PASSWORD` / `SEED_DEMO_PASSWORD`.
+2. Chạy seed với `SEED_RESET_PASSWORDS=true`:
+   - Docker: đặt `SEED_RESET_PASSWORDS=true` trong `.env` rồi chạy `docker compose up -d`.
+   - Dev: chạy `SEED_RESET_PASSWORDS=true npm run prisma:seed` (PowerShell: `$env:SEED_RESET_PASSWORDS='true'; npm run prisma:seed`).
+3. Đổi xong thì đặt lại `SEED_RESET_PASSWORDS=false`.
+
+Tài khoản TENANT/OWNER khác thì tự đăng ký trên trang `/register`.
+
+## 5. Biến môi trường
+
+**`backend/.env`** (mẫu: `backend/.env.example`):
+
+| Biến | Bắt buộc | Ý nghĩa |
+|---|---|---|
+| `PORT` | | Cổng API (mặc định 5000) |
+| `CLIENT_URL` | Có khi production | Địa chỉ frontend được phép gọi API (CORS); nhiều địa chỉ thì phân tách bằng dấu phẩy |
+| `DATABASE_URL` | Có | `mysql://<user>:<mật khẩu>@<host>:<port>/<database>` |
+| `JWT_SECRET` | Có | Bí mật ký token; **production bắt buộc ≥ 32 ký tự**, nếu không server từ chối khởi động |
+| `JWT_EXPIRES_IN` | Có | Thời hạn token, ví dụ `1d` |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Có (khi seed) | Tài khoản ADMIN |
+| `SEED_DEMO_PASSWORD` | Có (khi seed) | Mật khẩu chung của `tenant@` / `owner@duchome.local` (≥ 8 ký tự) |
+| `NODE_ENV` | | `production` để bật các kiểm tra production |
+| `LOGIN_RATE_LIMIT` | | Số lần đăng nhập **sai** / 15 phút / (IP + email), mặc định 10 |
+| `REGISTER_RATE_LIMIT` | | Số lần đăng ký / giờ / IP, mặc định 20 |
+| `TRUST_PROXY` | | Số reverse proxy đứng trước server (nginx: `1`), để lấy đúng IP |
+| `UPLOAD_DIR` | | Thư mục lưu ảnh (mặc định `backend/uploads`) |
+| `SEED_RESET_PASSWORDS` | | `true`: seed đặt lại mật khẩu admin/demo theo `.env` |
+| `TEST_DATABASE_URL` | | Database cho `npm test`; bỏ trống thì dùng `<tên database>_test` |
+
+**`frontend/.env`** (mẫu: `frontend/.env.example`):
+
+| Biến | Ý nghĩa |
+|---|---|
+| `VITE_API_URL` | Địa chỉ API: `http://localhost:5000/api` khi dev; `/api` khi frontend và API cùng một máy chủ (bản Docker) |
+
+**`.env` ở thư mục gốc** (chỉ dùng cho Docker, mẫu `.env.docker.example`): `WEB_PORT`, `PUBLIC_URL`, `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `SEED_*`, `LOGIN_RATE_LIMIT`, `REGISTER_RATE_LIMIT`.
+
+> Không commit các file `.env`; `.gitignore` đã chặn sẵn. Chỉ commit `*.example`.
+
+## 6. Chạy kiểm thử
+
+```bash
+cd backend
+npm test
+```
+
+- Chạy khoảng 315 ca: API theo 16 use case, kịch bản xuyên suốt, ma trận phân quyền 44 endpoint, bảo mật. Mất khoảng 25 giây.
+- Bộ test **dùng database riêng `<tên database>_test`** (ví dụ `duchome_test`). Mỗi lần chạy, nó tự tạo database, áp migration, xóa sạch dữ liệu và seed lại; **không đụng database thật**. Nếu tên database không kết thúc bằng `_test`, bộ test dừng ngay.
+- Tài khoản MySQL trong `DATABASE_URL` cần quyền tạo database. Muốn dùng database khác thì đặt `TEST_DATABASE_URL`.
+
+Kiểm tra code frontend: `cd frontend && npm run lint && npm run build`.
+
+## 7. Danh sách API
+
+- Mọi API có tiền tố `/api` và trả JSON:
+  - thành công: `{ "data": ... }`
+  - lỗi: `{ "message": "...", "errors": { "<trường>": "..." } }`
+- Gửi token trong header `Authorization: Bearer <token>`.
+- Mã lỗi:
+  - 400: dữ liệu sai
+  - 401: chưa đăng nhập hoặc token sai
+  - 403: không đủ quyền hoặc tài khoản bị khóa
+  - 404: không tồn tại
+  - 409: xung đột trạng thái
+  - 429: vượt giới hạn số lần
+
+| UC | Method | Đường dẫn | Chức năng | Ai được gọi |
+|---|---|---|---|---|
+| — | `GET` | `/api/health` | Kiểm tra server và kết nối database | Công khai |
+| UC-01 | `POST` | `/api/auth/register` | Đăng ký tài khoản TENANT/OWNER | Công khai |
+| UC-02 | `POST` | `/api/auth/login` | Đăng nhập, nhận JWT | Công khai |
+| UC-02 | `GET` | `/api/auth/me` | Người dùng hiện tại | Đã đăng nhập |
+| UC-02 | `GET` | `/api/auth/admin-ping` | Kiểm tra quyền ADMIN | ADMIN |
+| UC-10 | `GET` | `/api/users/me` | Xem hồ sơ | Đã đăng nhập |
+| UC-10 | `PUT` | `/api/users/me` | Sửa họ tên, SĐT, ảnh đại diện (multipart) | Đã đăng nhập |
+| UC-11 | `GET` | `/api/rooms` | Tìm phòng: khu vực, giá, diện tích, tiện ích, sắp xếp, phân trang | Công khai |
+| UC-11 | `GET` | `/api/amenities` | Danh sách tiện ích | Công khai |
+| UC-12 | `GET` | `/api/rooms/:id` | Chi tiết phòng (tăng lượt xem) | Công khai |
+| UC-15 | `POST` | `/api/properties` | Tạo nhà trọ kèm phí dịch vụ | OWNER |
+| UC-15 | `GET` | `/api/properties` | Nhà trọ của tôi | OWNER |
+| UC-15 | `POST` | `/api/rooms` | Tạo phòng kèm ảnh (multipart) | OWNER |
+| UC-16 | `PUT` | `/api/rooms/:id` | Sửa phòng, ảnh | OWNER |
+| UC-16 | `PATCH` | `/api/rooms/:id/status` | Đổi trạng thái phòng | OWNER |
+| UC-16 | `DELETE` | `/api/rooms/:id` | Xóa phòng chưa có lịch sử | OWNER |
+| UC-15 | `POST` | `/api/posts` | Đăng tin (chờ duyệt) | OWNER |
+| UC-16 | `GET` | `/api/posts/mine` | Tin của tôi | OWNER |
+| UC-16 | `PUT` | `/api/posts/:id` | Sửa tin | OWNER |
+| UC-16 | `DELETE` | `/api/posts/:id` | Xóa tin | OWNER |
+| UC-07 | `GET` | `/api/admin/posts` | Hàng đợi kiểm duyệt | ADMIN |
+| UC-07 | `GET` | `/api/admin/posts/:id` | Chi tiết tin cần duyệt | ADMIN |
+| UC-07 | `PATCH` | `/api/admin/posts/:id/approve` | Duyệt tin | ADMIN |
+| UC-07 | `PATCH` | `/api/admin/posts/:id/reject` | Từ chối tin (bắt buộc lý do) | ADMIN |
+| UC-08 | `GET` | `/api/admin/users` | Danh sách, tìm, lọc tài khoản | ADMIN |
+| UC-08 | `PATCH` | `/api/admin/users/:id/lock` | Khóa tài khoản | ADMIN |
+| UC-08 | `PATCH` | `/api/admin/users/:id/unlock` | Mở khóa tài khoản | ADMIN |
+| UC-03 | `POST` | `/api/rental-requests` | Gửi yêu cầu thuê | TENANT |
+| UC-13 | `GET` | `/api/rental-requests/mine` | Yêu cầu của tôi | TENANT |
+| UC-13 | `DELETE` | `/api/rental-requests/:id` | Hủy yêu cầu đang chờ | TENANT |
+| UC-04 | `GET` | `/api/rental-requests/received` | Yêu cầu gửi đến phòng của tôi | OWNER |
+| UC-04 | `PATCH` | `/api/rental-requests/:id/approve` | Duyệt, tự tạo hợp đồng | OWNER |
+| UC-04 | `PATCH` | `/api/rental-requests/:id/reject` | Từ chối (bắt buộc phản hồi) | OWNER |
+| UC-05 | `GET` | `/api/contracts/active` | Hợp đồng hiệu lực kèm chỉ số gần nhất | OWNER |
+| UC-05 | `POST` | `/api/invoices` | Nhập chỉ số, lập hóa đơn | OWNER |
+| UC-05 | `PUT` | `/api/invoices/:id` | Sửa hóa đơn mới nhất chưa thanh toán | OWNER |
+| UC-06 | `GET` | `/api/invoices` | Hóa đơn của các phòng của tôi | OWNER |
+| UC-06 | `PATCH` | `/api/invoices/:id/pay` | Ghi nhận đã thanh toán | OWNER |
+| UC-14 | `GET` | `/api/contracts/mine` | Hợp đồng của tôi | TENANT, OWNER |
+| UC-14 | `GET` | `/api/contracts/:id` | Chi tiết hợp đồng (người trong hợp đồng) | Đã đăng nhập |
+| UC-14 | `GET` | `/api/invoices/mine` | Hóa đơn của tôi, tổng nợ | TENANT |
+| UC-14 | `GET` | `/api/invoices/:id` | Chi tiết hóa đơn (người trong hợp đồng) | Đã đăng nhập |
+| UC-09 | `GET` | `/api/statistics/owner` | Doanh thu, công nợ, lấp đầy, yêu cầu thuê | OWNER |
+| UC-09 | `GET` | `/api/statistics/admin` | Số liệu toàn hệ thống | ADMIN |
+
+"Đã đăng nhập" ở chi tiết hợp đồng/hóa đơn nghĩa là chỉ người thuê và chủ trọ của hợp đồng đó xem được; người khác nhận 404. Ma trận phân quyền đầy đủ (kèm kết quả kiểm thử) ở [docs/testing/bao-cao-kiem-thu.md](docs/testing/bao-cao-kiem-thu.md).
+
+## 8. Cấu trúc thư mục
+
+```
+duchome/
+├── docker-compose.yml          # MySQL + backend + web (nginx)
+├── .env.docker.example         # mẫu cấu hình cho Docker
+├── backend/
+│   ├── Dockerfile
+│   ├── prisma/
+│   │   ├── schema.prisma       # mô hình dữ liệu
+│   │   ├── migrations/         # các migration (không sửa/xóa)
+│   │   └── seed.js             # admin, tài khoản demo, tiện ích
+│   ├── src/
+│   │   ├── server.js           # khởi động server (kiểm tra biến môi trường)
+│   │   ├── app.js              # Express: helmet, CORS, routes, xử lý lỗi
+│   │   ├── config/             # Prisma client, kiểm tra .env
+│   │   ├── routes/             # định nghĩa endpoint + phân quyền
+│   │   ├── controllers/        # nhận request, trả response
+│   │   ├── services/           # nghiệp vụ, kiểm tra dữ liệu
+│   │   ├── repositories/       # truy vấn database (Prisma)
+│   │   ├── middlewares/        # xác thực JWT, upload, giới hạn tốc độ, lỗi
+│   │   └── utils/              # ngày giờ, lỗi, lưu file, transaction
+│   └── tests/                  # Jest + Supertest (setup/, e2e/, ma trận phân quyền)
+├── frontend/
+│   ├── Dockerfile, nginx.conf  # build và phục vụ bằng nginx
+│   └── src/
+│       ├── pages/              # trang theo vai trò: tenant/, owner/, admin/
+│       ├── components/         # thành phần dùng chung theo chức năng
+│       ├── services/           # gọi API (httpClient.js)
+│       ├── context/, routes/   # đăng nhập, phân quyền trang
+│       ├── layouts/, hooks/, config/, utils/
+└── docs/
+    ├── testing/                # báo cáo kiểm thử, bảng truy vết, checklist giao diện
+    └── screenshots/            # ảnh chụp màn hình
+```
+
+## 9. Build production
+
+- **Docker** (mục 2) là bản production hoàn chỉnh:
+  - Backend chạy `NODE_ENV=production`, sau nginx với `TRUST_PROXY=1`.
+  - Frontend là bản build tối ưu, phục vụ bằng nginx.
+  - MySQL không mở cổng ra ngoài.
+- **Không dùng Docker:**
+  - **Frontend:** đặt `VITE_API_URL` là địa chỉ API thật, chạy `npm run build`, rồi phục vụ thư mục `frontend/dist` bằng web server bất kỳ. Cần cấu hình mọi đường dẫn trả về `index.html` (xem `frontend/nginx.conf`).
+  - **Backend:** đặt `NODE_ENV=production`, `CLIENT_URL` đúng địa chỉ frontend, `JWT_SECRET` mạnh (≥ 32 ký tự). Sau đó chạy `npx prisma migrate deploy`, `npm run prisma:seed`, `npm start`.
+
+## 10. Bảo mật
+
+| Hạng mục | Cách làm | Kiểm chứng |
+|---|---|---|
+| Không commit bí mật | `.gitignore` chặn `.env`, `.env.*` (trừ `*.example`); chỉ commit file mẫu | `git ls-files \| grep -E "\.env$"` không ra gì; `git grep` không thấy mật khẩu/secret thật |
+| JWT_SECRET mạnh | Production bắt buộc ≥ 32 ký tự, server từ chối khởi động nếu ngắn; Docker bắt buộc tự sinh | Test `security.test.js` |
+| Mật khẩu demo đổi được | Lấy từ `.env`; `SEED_RESET_PASSWORDS=true` để đặt lại | Mục 4 |
+| Mật khẩu người dùng | Băm bằng bcrypt, không bao giờ trả về trong API | Test `auth.test.js` |
+| Giới hạn upload | Ảnh đại diện ≤ 2 MB; ảnh phòng ≤ 5 MB, tối đa 10 ảnh, chỉ JPG/PNG/WEBP; JSON ≤ 100 KB | Test `posts.test.js`, `users.test.js` |
+| Header bảo mật | `helmet` (ẩn `X-Powered-By`, `nosniff`, `X-Frame-Options`, HSTS, CSP); nginx thêm header cho trang web | Test `security.test.js` |
+| Chống dò mật khẩu | Đăng nhập sai quá 10 lần / 15 phút / (IP + email) → 429; đăng ký quá 20 lần / giờ / IP → 429 | Test `security.test.js` |
+| CORS | Chỉ cho phép `CLIENT_URL`; bản Docker dùng chung origin qua nginx | — |
+| Phân quyền | JWT + kiểm tra vai trò từng endpoint; tài khoản bị khóa bị chặn ngay | Ma trận phân quyền 44 endpoint |
+| Lỗi máy chủ | Chỉ trả "Lỗi máy chủ", không lộ stack hay câu lệnh SQL | — |
+
+## 11. Triển khai đám mây (tham khảo)
+
+Đồ án dùng bản Docker. Nếu cần một đường dẫn công khai, có thể dùng các gói miễn phí:
+- **MySQL:** Aiven for MySQL (gói free). Lấy chuỗi kết nối làm `DATABASE_URL`.
+- **Backend:** Render (Web Service, thư mục gốc `backend`):
+  - lệnh build: `npm ci && npx prisma generate`
+  - lệnh chạy: `npx prisma migrate deploy && node prisma/seed.js && node src/server.js`
+  - biến môi trường như mục 5, cộng thêm `NODE_ENV=production`, `TRUST_PROXY=1`
+- **Frontend:** Vercel hoặc Netlify (thư mục gốc `frontend`):
+  - build `npm run build`, thư mục xuất `dist`
+  - `VITE_API_URL=https://<backend>.onrender.com/api`
+  - cấu hình chuyển mọi đường dẫn về `index.html`
+
+Hạn chế của gói miễn phí:
+- Render ngủ sau 15 phút không dùng, lần gọi đầu chậm khoảng 50 giây.
+- **Ổ đĩa của Render bị xóa mỗi lần deploy, nên ảnh tải lên sẽ mất.** Muốn giữ ảnh phải dùng dịch vụ lưu trữ đám mây; hệ thống hiện chưa hỗ trợ.
+
+## 12. Xử lý sự cố
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| `docker compose up` báo `Thiếu JWT_SECRET…` | Chưa điền biến bắt buộc trong `.env` ở thư mục gốc (mục 2, bước 2) |
+| Cổng 8080 đã bị dùng | Đổi `WEB_PORT` (và `PUBLIC_URL`) trong `.env`, chạy lại `docker compose up -d` |
+| Docker báo không kết nối được daemon | Chưa mở Docker Desktop |
+| Trang web báo "Không kết nối được máy chủ" | Backend chưa chạy xong: xem `docker compose logs backend`; bản dev thì kiểm tra `npm run dev` ở `backend` |
+| Đăng nhập báo "đăng nhập sai quá nhiều lần" | Chờ 15 phút, hoặc khởi động lại backend (bộ đếm nằm trong bộ nhớ) |
+| Dev: `npm run dev` của frontend báo cổng 5173 đã bị dùng | Tắt tiến trình đang chiếm cổng 5173 (frontend cố định cổng này để khớp CORS) |
+| `npm test` báo không tạo được database | Tài khoản MySQL cần quyền `CREATE`, hoặc đặt `TEST_DATABASE_URL` tới một database `..._test` có sẵn |

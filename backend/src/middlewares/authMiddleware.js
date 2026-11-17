@@ -1,0 +1,37 @@
+const jwt = require('jsonwebtoken');
+const userRepository = require('../repositories/UserRepository');
+const AppError = require('../utils/AppError');
+const toPublicUser = require('../utils/publicUser');
+
+// Bắt buộc đăng nhập: kiểm tra JWT trong header "Authorization: Bearer <token>"
+async function authenticate(req, res, next) {
+  const header = req.headers.authorization || '';
+  const [scheme, token] = header.split(' ');
+  if (scheme !== 'Bearer' || !token) throw new AppError(401, 'Vui lòng đăng nhập');
+
+  let payload;
+  try {
+    payload = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    throw new AppError(401, 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn');
+  }
+
+  // Tra lại DB để tài khoản bị Admin khóa (UC-08) bị chặn ngay, không chờ token hết hạn
+  const user = await userRepository.findById(payload.id);
+  if (!user) throw new AppError(401, 'Tài khoản không tồn tại');
+  if (user.status === 'LOCKED') throw new AppError(403, 'Tài khoản đã bị khóa');
+
+  // User mới nhất từ DB (đã bỏ mật khẩu); GET /auth/me trả về chính object này
+  req.user = toPublicUser(user);
+  next();
+}
+
+// Giới hạn vai trò, dùng sau authenticate. Ví dụ: authorize('OWNER')
+function authorize(...roles) {
+  return (req, res, next) => {
+    if (!roles.includes(req.user.role)) throw new AppError(403, 'Bạn không có quyền thực hiện chức năng này');
+    next();
+  };
+}
+
+module.exports = { authenticate, authorize };

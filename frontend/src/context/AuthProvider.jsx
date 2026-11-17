@@ -1,0 +1,132 @@
+import { Button, Result, Spin } from 'antd'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import * as authService from '../services/authService'
+import { setSessionInvalidHandler } from '../services/httpClient'
+import * as userService from '../services/userService'
+import { clearToken, getToken, isTokenExpired, saveToken } from '../utils/session'
+import { AuthContext } from './AuthContext'
+
+// Token còn hạn trong localStorage (hết hạn thì xóa luôn)
+function loadValidToken() {
+  const token = getToken()
+  if (token && isTokenExpired(token)) {
+    clearToken()
+    return null
+  }
+  return token
+}
+
+export function AuthProvider({ children }) {
+  const [token, setToken] = useState(loadValidToken)
+  const [user, setUser] = useState(null)
+  // Có token thì phải chờ tải hồ sơ xong mới vẽ trang, tránh bị đẩy về /login
+  const [loading, setLoading] = useState(() => Boolean(token))
+  // Thông báo hiển thị ở trang đăng nhập (hết phiên, bị khóa...)
+  const [notice, setNotice] = useState(null)
+  // true khi người dùng tự bấm Đăng xuất: không ghi nhớ trang đang mở cho lần đăng nhập sau
+  const [loggedOut, setLoggedOut] = useState(false)
+  // Mở lại trang mà không tải được hồ sơ vì mất kết nối / lỗi máy chủ: giữ phiên, hiện màn hình Thử lại
+  const [bootError, setBootError] = useState(null)
+  const [bootAttempt, setBootAttempt] = useState(0)
+
+  // message: lý do bị đăng xuất (hết phiên, bị khóa); bỏ trống = người dùng tự đăng xuất
+  const logout = useCallback((message = null) => {
+    clearToken()
+    setToken(null)
+    setUser(null)
+    setNotice(message)
+    setLoggedOut(message === null)
+  }, [])
+
+  const startSession = useCallback((data) => {
+    saveToken(data.token)
+    setToken(data.token)
+    setUser(data.user)
+    setNotice(null)
+    setLoggedOut(false)
+    return data.user
+  }, [])
+
+  const login = useCallback(
+    async (email, password) => startSession(await authService.login(email, password)),
+    [startSession],
+  )
+
+  const register = useCallback(async (data) => startSession(await authService.register(data)), [startSession])
+
+  const clearNotice = useCallback(() => setNotice(null), [])
+
+  useEffect(() => {
+    setSessionInvalidHandler(logout)
+    return () => setSessionInvalidHandler(null)
+  }, [logout])
+
+  // Mở lại trang (F5): tải hồ sơ mới nhất từ GET /users/me (chạy lại khi bấm Thử lại)
+  useEffect(() => {
+    if (!loadValidToken()) return undefined
+    let active = true
+    userService
+      .getMe()
+      .then((me) => active && setUser(me))
+      .catch((err) => {
+        if (!active) return
+        // Không kết nối được (status 0) hoặc lỗi máy chủ (5xx): phiên vẫn hợp lệ, không đăng xuất
+        if (err.status === 0 || err.status >= 500) setBootError(err)
+        // 401/403 đã được setSessionInvalidHandler xử lý (đăng xuất kèm thông báo); lỗi khác thì đăng xuất
+        else if (err.status !== 401 && err.status !== 403) logout(err.message)
+      })
+      .finally(() => active && setLoading(false))
+    return () => {
+      active = false
+    }
+  }, [logout, bootAttempt])
+
+  const retryBoot = () => {
+    setBootError(null)
+    // Token hết hạn trong lúc chờ thì đăng xuất luôn, không gọi lại
+    if (!loadValidToken()) {
+      logout('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại')
+      return
+    }
+    setLoading(true)
+    setBootAttempt((attempt) => attempt + 1)
+  }
+
+  const leaveBoot = () => {
+    setBootError(null)
+    logout()
+  }
+
+  const value = useMemo(
+    () => ({ user, token, notice, loggedOut, login, register, logout, clearNotice, updateUser: setUser }),
+    [user, token, notice, loggedOut, login, register, logout, clearNotice],
+  )
+
+  if (loading) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Spin size="large" />
+      </div>
+    )
+  }
+  if (bootError) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+        <Result
+          status="warning"
+          title={bootError.status === 0 ? 'Không kết nối được máy chủ' : 'Máy chủ đang gặp lỗi'}
+          subTitle="Bạn vẫn đang đăng nhập. Kiểm tra kết nối mạng hoặc chờ ít phút rồi bấm Thử lại."
+          extra={[
+            <Button key="retry" type="primary" onClick={retryBoot}>
+              Thử lại
+            </Button>,
+            <Button key="logout" onClick={leaveBoot}>
+              Đăng xuất
+            </Button>,
+          ]}
+        />
+      </div>
+    )
+  }
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}

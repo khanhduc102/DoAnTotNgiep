@@ -1,0 +1,22 @@
+body {
+  margin: 0;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Điện thoại: nới vùng chạm của ô tích / nút chọn (nhãn cao 22px -> khoảng 38px) */
+@media (max-width: 767px) {
+  .ant-checkbox-wrapper,
+  .ant-radio-wrapper {
+    padding-block: 8px;
+  }
+
+  /* Liên kết trong thẻ số (vd "Xem yêu cầu"): vùng chạm cao 40px, chữ giữ nguyên */
+  .kpi-card-action a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}

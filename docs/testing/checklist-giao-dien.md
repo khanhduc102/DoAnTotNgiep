@@ -1,0 +1,88 @@
+# Checklist kiểm thử giao diện — DUCHOME
+
+- **Ngày chạy:** 17/11/2026
+- **Môi trường:**
+  - Frontend Vite dev `localhost:5173`, backend `localhost:5000`, database dev `duchome`.
+  - Trình duyệt: Browser pane của Claude, khung 579×673 (bố cục điện thoại/tablet hẹp).
+- **Dữ liệu:**
+  - Tài khoản kiểm thử dùng đuôi `@e2e.test.duchome.local`, tạo qua giao diện hoặc script seed E2E.
+  - Toàn bộ dữ liệu này đã xóa sau khi chạy (DB dev trở về 5 tài khoản seed, 0 tin, 0 hợp đồng).
+- **Người thực hiện:**
+  - Claude thao tác bằng chuột/bàn phím trên giao diện.
+  - Phần ADMIN do người dùng tự đăng nhập; mật khẩu admin không đưa cho Claude.
+
+Ký hiệu: ✅ đạt · ⚠️ đạt nhưng có ghi chú · ❌ không đạt.
+
+## Khách (chưa đăng nhập)
+
+| # | UC | Bước kiểm tra | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 1 | UC-11 | Trang chủ → nhập quận "hai chau" (không dấu) → Tìm | Ra đúng phòng HS-03 ở Hải Châu, "1 phòng" | ✅ |
+| 2 | UC-11 | Lọc quận không tồn tại | Trạng thái rỗng "Không tìm thấy phòng…", gợi ý bỏ bớt bộ lọc | ✅ |
+| 3 | UC-11 | URL giá từ 5.000.000 > giá đến 1.000.000 | "Tiêu chí tìm kiếm không hợp lệ — Giá đến phải lớn hơn hoặc bằng giá từ", nút Xóa bộ lọc | ✅ |
+| 4 | UC-12 | Bấm thẻ phòng → trang chi tiết | Đủ mã phòng, diện tích, số người, nhà trọ, mô tả, bảng giá, điện nước, liên hệ chủ nhà; lượt xem = 1 | ✅ |
+| 5 | UC-12 | Khách xem nút gửi yêu cầu | Nhắc "Bạn cần đăng nhập bằng tài khoản người thuê" | ✅ |
+
+## Đăng ký, đăng nhập, hồ sơ
+
+| # | UC | Bước kiểm tra | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 6 | UC-01 | Đăng ký: email "sai-email", mật khẩu "123", nhập lại "456" | 3 lỗi đúng từng ô: email không hợp lệ, mật khẩu ≥ 8 ký tự, nhập lại không khớp | ✅ |
+| 7 | UC-01 | Sửa đúng, chọn "Người cho thuê", Đăng ký | Vào thẳng `/owner`, "Xin chào, Chủ Trọ Giao Diện", các thẻ số bằng 0 | ✅ |
+| 8 | UC-10 | Hồ sơ: SĐT "12ab" → Lưu | Lỗi "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0" | ✅ |
+| 9 | UC-10 | SĐT "0905999000" → Lưu | Lưu vào DB (kiểm tra lại qua GET /users/me), trang Admin cũng thấy số mới | ✅ |
+| 10 | UC-02 | Đăng xuất → đăng nhập sai mật khẩu | "Email hoặc mật khẩu không đúng", vẫn ở /login | ✅ |
+| 11 | UC-02 | Đăng nhập đúng | Về trang chủ của vai trò `/owner` | ✅ |
+
+## Chủ trọ
+
+| # | UC | Bước kiểm tra | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 12 | UC-15 | Đăng tin → bấm "Đăng tin" khi form trống | 7 lỗi bắt buộc (nhà trọ, mã phòng, diện tích, giá, cọc, số người, tiêu đề) | ✅ |
+| 13 | UC-15 | "+ Tạo nhà trọ mới": tên, địa chỉ, giá điện 3.500, nước 15.000, phí Wifi 100.000 | Tạo xong, nhà trọ tự được chọn trong ô "Nhà trọ" | ⚠️ (1) |
+| 14 | UC-15 | Nhập phòng GD-01 (20 m², 2.200.000 đ, cọc 2.200.000 đ, 2 người, Wifi + Điều hòa), tiêu đề → Đăng tin | Chuyển tới "Tin của tôi — Chờ duyệt", thẻ tin đủ phòng, giá, nhà trọ | ✅ |
+| 15 | UC-16 | "Sửa" tin → đổi tiêu đề → Lưu thay đổi | Tiêu đề mới hiện trên thẻ, tin vẫn chờ duyệt | ✅ |
+| 16 | UC-04 | Yêu cầu thuê → Duyệt, đặt ngày kết thúc trước ngày bắt đầu | "Ngày kết thúc phải sau ngày bắt đầu", yêu cầu vẫn chờ | ✅ |
+| 17 | UC-04 | Sửa ngày đúng → "Duyệt và tạo hợp đồng" | "Đã duyệt yêu cầu và tạo hợp đồng HD-202611-0001"; phòng biến khỏi tìm kiếm công khai | ✅ |
+| 18 | UC-05 | Lập hóa đơn tháng 11 cho hợp đồng HS-01: chỉ số điện mới 200 (< cũ 230) | Lỗi "Chỉ số điện mới phải lớn hơn hoặc bằng chỉ số cũ (230)"; chỉ số cũ tự lấy và bị khóa | ✅ |
+| 19 | UC-05 | Điện mới 280, nước mới 20 | Xem trước: điện 50 × 3.500 = 175.000, nước 3 × 15.000 = 45.000, tổng 2.220.000 đ; lập xong, thẻ hợp đồng cập nhật chỉ số và hóa đơn mới nhất | ✅ |
+| 20 | UC-06 | Danh sách hóa đơn, lọc "Chưa thanh toán" | 2 hóa đơn, tổng 4.545.000 đ; bảng cuộn ngang, cột Tháng cố định | ✅ |
+| 21 | UC-06 | Ghi nhận thanh toán, ngày nhận tiền 01/12/2026 (tương lai) | Lỗi "Ngày nhận tiền không được ở tương lai", kèm cảnh báo không hoàn tác được | ✅ |
+| 22 | UC-06 | Ngày hôm nay → Xác nhận | "Đã ghi nhận thanh toán hóa đơn tháng 10/2026"; danh sách chưa thu còn 1 hóa đơn 2.220.000 đ | ✅ |
+| 23 | UC-14 | Xem chi tiết hóa đơn tháng 11 | Đúng chỉ số 230 → 280, 17 → 20 và từng khoản tiền | ✅ |
+| 24 | UC-14 | Trang Hợp đồng | 2 hợp đồng hiệu lực: HD-202611-0001 "Không còn nợ", HD-E2E… "Còn nợ 2.220.000 đ" | ✅ |
+| 25 | UC-09 | Thống kê (6 tháng) | Doanh thu 4.560.000 đ (2 hóa đơn), công nợ 2.220.000 đ, lấp đầy 66,7% (2/3), yêu cầu 1 đã duyệt; dòng 11/2026: điện 455.000, nước 105.000 — khớp số tính tay | ✅ |
+
+## Người thuê
+
+| # | UC | Bước kiểm tra | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 26 | UC-12 | Mở phòng đã gửi yêu cầu | "Đã gửi yêu cầu, đang chờ chủ trọ phản hồi" + link "Xem yêu cầu của tôi" | ⚠️ (2) |
+| 27 | UC-13 | Yêu cầu của tôi → "Hủy yêu cầu" → xác nhận | Hộp xác nhận rõ hậu quả; "Đã hủy yêu cầu thuê"; danh sách trống có nút "Tìm phòng" | ✅ |
+| 28 | UC-03 | Gửi yêu cầu thuê, chưa chọn ngày | Lỗi "Vui lòng chọn ngày dự kiến vào ở" | ✅ |
+| 29 | UC-03 | Chọn 22/11/2026 → Gửi | Trang chi tiết hiện "Đã gửi yêu cầu… Ngày dự kiến vào ở: 22/11/2026" | ✅ |
+| 30 | UC-14 | Hợp đồng & hóa đơn | Hợp đồng HD-E2E… "Còn nợ 2.325.000 đ (1 hóa đơn)"; tab Hóa đơn: tổng nợ, tháng 10 chưa trả, tháng 9 đã trả kèm ngày trả | ✅ |
+| 31 | Phân quyền | Người thuê gõ `/owner/statistics`, `/admin/users` | Trang 403 "Bạn không có quyền truy cập trang này" | ✅ |
+
+## Quản trị viên
+
+| # | UC | Bước kiểm tra | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 32 | UC-07 | Hàng đợi kiểm duyệt | 2 tin chờ duyệt (HS-02, GD-01) | ✅ |
+| 33 | UC-07 | Tin HS-02 → Từ chối, không nhập lý do | "Vui lòng nhập lý do từ chối" | ✅ |
+| 34 | UC-07 | Nhập lý do → Từ chối | "Đã từ chối tin đăng", tin rời hàng đợi | ✅ |
+| 35 | UC-07 | Tin GD-01 → xem chi tiết → Duyệt → xác nhận | Đủ phòng, tiện ích, phí dịch vụ, chủ trọ; "Đã duyệt tin đăng"; tìm "giao dien" công khai ra GD-01 | ✅ |
+| 36 | UC-08 | Quản lý tài khoản, tìm "owner.ui" → Khóa → xác nhận | Trạng thái "Đã khóa"; đăng nhập tài khoản đó bị 403 "Tài khoản đã bị khóa"; tin của chủ trọ biến khỏi tìm kiếm | ✅ |
+| 37 | UC-08 | Mở khóa → xác nhận | "Hoạt động"; đăng nhập lại được (200); tin hiện lại khi tìm kiếm | ✅ |
+| 38 | UC-09 | Thống kê hệ thống | Giao dịch 4.560.000 đ; 8 người dùng (3 thuê, 4 chủ trọ, 1 quản trị); 3 tin (2 duyệt, 1 từ chối, 0 chờ); 2 hợp đồng hiệu lực — khớp API và số tính tay | ✅ |
+
+**Tổng: 38/38 bước đạt**, phủ đủ 16 use case. Có 2 ghi chú:
+
+1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
+   - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.
+   - Nguyên nhân: Browser pane không vẽ khung hình cho hiệu ứng (`Animation.currentTime` đứng ở 0).
+   - Cách xử lý khi kiểm thử: gọi `animation.finish()` để đi tiếp. Lỗi không lặp lại ở các modal khác khi pane vẽ bình thường.
+   - **Cần xác nhận thêm trên Chrome/Edge thường** (mục T-1 ở danh sách tồn đọng).
+2. **Lỗi hiển thị ngày vào ở trống.** Yêu cầu thuê không có ngày vào ở hiện "Ngày dự kiến vào ở: ." với ngày trống. Chỉ gặp với dữ liệu chèn thẳng vào DB, vì API luôn bắt buộc trường này. Xem lỗi L-1.
+
+**Ngoài phạm vi kiểm thử giao diện:** chọn file ảnh (công cụ trình duyệt không chọn được file). Tải ảnh phòng và ảnh đại diện đã được kiểm thử tự động (`posts.test.js`, `users.test.js`, `fullFlow.test.js`).

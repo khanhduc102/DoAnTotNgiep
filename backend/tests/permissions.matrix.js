@@ -1,0 +1,72 @@
+// Ma trận phân quyền: mọi endpoint của API và vai trò được phép.
+// access: 'PUBLIC' (không cần đăng nhập), 'AUTH' (mọi vai trò đã đăng nhập) hoặc danh sách vai trò.
+// Dùng chung cho tests/permissions.test.js và bảng ma trận trong docs/testing/bao-cao-kiem-thu.md.
+// ":id" được thay bằng một id không tồn tại: vai trò được phép nhận 400/404, không bao giờ 401/403.
+const ROLES = ['TENANT', 'OWNER', 'ADMIN'];
+
+const ENDPOINTS = [
+  // Hệ thống
+  { uc: '—', method: 'GET', path: '/health', access: 'PUBLIC' },
+  // UC-01, UC-02: đăng ký, đăng nhập
+  { uc: 'UC-01', method: 'POST', path: '/auth/register', access: 'PUBLIC' },
+  { uc: 'UC-02', method: 'POST', path: '/auth/login', access: 'PUBLIC' },
+  { uc: 'UC-02', method: 'GET', path: '/auth/me', access: 'AUTH' },
+  { uc: 'UC-02', method: 'GET', path: '/auth/admin-ping', access: ['ADMIN'] },
+  // UC-10: hồ sơ cá nhân
+  { uc: 'UC-10', method: 'GET', path: '/users/me', access: 'AUTH' },
+  { uc: 'UC-10', method: 'PUT', path: '/users/me', access: 'AUTH' },
+  // UC-11, UC-12: tìm phòng, xem chi tiết (công khai)
+  { uc: 'UC-11', method: 'GET', path: '/rooms', access: 'PUBLIC' },
+  { uc: 'UC-11', method: 'GET', path: '/amenities', access: 'PUBLIC' },
+  { uc: 'UC-12', method: 'GET', path: '/rooms/:id', access: 'PUBLIC' },
+  // UC-15, UC-16: đăng tin, quản lý tin (nhà trọ, phòng, tin)
+  { uc: 'UC-15', method: 'POST', path: '/properties', access: ['OWNER'] },
+  { uc: 'UC-15', method: 'GET', path: '/properties', access: ['OWNER'] },
+  { uc: 'UC-15', method: 'POST', path: '/rooms', access: ['OWNER'] },
+  { uc: 'UC-16', method: 'PUT', path: '/rooms/:id', access: ['OWNER'] },
+  { uc: 'UC-16', method: 'PATCH', path: '/rooms/:id/status', access: ['OWNER'] },
+  { uc: 'UC-16', method: 'DELETE', path: '/rooms/:id', access: ['OWNER'] },
+  { uc: 'UC-15', method: 'POST', path: '/posts', access: ['OWNER'] },
+  { uc: 'UC-16', method: 'GET', path: '/posts/mine', access: ['OWNER'] },
+  { uc: 'UC-16', method: 'PUT', path: '/posts/:id', access: ['OWNER'] },
+  { uc: 'UC-16', method: 'DELETE', path: '/posts/:id', access: ['OWNER'] },
+  // UC-07: kiểm duyệt tin
+  { uc: 'UC-07', method: 'GET', path: '/admin/posts', access: ['ADMIN'] },
+  { uc: 'UC-07', method: 'GET', path: '/admin/posts/:id', access: ['ADMIN'] },
+  { uc: 'UC-07', method: 'PATCH', path: '/admin/posts/:id/approve', access: ['ADMIN'] },
+  { uc: 'UC-07', method: 'PATCH', path: '/admin/posts/:id/reject', access: ['ADMIN'] },
+  // UC-08: quản lý tài khoản
+  { uc: 'UC-08', method: 'GET', path: '/admin/users', access: ['ADMIN'] },
+  { uc: 'UC-08', method: 'PATCH', path: '/admin/users/:id/lock', access: ['ADMIN'] },
+  { uc: 'UC-08', method: 'PATCH', path: '/admin/users/:id/unlock', access: ['ADMIN'] },
+  // UC-03, UC-13: gửi, theo dõi, hủy yêu cầu thuê
+  { uc: 'UC-03', method: 'POST', path: '/rental-requests', access: ['TENANT'] },
+  { uc: 'UC-13', method: 'GET', path: '/rental-requests/mine', access: ['TENANT'] },
+  { uc: 'UC-13', method: 'DELETE', path: '/rental-requests/:id', access: ['TENANT'] },
+  // UC-04: duyệt yêu cầu thuê
+  { uc: 'UC-04', method: 'GET', path: '/rental-requests/received', access: ['OWNER'] },
+  { uc: 'UC-04', method: 'PATCH', path: '/rental-requests/:id/approve', access: ['OWNER'] },
+  { uc: 'UC-04', method: 'PATCH', path: '/rental-requests/:id/reject', access: ['OWNER'] },
+  // UC-05, UC-06: hóa đơn, thanh toán
+  { uc: 'UC-05', method: 'GET', path: '/contracts/active', access: ['OWNER'] },
+  { uc: 'UC-05', method: 'POST', path: '/invoices', access: ['OWNER'] },
+  { uc: 'UC-05', method: 'PUT', path: '/invoices/:id', access: ['OWNER'] },
+  { uc: 'UC-06', method: 'GET', path: '/invoices', access: ['OWNER'] },
+  { uc: 'UC-06', method: 'PATCH', path: '/invoices/:id/pay', access: ['OWNER'] },
+  // UC-14: xem hợp đồng, hóa đơn (chi tiết: chỉ người trong hợp đồng, người ngoài nhận 404)
+  { uc: 'UC-14', method: 'GET', path: '/contracts/mine', access: ['TENANT', 'OWNER'] },
+  { uc: 'UC-14', method: 'GET', path: '/contracts/:id', access: 'AUTH' },
+  { uc: 'UC-14', method: 'GET', path: '/invoices/mine', access: ['TENANT'] },
+  { uc: 'UC-14', method: 'GET', path: '/invoices/:id', access: 'AUTH' },
+  // UC-09: thống kê
+  { uc: 'UC-09', method: 'GET', path: '/statistics/owner', access: ['OWNER'] },
+  { uc: 'UC-09', method: 'GET', path: '/statistics/admin', access: ['ADMIN'] },
+];
+
+// Vai trò được phép gọi endpoint
+function allowedRoles(endpoint) {
+  if (endpoint.access === 'PUBLIC' || endpoint.access === 'AUTH') return ROLES;
+  return endpoint.access;
+}
+
+module.exports = { ROLES, ENDPOINTS, allowedRoles };

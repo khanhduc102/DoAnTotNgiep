@@ -1,0 +1,9 @@
+node_modules
+.env
+.env.*
+!.env.example
+uploads
+uploads-test
+tests
+jest.config.js
+*.log

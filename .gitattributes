@@ -1,0 +1,4 @@
+# Lưu file văn bản với xuống dòng LF trong repo (Dockerfile, nginx.conf, script chạy trong Linux container)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
