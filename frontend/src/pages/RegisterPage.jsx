@@ -104,7 +104,7 @@ export default function RegisterPage() {
         </Button>
       </Form>
       <Text style={{ display: 'block', textAlign: 'center', marginTop: 16 }}>
-        Đã có tài khoản? <Link to="/login">Đăng nhập</Link>
+        Đã có tài khoản? <Link to="/login">Đăng nhập</Link> · <Link to="/forgot-password">Quên mật khẩu?</Link>
       </Text>
     </Card>
   )

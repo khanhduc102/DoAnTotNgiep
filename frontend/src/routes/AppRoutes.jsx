@@ -5,6 +5,7 @@ import MainLayout from '../layouts/MainLayout'
 import ReviewPostPage from '../pages/admin/ReviewPostPage'
 import ReviewQueuePage from '../pages/admin/ReviewQueuePage'
 import UserManagementPage from '../pages/admin/UserManagementPage'
+import ForgotPasswordPage from '../pages/ForgotPasswordPage'
 import HomePage from '../pages/HomePage'
 import LoginPage from '../pages/LoginPage'
 import NotFoundPage from '../pages/NotFoundPage'
@@ -16,6 +17,7 @@ import ReceivedRequestsPage from '../pages/owner/ReceivedRequestsPage'
 import PlaceholderPage from '../pages/PlaceholderPage'
 import ProfilePage from '../pages/ProfilePage'
 import RegisterPage from '../pages/RegisterPage'
+import ResetPasswordPage from '../pages/ResetPasswordPage'
 import RoomDetailPage from '../pages/RoomDetailPage'
 import SearchRoomsPage from '../pages/SearchRoomsPage'
 import MyContractsPage from '../pages/tenant/MyContractsPage'
@@ -82,6 +84,9 @@ export default function AppRoutes() {
 
         <Route element={<GuestRoute />}>
           <Route path="login" element={<LoginPage />} />
+          {/* UC-17: quên mật khẩu */}
+          <Route path="forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="reset-password" element={<ResetPasswordPage />} />
           <Route path="register" element={<RegisterPage />} />
         </Route>
 

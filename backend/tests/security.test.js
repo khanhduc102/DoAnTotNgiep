@@ -3,6 +3,7 @@
 // File này đặt ngưỡng thấp TRƯỚC khi nạp app (Jest nạp lại module riêng cho từng file).
 process.env.LOGIN_RATE_LIMIT = '3';
 process.env.REGISTER_RATE_LIMIT = '2';
+process.env.FORGOT_PASSWORD_RATE_LIMIT = '2';
 
 const assert = require('node:assert/strict');
 const request = require('supertest');
@@ -75,6 +76,19 @@ describe('Giới hạn đăng ký (ngưỡng thử nghiệm: 2 lần mỗi IP)',
     const blocked = await request(app).post('/api/auth/register').send(body);
     assert.equal(blocked.status, 429);
     assert.match(blocked.body.message, /đăng ký quá nhiều lần/);
+  });
+});
+
+describe('Giới hạn quên mật khẩu (ngưỡng thử nghiệm: 2 lần / IP + email)', () => {
+  it('lần thứ 3 cho cùng email -> 429; email khác vẫn gửi được', async () => {
+    const forgot = (email) => request(app).post('/api/auth/forgot-password').send({ email });
+    const email = `nannhan${TEST_DOMAIN}`;
+    assert.equal((await forgot(email)).status, 200);
+    assert.equal((await forgot(email)).status, 200);
+    const blocked = await forgot(email);
+    assert.equal(blocked.status, 429);
+    assert.match(blocked.body.message, /đặt lại mật khẩu quá nhiều lần/);
+    assert.equal((await forgot(`khac${TEST_DOMAIN}`)).status, 200);
   });
 });
 

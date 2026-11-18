@@ -30,4 +30,15 @@ const registerLimiter = rateLimit({
   message: { message: 'Bạn đã đăng ký quá nhiều lần, vui lòng thử lại sau' },
 });
 
-module.exports = { loginLimiter, registerLimiter };
+// Quên mật khẩu: tối đa FORGOT_PASSWORD_RATE_LIMIT lần trong 1 giờ cho mỗi cặp IP + email (mặc định 5),
+// tránh dùng chức năng này để gửi thư hàng loạt tới một hộp thư
+const forgotPasswordLimiter = rateLimit({
+  windowMs: ONE_HOUR,
+  limit: limitFromEnv('FORGOT_PASSWORD_RATE_LIMIT', 5),
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => `${ipKeyGenerator(req.ip)}|${String(req.body?.email ?? '').trim().toLowerCase()}`,
+  message: { message: 'Bạn đã yêu cầu đặt lại mật khẩu quá nhiều lần, vui lòng thử lại sau 1 giờ' },
+});
+
+module.exports = { loginLimiter, registerLimiter, forgotPasswordLimiter };

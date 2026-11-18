@@ -9,3 +9,13 @@ export function register(data) {
 export function login(email, password) {
   return request('/auth/login', { method: 'POST', body: { email, password } })
 }
+
+// UC-17: gửi thư chứa liên kết đặt lại mật khẩu -> { message } (luôn cùng một thông báo)
+export function forgotPassword(email) {
+  return request('/auth/forgot-password', { method: 'POST', body: { email } })
+}
+
+// UC-17: đặt mật khẩu mới bằng token trong liên kết -> { message }
+export function resetPassword(token, password) {
+  return request('/auth/reset-password', { method: 'POST', body: { token, password } })
+}

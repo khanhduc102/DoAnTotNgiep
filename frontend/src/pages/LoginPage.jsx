@@ -40,9 +40,13 @@ export default function LoginPage() {
         >
           <Input autoComplete="email" />
         </Form.Item>
-        <Form.Item name="password" label="Mật khẩu" rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]}>
+        <Form.Item name="password" label="Mật khẩu" rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]} style={{ marginBottom: 8 }}>
           <Input.Password autoComplete="current-password" />
         </Form.Item>
+        {/* UC-17 */}
+        <div style={{ textAlign: 'right', marginBottom: 16 }}>
+          <Link to="/forgot-password">Quên mật khẩu?</Link>
+        </div>
         <Button type="primary" htmlType="submit" block loading={loading}>
           Đăng nhập
         </Button>

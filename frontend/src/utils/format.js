@@ -19,9 +19,10 @@ export const moneyInputProps = {
   parser: (text) => (text ? text.replace(/\D/g, '') : ''),
 }
 
-// Ngày dạng "YYYY-MM-DD" (cột DATE, vd ngày dự kiến vào ở) -> "01/12/2026", không phụ thuộc múi giờ
+// Ngày dạng "YYYY-MM-DD" (cột DATE, vd ngày dự kiến vào ở) -> "01/12/2026", không phụ thuộc múi giờ.
+// Không có ngày thì hiện "—" (tránh dòng chữ bị trống)
 export function formatDay(value) {
-  if (!value) return ''
+  if (!value) return '—'
   const [year, month, day] = value.split('-')
   return `${day}/${month}/${year}`
 }

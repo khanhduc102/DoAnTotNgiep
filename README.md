@@ -2,11 +2,12 @@
 
 DUCHOME là đồ án tốt nghiệp: một website cho thuê phòng trọ dùng chung cho 3 vai trò.
 
+- **Mọi người dùng:** đăng ký, đăng nhập, **quên mật khẩu** (nhận liên kết đặt lại qua email), cập nhật hồ sơ.
 - **Người thuê (TENANT):** tìm phòng theo khu vực, giá, diện tích, tiện ích; xem chi tiết; gửi và theo dõi yêu cầu thuê; xem hợp đồng, hóa đơn, công nợ.
 - **Người cho thuê (OWNER):** tạo nhà trọ, phòng, đăng tin; duyệt yêu cầu thuê (hệ thống tự tạo hợp đồng); nhập chỉ số điện nước, lập hóa đơn, ghi nhận thanh toán; xem thống kê doanh thu, công nợ, tỷ lệ lấp đầy.
 - **Quản trị viên (ADMIN):** kiểm duyệt tin đăng, khóa/mở khóa tài khoản, xem thống kê toàn hệ thống.
 
-Hệ thống có 16 use case (UC-01 → UC-16). Báo cáo kiểm thử và bảng truy vết nằm trong [docs/testing](docs/testing).
+Hệ thống có 17 use case (UC-01 → UC-17; UC-17 Quên mật khẩu bổ sung sau). Báo cáo kiểm thử và bảng truy vết nằm trong [docs/testing](docs/testing).
 
 ## Mục lục
 1. [Công nghệ](#1-công-nghệ)
@@ -27,7 +28,7 @@ Hệ thống có 16 use case (UC-01 → UC-16). Báo cáo kiểm thử và bản
 | Phần | Công nghệ |
 |---|---|
 | Frontend | React 19, Vite 8, Ant Design 6, React Router 7, Recharts 3 (biểu đồ), dayjs |
-| Backend | Node.js 24, Express 5, Prisma 6.19 (ORM), JWT (jsonwebtoken), bcryptjs, multer (upload ảnh), helmet, express-rate-limit |
+| Backend | Node.js 24, Express 5, Prisma 6.19 (ORM), JWT (jsonwebtoken), bcryptjs, multer (upload ảnh), nodemailer (email), helmet, express-rate-limit |
 | Database | MySQL 8 |
 | Kiểm thử | Jest 30 + Supertest 7 (database kiểm thử riêng `<tên>_test`) |
 | Đóng gói | Docker Compose: MySQL + backend + nginx phục vụ frontend |
@@ -51,7 +52,9 @@ cd duchome
 2. Mở `.env` và sửa:
    - `JWT_SECRET`: dán một chuỗi ngẫu nhiên **ít nhất 32 ký tự**. Có thể sinh bằng `openssl rand -hex 48`, hoặc nếu máy có Node.js: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
    - `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`: đặt mật khẩu riêng, chỉ dùng chữ, số, `-`, `_`.
+   - Email 3 tài khoản demo `SEED_ADMIN_EMAIL`, `SEED_OWNER_EMAIL`, `SEED_TENANT_EMAIL`: thay `ten-ban` bằng Gmail của bạn (xem [mục 4](#4-tài-khoản-demo)).
    - Mật khẩu demo `SEED_ADMIN_PASSWORD`, `SEED_DEMO_PASSWORD`: nên đổi.
+   - (Tùy chọn) `SMTP_*` để gửi email quên mật khẩu thật (xem [mục 4.1](#41-quên-mật-khẩu-và-gửi-email-qua-gmail)).
 3. Bật Docker Desktop, rồi dựng và chạy:
    ```bash
    docker compose up -d --build
@@ -82,7 +85,9 @@ cp .env.example .env
 Mở `backend/.env` và điền:
 - `DATABASE_URL`: tài khoản MySQL và tên database. Database chưa có sẽ được tạo ở bước migrate; tài khoản cần quyền tạo database.
 - `JWT_SECRET`: chuỗi ngẫu nhiên dài.
+- `SEED_ADMIN_EMAIL`, `SEED_OWNER_EMAIL`, `SEED_TENANT_EMAIL`: email 3 tài khoản demo (Gmail của bạn, xem mục 4).
 - `SEED_ADMIN_PASSWORD`, `SEED_DEMO_PASSWORD`: mật khẩu demo, ít nhất 8 ký tự.
+- (Tùy chọn) `SMTP_*`: gửi email quên mật khẩu; bỏ trống thì liên kết đặt lại được in ra terminal của backend.
 
 Xem [bảng biến môi trường](#5-biến-môi-trường). Sau đó chạy:
 ```bash
@@ -104,13 +109,18 @@ Frontend phải chạy ở cổng 5173, vì backend chỉ cho phép CORS từ `C
 
 ## 4. Tài khoản demo
 
-Seed tạo sẵn 3 tài khoản. Mật khẩu là giá trị bạn đặt trong file `.env`.
+Seed tạo sẵn 3 tài khoản. **Email và mật khẩu đều lấy từ file `.env`.**
 
-| Vai trò | Email | Mật khẩu (biến trong `.env`) | Mặc định trong file mẫu Docker |
+| Vai trò | Email (biến trong `.env`) | Mật khẩu (biến trong `.env`) | Mặc định trong file mẫu Docker |
 |---|---|---|---|
-| ADMIN | `admin@duchome.local` (`SEED_ADMIN_EMAIL`) | `SEED_ADMIN_PASSWORD` | `Admin-Demo-2026` |
-| OWNER | `owner@duchome.local` | `SEED_DEMO_PASSWORD` | `Demo-Duchome-2026` |
-| TENANT | `tenant@duchome.local` | `SEED_DEMO_PASSWORD` | `Demo-Duchome-2026` |
+| ADMIN | `SEED_ADMIN_EMAIL` | `SEED_ADMIN_PASSWORD` | `Admin-Demo-2026` |
+| OWNER | `SEED_OWNER_EMAIL` | `SEED_DEMO_PASSWORD` | `Demo-Duchome-2026` |
+| TENANT | `SEED_TENANT_EMAIL` | `SEED_DEMO_PASSWORD` | `Demo-Duchome-2026` |
+
+**Nên dùng Gmail của chính bạn** để nhận được thư quên mật khẩu. Gmail bỏ qua phần sau dấu `+`, nên một hộp thư dùng được cho cả 3 tài khoản, ví dụ với hộp thư `tengmail@gmail.com`:
+`tengmail+admin@gmail.com`, `tengmail+owner@gmail.com`, `tengmail+tenant@gmail.com`. Không dùng địa chỉ của người khác, vì hệ thống sẽ gửi thư thật tới địa chỉ đó.
+
+> Database tạo từ bản cũ có tài khoản `admin@duchome.local`, `owner@duchome.local`, `tenant@duchome.local`: chỉ cần điền email mới vào `.env` rồi chạy lại seed (`npm run prisma:seed` hoặc `docker compose up -d`). Seed sẽ **đổi email** của các tài khoản đó, giữ nguyên mật khẩu và dữ liệu.
 
 **Đổi mật khẩu demo khi tài khoản đã được tạo:**
 1. Sửa `SEED_ADMIN_PASSWORD` / `SEED_DEMO_PASSWORD`.
@@ -120,6 +130,29 @@ Seed tạo sẵn 3 tài khoản. Mật khẩu là giá trị bạn đặt trong 
 3. Đổi xong thì đặt lại `SEED_RESET_PASSWORDS=false`.
 
 Tài khoản TENANT/OWNER khác thì tự đăng ký trên trang `/register`.
+
+### 4.1. Quên mật khẩu và gửi email qua Gmail
+
+Trên trang **Đăng nhập** hoặc **Đăng ký**, bấm **"Quên mật khẩu?"**, rồi nhập email:
+- Hệ thống luôn trả về cùng một thông báo, không cho biết email có tồn tại hay không.
+- Thư gửi tới chứa liên kết `/reset-password?token=…`, **hiệu lực 15 phút và chỉ dùng được 1 lần**. Tài khoản đang bị khóa không nhận được thư.
+- Đặt mật khẩu mới (≥ 8 ký tự) xong, **mọi phiên đăng nhập cũ của tài khoản đó bị đăng xuất**.
+
+**Chưa cấu hình SMTP** (`SMTP_HOST` bỏ trống): hệ thống không gửi thư mà **in liên kết ra log backend** để vẫn thử được:
+- dev: terminal chạy `npm run dev`
+- Docker: `docker compose logs backend`
+
+**Gửi thư thật qua Gmail:**
+1. Bật **Xác minh 2 bước** cho tài khoản Google gửi thư.
+2. Vào https://myaccount.google.com/apppasswords, tạo App Password (16 ký tự).
+3. Điền vào `.env` (`backend/.env` hoặc `.env` ở gốc cho Docker), rồi khởi động lại backend:
+   ```
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=465
+   SMTP_USER=tengmail@gmail.com
+   SMTP_PASS=<App Password 16 ký tự>
+   MAIL_FROM="DUCHOME <tengmail@gmail.com>"
+   ```
 
 ## 5. Biến môi trường
 
@@ -133,10 +166,13 @@ Tài khoản TENANT/OWNER khác thì tự đăng ký trên trang `/register`.
 | `JWT_SECRET` | Có | Bí mật ký token; **production bắt buộc ≥ 32 ký tự**, nếu không server từ chối khởi động |
 | `JWT_EXPIRES_IN` | Có | Thời hạn token, ví dụ `1d` |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Có (khi seed) | Tài khoản ADMIN |
-| `SEED_DEMO_PASSWORD` | Có (khi seed) | Mật khẩu chung của `tenant@` / `owner@duchome.local` (≥ 8 ký tự) |
+| `SEED_OWNER_EMAIL`, `SEED_TENANT_EMAIL` | Có (khi seed) | Email tài khoản OWNER, TENANT mẫu |
+| `SEED_DEMO_PASSWORD` | Có (khi seed) | Mật khẩu chung của tài khoản OWNER, TENANT mẫu (≥ 8 ký tự) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | | Gửi email quên mật khẩu (Gmail: mục 4.1); bỏ trống `SMTP_HOST` thì liên kết in ra log |
 | `NODE_ENV` | | `production` để bật các kiểm tra production |
 | `LOGIN_RATE_LIMIT` | | Số lần đăng nhập **sai** / 15 phút / (IP + email), mặc định 10 |
 | `REGISTER_RATE_LIMIT` | | Số lần đăng ký / giờ / IP, mặc định 20 |
+| `FORGOT_PASSWORD_RATE_LIMIT` | | Số lần yêu cầu quên mật khẩu / giờ / (IP + email), mặc định 5 |
 | `TRUST_PROXY` | | Số reverse proxy đứng trước server (nginx: `1`), để lấy đúng IP |
 | `UPLOAD_DIR` | | Thư mục lưu ảnh (mặc định `backend/uploads`) |
 | `SEED_RESET_PASSWORDS` | | `true`: seed đặt lại mật khẩu admin/demo theo `.env` |
@@ -148,7 +184,7 @@ Tài khoản TENANT/OWNER khác thì tự đăng ký trên trang `/register`.
 |---|---|
 | `VITE_API_URL` | Địa chỉ API: `http://localhost:5000/api` khi dev; `/api` khi frontend và API cùng một máy chủ (bản Docker) |
 
-**`.env` ở thư mục gốc** (chỉ dùng cho Docker, mẫu `.env.docker.example`): `WEB_PORT`, `PUBLIC_URL`, `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `SEED_*`, `LOGIN_RATE_LIMIT`, `REGISTER_RATE_LIMIT`.
+**`.env` ở thư mục gốc** (chỉ dùng cho Docker, mẫu `.env.docker.example`): `WEB_PORT`, `PUBLIC_URL`, `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `SEED_*`, `SMTP_*`, `MAIL_FROM`, `LOGIN_RATE_LIMIT`, `REGISTER_RATE_LIMIT`, `FORGOT_PASSWORD_RATE_LIMIT`.
 
 > Không commit các file `.env`; `.gitignore` đã chặn sẵn. Chỉ commit `*.example`.
 
@@ -159,7 +195,8 @@ cd backend
 npm test
 ```
 
-- Chạy khoảng 315 ca: API theo 16 use case, kịch bản xuyên suốt, ma trận phân quyền 44 endpoint, bảo mật. Mất khoảng 25 giây.
+- Chạy khoảng 331 ca: API theo 17 use case, kịch bản xuyên suốt, ma trận phân quyền 46 endpoint, bảo mật, seed. Mất khoảng 30 giây.
+- Tài khoản seed trong database kiểm thử dùng miền `.local` (không nhận được thư), và thư chỉ giữ trong bộ nhớ: **bộ test không bao giờ gửi email thật**.
 - Bộ test **dùng database riêng `<tên database>_test`** (ví dụ `duchome_test`). Mỗi lần chạy, nó tự tạo database, áp migration, xóa sạch dữ liệu và seed lại; **không đụng database thật**. Nếu tên database không kết thúc bằng `_test`, bộ test dừng ngay.
 - Tài khoản MySQL trong `DATABASE_URL` cần quyền tạo database. Muốn dùng database khác thì đặt `TEST_DATABASE_URL`.
 
@@ -186,6 +223,8 @@ Kiểm tra code frontend: `cd frontend && npm run lint && npm run build`.
 | UC-02 | `POST` | `/api/auth/login` | Đăng nhập, nhận JWT | Công khai |
 | UC-02 | `GET` | `/api/auth/me` | Người dùng hiện tại | Đã đăng nhập |
 | UC-02 | `GET` | `/api/auth/admin-ping` | Kiểm tra quyền ADMIN | ADMIN |
+| UC-17 | `POST` | `/api/auth/forgot-password` | Gửi thư chứa liên kết đặt lại mật khẩu (luôn cùng một thông báo) | Công khai |
+| UC-17 | `POST` | `/api/auth/reset-password` | Đặt mật khẩu mới bằng token trong liên kết | Công khai |
 | UC-10 | `GET` | `/api/users/me` | Xem hồ sơ | Đã đăng nhập |
 | UC-10 | `PUT` | `/api/users/me` | Sửa họ tên, SĐT, ảnh đại diện (multipart) | Đã đăng nhập |
 | UC-11 | `GET` | `/api/rooms` | Tìm phòng: khu vực, giá, diện tích, tiện ích, sắp xếp, phân trang | Công khai |
@@ -284,7 +323,8 @@ duchome/
 | Mật khẩu người dùng | Băm bằng bcrypt, không bao giờ trả về trong API | Test `auth.test.js` |
 | Giới hạn upload | Ảnh đại diện ≤ 2 MB; ảnh phòng ≤ 5 MB, tối đa 10 ảnh, chỉ JPG/PNG/WEBP; JSON ≤ 100 KB | Test `posts.test.js`, `users.test.js` |
 | Header bảo mật | `helmet` (ẩn `X-Powered-By`, `nosniff`, `X-Frame-Options`, HSTS, CSP); nginx thêm header cho trang web | Test `security.test.js` |
-| Chống dò mật khẩu | Đăng nhập sai quá 10 lần / 15 phút / (IP + email) → 429; đăng ký quá 20 lần / giờ / IP → 429 | Test `security.test.js` |
+| Chống dò mật khẩu | Đăng nhập sai quá 10 lần / 15 phút / (IP + email) → 429; đăng ký quá 20 lần / giờ / IP → 429; quên mật khẩu quá 5 lần / giờ / (IP + email) → 429 | Test `security.test.js` |
+| Quên mật khẩu | Không tiết lộ email đã đăng ký; liên kết 15 phút, dùng 1 lần (ký bằng bí mật gắn với mật khẩu hiện tại); đổi xong hủy mọi phiên cũ | Test `passwordReset.test.js` |
 | CORS | Chỉ cho phép `CLIENT_URL`; bản Docker dùng chung origin qua nginx | — |
 | Phân quyền | JWT + kiểm tra vai trò từng endpoint; tài khoản bị khóa bị chặn ngay | Ma trận phân quyền 44 endpoint |
 | Lỗi máy chủ | Chỉ trả "Lỗi máy chủ", không lộ stack hay câu lệnh SQL | — |
@@ -315,5 +355,8 @@ Hạn chế của gói miễn phí:
 | Docker báo không kết nối được daemon | Chưa mở Docker Desktop |
 | Trang web báo "Không kết nối được máy chủ" | Backend chưa chạy xong: xem `docker compose logs backend`; bản dev thì kiểm tra `npm run dev` ở `backend` |
 | Đăng nhập báo "đăng nhập sai quá nhiều lần" | Chờ 15 phút, hoặc khởi động lại backend (bộ đếm nằm trong bộ nhớ) |
+| Không nhận được thư quên mật khẩu | Xem mục Thư rác; nếu chưa cấu hình `SMTP_*` thì liên kết nằm trong log backend; Gmail báo lỗi đăng nhập SMTP: phải dùng App Password, không dùng mật khẩu Gmail |
+| Seed báo `Thiếu hoặc sai SEED_OWNER_EMAIL` | Bản mới cần thêm `SEED_OWNER_EMAIL`, `SEED_TENANT_EMAIL` vào `.env` (xem file `.env.example`) |
+| Sau khi cập nhật bị đăng xuất | Bình thường: token đăng nhập nay gắn với mật khẩu, mọi người đăng nhập lại một lần |
 | Dev: `npm run dev` của frontend báo cổng 5173 đã bị dùng | Tắt tiến trình đang chiếm cổng 5173 (frontend cố định cổng này để khớp CORS) |
 | `npm test` báo không tạo được database | Tài khoản MySQL cần quyền `CREATE`, hoặc đặt `TEST_DATABASE_URL` tới một database `..._test` có sẵn |

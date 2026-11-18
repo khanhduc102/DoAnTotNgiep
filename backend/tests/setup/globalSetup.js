@@ -6,7 +6,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { PrismaClient } = require('@prisma/client');
-const { testDatabaseUrl, assertTestDatabase, UPLOAD_DIR } = require('./testDatabase');
+const { testDatabaseUrl, assertTestDatabase, UPLOAD_DIR, TEST_SEED_EMAILS } = require('./testDatabase');
 
 const BACKEND_ROOT = path.join(__dirname, '..', '..');
 const PRISMA_CLI = path.join(BACKEND_ROOT, 'node_modules', 'prisma', 'build', 'index.js');
@@ -44,6 +44,6 @@ module.exports = async function globalSetup() {
   await db.$disconnect();
 
   // 4. Seed và thư mục ảnh kiểm thử trống
-  run([path.join(BACKEND_ROOT, 'prisma', 'seed.js')], { DATABASE_URL: url });
+  run([path.join(BACKEND_ROOT, 'prisma', 'seed.js')], { DATABASE_URL: url, ...TEST_SEED_EMAILS });
   fs.rmSync(UPLOAD_DIR, { recursive: true, force: true });
 };

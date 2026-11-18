@@ -40,7 +40,8 @@ function TenantRentButton({ room }) {
           Đã gửi yêu cầu, đang chờ chủ trọ phản hồi
         </Button>
         <Text type="secondary">
-          Ngày dự kiến vào ở: {formatDay(pending.expectedMoveIn)}. <Link to="/tenant/requests">Xem yêu cầu của tôi</Link>
+          {pending.expectedMoveIn && <>Ngày dự kiến vào ở: {formatDay(pending.expectedMoveIn)}. </>}
+          <Link to="/tenant/requests">Xem yêu cầu của tôi</Link>
         </Text>
       </>
     )

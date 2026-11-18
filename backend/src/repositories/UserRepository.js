@@ -43,6 +43,12 @@ class UserRepository {
     return this.prisma.user.update({ where: { id }, data });
   }
 
+  // UC-17: đổi mật khẩu chỉ khi hash hiện tại vẫn là currentHash (cập nhật có điều kiện); trả về số dòng đã đổi
+  async updatePassword(id, currentHash, newHash) {
+    const result = await this.prisma.user.updateMany({ where: { id, password: currentHash }, data: { password: newHash } });
+    return result.count;
+  }
+
   // UC-08: danh sách tài khoản, mới tạo trước
   findAll(filter, { skip, take }) {
     return this.prisma.user.findMany({

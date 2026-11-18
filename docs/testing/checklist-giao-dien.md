@@ -76,7 +76,25 @@ Ký hiệu: ✅ đạt · ⚠️ đạt nhưng có ghi chú · ❌ không đạt
 | 37 | UC-08 | Mở khóa → xác nhận | "Hoạt động"; đăng nhập lại được (200); tin hiện lại khi tìm kiếm | ✅ |
 | 38 | UC-09 | Thống kê hệ thống | Giao dịch 4.560.000 đ; 8 người dùng (3 thuê, 4 chủ trọ, 1 quản trị); 3 tin (2 duyệt, 1 từ chối, 0 chờ); 2 hợp đồng hiệu lực — khớp API và số tính tay | ✅ |
 
-**Tổng: 38/38 bước đạt**, phủ đủ 16 use case. Có 2 ghi chú:
+## Bổ sung 18/11/2026 — UC-17 Quên mật khẩu và các lỗi đã sửa
+
+Chạy trên dev, chưa cấu hình SMTP nên liên kết đặt lại được lấy từ log backend. Tài khoản kiểm thử `@e2e.test.duchome.local` đã xóa sau khi chạy.
+
+| # | UC | Bước kiểm tra | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 39 | UC-17 | Trang Đăng nhập | Có liên kết "Quên mật khẩu?" ngay dưới ô mật khẩu | ✅ |
+| 40 | UC-17 | Trang Đăng ký | Có liên kết "Quên mật khẩu?" cạnh "Đăng nhập" | ✅ |
+| 41 | UC-17 | Quên mật khẩu: email "sai-email" | Lỗi "Email không hợp lệ" | ✅ |
+| 42 | UC-17 | Nhập email người thuê E2E → Gửi | "Đã gửi yêu cầu" + thông báo chung (15 phút, xem cả Thư rác); log backend có liên kết | ✅ |
+| 43 | UC-17 | Mở liên kết: mật khẩu 6 ký tự, nhập lại khác | "Mật khẩu phải có ít nhất 8 ký tự", "Mật khẩu nhập lại không khớp" | ✅ |
+| 44 | UC-17 | Mật khẩu hợp lệ → Đổi mật khẩu | Về /login, "Đổi mật khẩu thành công…"; mật khẩu cũ 401, mật khẩu mới 200 | ✅ |
+| 45 | UC-17 | Mở lại đúng liên kết đó và gửi lần nữa | "Liên kết không dùng được — …không hợp lệ hoặc đã hết hạn", nút "Gửi lại liên kết mới"; mật khẩu không đổi | ✅ |
+| 46 | UC-17 | Mở /reset-password không có token | Thông báo liên kết không đầy đủ + nút gửi lại | ✅ |
+| 47 | L-2 | Tổng quan người thuê | Thẻ: 1 yêu cầu đang chờ, 1 hợp đồng hiệu lực, nợ 2.325.000 đ (1 hóa đơn) + liên kết | ✅ |
+| 48 | L-1 | Yêu cầu không có ngày vào ở | Thẻ yêu cầu hiện "Ngày dự kiến vào ở: —"; trang chi tiết phòng ẩn dòng ngày | ✅ |
+| 49 | U-1 | Điện thoại 375px: ô tìm quận có chữ | Biểu tượng "×" có vùng chạm 32×32, nằm trong ô cao 40px, không tràn ngang | ✅ |
+
+**Tổng: 49/49 bước đạt**, phủ đủ 17 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.

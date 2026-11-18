@@ -38,10 +38,19 @@ services:
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:?Thiếu SEED_ADMIN_EMAIL trong .env}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?Thiếu SEED_ADMIN_PASSWORD trong .env}
+      SEED_OWNER_EMAIL: ${SEED_OWNER_EMAIL:?Thiếu SEED_OWNER_EMAIL trong .env}
+      SEED_TENANT_EMAIL: ${SEED_TENANT_EMAIL:?Thiếu SEED_TENANT_EMAIL trong .env}
       SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:?Thiếu SEED_DEMO_PASSWORD trong .env}
       SEED_RESET_PASSWORDS: ${SEED_RESET_PASSWORDS:-false}
       LOGIN_RATE_LIMIT: ${LOGIN_RATE_LIMIT:-10}
       REGISTER_RATE_LIMIT: ${REGISTER_RATE_LIMIT:-20}
+      FORGOT_PASSWORD_RATE_LIMIT: ${FORGOT_PASSWORD_RATE_LIMIT:-5}
+      # Gửi email quên mật khẩu (bỏ trống SMTP_HOST thì liên kết in ra log)
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
       # Đứng sau 1 proxy (nginx của service web): lấy đúng IP người dùng cho giới hạn đăng nhập
       TRUST_PROXY: 1
       UPLOAD_DIR: /app/uploads

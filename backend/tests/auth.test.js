@@ -123,7 +123,7 @@ describe('UC-02 Đăng nhập', () => {
     await post('/auth/register', account);
   });
 
-  it('đăng nhập đúng: 200, token chỉ chứa id và role', async () => {
+  it('đăng nhập đúng: 200, token chỉ chứa id, role và dấu vân tay mật khẩu (không chứa hash)', async () => {
     const res = await post('/auth/login', { email: account.email.toUpperCase(), password: PASSWORD });
     assert.equal(res.status, 200);
     assert.equal(res.body.data.user.password, undefined);
@@ -131,7 +131,9 @@ describe('UC-02 Đăng nhập', () => {
     const payload = jwt.verify(res.body.data.token, process.env.JWT_SECRET);
     assert.equal(payload.id, res.body.data.user.id);
     assert.equal(payload.role, 'OWNER');
-    assert.deepEqual(Object.keys(payload).sort(), ['exp', 'iat', 'id', 'role']);
+    assert.deepEqual(Object.keys(payload).sort(), ['exp', 'iat', 'id', 'pwd', 'role']);
+    // pwd chỉ là 16 ký tự hex của SHA-256(hash), không phải hash bcrypt
+    assert.match(payload.pwd, /^[0-9a-f]{16}$/);
   });
 
   it('sai mật khẩu và email không tồn tại trả cùng thông báo 401', async () => {
@@ -159,8 +161,8 @@ describe('UC-02 Đăng nhập', () => {
 
   const seedAccounts = [
     ['ADMIN', () => process.env.SEED_ADMIN_EMAIL, () => process.env.SEED_ADMIN_PASSWORD],
-    ['TENANT', () => 'tenant@duchome.local', () => process.env.SEED_DEMO_PASSWORD],
-    ['OWNER', () => 'owner@duchome.local', () => process.env.SEED_DEMO_PASSWORD],
+    ['TENANT', () => process.env.SEED_TENANT_EMAIL, () => process.env.SEED_DEMO_PASSWORD],
+    ['OWNER', () => process.env.SEED_OWNER_EMAIL, () => process.env.SEED_DEMO_PASSWORD],
   ];
   for (const [role, email, password] of seedAccounts) {
     it(`tài khoản seed ${role} đăng nhập được`, async () => {

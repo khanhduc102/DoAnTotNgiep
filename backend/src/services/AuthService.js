@@ -1,6 +1,8 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const userRepository = require('../repositories/UserRepository');
+const mailService = require('./MailService');
+const passwordFingerprint = require('../utils/passwordFingerprint');
 const AppError = require('../utils/AppError');
 const toPublicUser = require('../utils/publicUser');
 const { fullNameError, phoneError } = require('../utils/validators');
@@ -9,11 +11,15 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const REGISTER_ROLES = ['TENANT', 'OWNER'];
 const PASSWORD_MIN_LENGTH = 8;
 const SALT_ROUNDS = 10;
+const RESET_TOKEN_MINUTES = 15;
+const RESET_PURPOSE = 'password-reset';
+const INVALID_RESET_LINK = 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn';
 
-// Nghiệp vụ đăng ký, đăng nhập (sơ đồ lớp UC-01, UC-02)
+// Nghiệp vụ đăng ký, đăng nhập, quên mật khẩu (sơ đồ lớp UC-01, UC-02, UC-17)
 class AuthService {
-  constructor(userRepo) {
+  constructor(userRepo, mailer) {
     this.userRepository = userRepo;
+    this.mailService = mailer;
   }
 
   // Gom lỗi của mọi trường; có lỗi thì ném AppError 400 kèm errors theo từng trường
@@ -44,9 +50,10 @@ class AuthService {
     return bcrypt.compare(plain, hash);
   }
 
-  // Payload chỉ gồm id và role; bí mật và thời hạn lấy từ .env (kiểm tra ở config/env.js)
+  // Payload: id, role và dấu vân tay mật khẩu (pwd) để token tự hết hiệu lực khi đổi mật khẩu;
+  // bí mật và thời hạn lấy từ .env (kiểm tra ở config/env.js)
   generateToken(user) {
-    return jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, {
+    return jwt.sign({ id: user.id, role: user.role, pwd: passwordFingerprint(user.password) }, process.env.JWT_SECRET, {
       expiresIn: process.env.JWT_EXPIRES_IN,
     });
   }
@@ -91,6 +98,73 @@ class AuthService {
 
     return { token: this.generateToken(user), user: toPublicUser(user) };
   }
+
+  // ---- UC-17 Quên mật khẩu ----
+
+  // Địa chỉ trang web để ghép liên kết trong thư: địa chỉ đầu tiên trong CLIENT_URL
+  appUrl() {
+    const first = (process.env.CLIENT_URL || '').split(',')[0].trim();
+    return (first || 'http://localhost:5173').replace(/\/+$/, '');
+  }
+
+  // Token đặt lại ký bằng JWT_SECRET + hash mật khẩu hiện tại: đổi mật khẩu xong thì token tự hết hiệu lực
+  // (dùng 1 lần) mà không cần bảng lưu token
+  resetSecret(user) {
+    return `${process.env.JWT_SECRET}:${user.password}`;
+  }
+
+  createResetToken(user) {
+    return jwt.sign({ id: user.id, purpose: RESET_PURPOSE }, this.resetSecret(user), { expiresIn: `${RESET_TOKEN_MINUTES}m` });
+  }
+
+  // Gửi thư chứa liên kết đặt lại. Luôn trả cùng một thông báo dù email có tồn tại hay không (không lộ
+  // email nào đã đăng ký). Tài khoản bị khóa không được gửi thư. Lỗi gửi thư chỉ ghi log, không báo cho client.
+  async requestPasswordReset(data) {
+    const { email } = data || {};
+    if (typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
+      throw new AppError(400, 'Dữ liệu không hợp lệ', { email: 'Vui lòng nhập email hợp lệ' });
+    }
+    const user = await this.userRepository.findByEmail(email.trim().toLowerCase());
+    if (user && user.status === 'ACTIVE') {
+      const link = `${this.appUrl()}/reset-password?token=${this.createResetToken(user)}`;
+      try {
+        await this.mailService.sendPasswordReset(user, link, RESET_TOKEN_MINUTES);
+      } catch (err) {
+        console.error(`[Mail] Gửi thư đặt lại mật khẩu thất bại: ${err.name} ${err.code ?? ''}`);
+      }
+    }
+    return `Nếu email này đã đăng ký, chúng tôi đã gửi liên kết đặt lại mật khẩu (hiệu lực ${RESET_TOKEN_MINUTES} phút). Vui lòng kiểm tra hộp thư, kể cả mục Thư rác.`;
+  }
+
+  // Đặt mật khẩu mới từ liên kết trong thư. Token sai, hết hạn hoặc đã dùng -> 400 (errors.token).
+  // Đổi xong, mọi phiên đăng nhập cũ bị đăng xuất (dấu vân tay mật khẩu trong token đăng nhập không còn khớp).
+  async resetPassword(data) {
+    const { token, password } = data || {};
+    const errors = {};
+    if (typeof token !== 'string' || !token) errors.token = INVALID_RESET_LINK;
+    if (typeof password !== 'string' || password.length < PASSWORD_MIN_LENGTH) {
+      errors.password = `Mật khẩu phải có ít nhất ${PASSWORD_MIN_LENGTH} ký tự`;
+    }
+    if (Object.keys(errors).length > 0) throw new AppError(400, 'Dữ liệu không hợp lệ', errors);
+
+    const invalid = () => new AppError(400, INVALID_RESET_LINK, { token: INVALID_RESET_LINK });
+    const claimed = jwt.decode(token);
+    if (!claimed || !Number.isInteger(claimed.id)) throw invalid();
+    const user = await this.userRepository.findById(claimed.id);
+    if (!user) throw invalid();
+    let payload;
+    try {
+      payload = jwt.verify(token, this.resetSecret(user));
+    } catch {
+      throw invalid();
+    }
+    if (payload.purpose !== RESET_PURPOSE) throw invalid();
+
+    // Chỉ đổi khi mật khẩu vẫn là mật khẩu lúc tạo token: hai lần bấm cùng lúc chỉ một lần thành công
+    const updated = await this.userRepository.updatePassword(user.id, user.password, await this.hashPassword(password));
+    if (updated === 0) throw invalid();
+    return 'Đổi mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.';
+  }
 }
 
-module.exports = new AuthService(userRepository);
+module.exports = new AuthService(userRepository, mailService);
