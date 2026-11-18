@@ -1,9 +1,9 @@
-import { Button, Result, Spin } from 'antd'
+import { App, Button, Result, Spin } from 'antd'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import * as authService from '../services/authService'
 import { setSessionInvalidHandler } from '../services/httpClient'
 import * as userService from '../services/userService'
-import { clearToken, getToken, isTokenExpired, saveToken } from '../utils/session'
+import { clearToken, getToken, isTokenExpired, saveToken, TOKEN_KEY } from '../utils/session'
 import { AuthContext } from './AuthContext'
 
 // Token còn hạn trong localStorage (hết hạn thì xóa luôn)
@@ -17,6 +17,7 @@ function loadValidToken() {
 }
 
 export function AuthProvider({ children }) {
+  const { message } = App.useApp()
   const [token, setToken] = useState(loadValidToken)
   const [user, setUser] = useState(null)
   // Có token thì phải chờ tải hồ sơ xong mới vẽ trang, tránh bị đẩy về /login
@@ -55,6 +56,37 @@ export function AuthProvider({ children }) {
   const register = useCallback(async (data) => startSession(await authService.register(data)), [startSession])
 
   const clearNotice = useCallback(() => setNotice(null), [])
+
+  // Đồng bộ phiên giữa các tab: token nằm trong localStorage dùng chung cho mọi tab, nên khi tab khác đăng xuất
+  // hoặc đăng nhập tài khoản khác, tab này phải theo (nếu không sẽ hiện giao diện tài khoản cũ nhưng gửi request
+  // bằng token mới -> 403). Sự kiện "storage" chỉ phát ở các tab KHÁC tab vừa đổi token.
+  useEffect(() => {
+    const onStorage = (event) => {
+      if (event.key !== TOKEN_KEY && event.key !== null) return // key null: localStorage bị xóa hết
+      const next = loadValidToken()
+      if (next === token) return
+      if (!next) {
+        logout('Bạn đã đăng xuất ở một tab khác')
+        return
+      }
+      // Tài khoản đổi ở tab khác: chặn giao diện cũ trong lúc tải hồ sơ của token mới
+      setToken(next)
+      setLoading(true)
+      userService
+        .getMe()
+        .then((me) => {
+          setUser(me)
+          setNotice(null)
+          setLoggedOut(false)
+          if (me.id !== user?.id) message.info(`Tài khoản đang đăng nhập đã đổi sang ${me.fullName} ở một tab khác`)
+        })
+        // 401/403 đã được setSessionInvalidHandler xử lý; lỗi mạng thì giữ trạng thái hiện tại
+        .catch(() => {})
+        .finally(() => setLoading(false))
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [token, user, logout, message])
 
   useEffect(() => {
     setSessionInvalidHandler(logout)

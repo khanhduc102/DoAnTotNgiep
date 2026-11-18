@@ -1,5 +1,5 @@
 // Chỉ lưu token trong localStorage; thông tin user luôn lấy lại từ GET /users/me
-const TOKEN_KEY = 'duchome_token'
+export const TOKEN_KEY = 'duchome_token'
 // Khóa cũ (trước Task #5 có lưu cả user), xóa khi dọn phiên
 const LEGACY_USER_KEY = 'duchome_user'
 
