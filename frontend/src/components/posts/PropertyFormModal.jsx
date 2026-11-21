@@ -1,7 +1,7 @@
 import { Alert, App, Button, Col, Flex, Form, Input, InputNumber, Modal, Row } from 'antd'
 import { Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
-import { createProperty } from '../../services/propertyService'
+import { useEffect, useState } from 'react'
+import { createProperty, updateProperty } from '../../services/propertyService'
 import { applyServerErrors } from '../../utils/formErrors'
 import { moneyInputProps } from '../../utils/format'
 import Icon from '../ui/Icon'
@@ -18,21 +18,64 @@ const notNegative = (label) => ({
       : Promise.reject(new Error(`${label} phải là số nguyên không âm`)),
 })
 
-// Hộp thoại tạo nhà trọ mới (địa chỉ, giá điện nước, phí dịch vụ). Tạo xong gọi onCreated(nhà trọ).
-export default function PropertyFormModal({ open, onClose, onCreated }) {
+// Giá trị form khi sửa: lấy từ nhà trọ đang có (phí dịch vụ chỉ giữ tên, giá, đơn vị)
+function toFormValues(property) {
+  if (!property) return { serviceFees: [] }
+  const { name, address, ward, district, province, description, electricPrice, waterPrice, serviceFees = [] } = property
+  return {
+    name,
+    address,
+    ward,
+    district,
+    province,
+    description: description ?? '',
+    electricPrice,
+    waterPrice,
+    serviceFees: serviceFees.map(({ name: feeName, price, unit }) => ({ name: feeName, price, unit })),
+  }
+}
+
+// Hộp thoại nhà trọ (địa chỉ, giá điện nước, phí dịch vụ).
+// Tạo mới: không truyền property, tạo xong gọi onCreated(nhà trọ).
+// Sửa (UC-19): truyền property, lưu xong gọi onSaved(nhà trọ đã lưu); đổi địa chỉ thì tin đã duyệt về chờ duyệt.
+export default function PropertyFormModal({ open, property, onClose, onCreated, onSaved }) {
   const { message } = App.useApp()
   const [form] = Form.useForm()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
+  const editing = Boolean(property)
+
+  // Mỗi lần mở hộp thoại: đưa form về giá trị ban đầu (trống khi tạo, dữ liệu nhà trọ khi sửa),
+  // để lần mở trước (tạo hay sửa nhà trọ khác) không còn sót giá trị
+  useEffect(() => {
+    if (open) form.resetFields()
+  }, [open, property, form])
+
+  // Đóng hộp thoại thì bỏ lỗi của lần lưu trước
+  const handleClose = () => {
+    setError(null)
+    onClose()
+  }
 
   const onFinish = async (values) => {
     setSaving(true)
     setError(null)
+    const payload = { ...values, serviceFees: values.serviceFees ?? [] }
     try {
-      const property = await createProperty({ ...values, serviceFees: values.serviceFees ?? [] })
-      message.success(`Đã tạo nhà trọ "${property.name}"`)
-      form.resetFields()
-      onCreated(property)
+      if (editing) {
+        const saved = await updateProperty(property.id, payload)
+        if (saved.resubmittedPosts > 0) {
+          message.warning(`Đã lưu nhà trọ. Địa chỉ thay đổi nên ${saved.resubmittedPosts} tin đăng đã chuyển về chờ duyệt.`)
+        } else {
+          message.success(`Đã lưu nhà trọ "${saved.name}"`)
+        }
+        onSaved(saved)
+      } else {
+        const created = await createProperty(payload)
+        message.success(`Đã tạo nhà trọ "${created.name}"`)
+        form.resetFields()
+        onCreated(created)
+      }
     } catch (err) {
       const mapped = applyServerErrors(form, err, FIELDS)
       // Lỗi phí dịch vụ (vd "Phí dịch vụ thứ 2: ...") hiện ở khung thông báo
@@ -46,17 +89,26 @@ export default function PropertyFormModal({ open, onClose, onCreated }) {
   return (
     <Modal
       open={open}
-      title="Tạo nhà trọ mới"
-      okText="Tạo nhà trọ"
+      title={editing ? `Sửa nhà trọ: ${property.name}` : 'Tạo nhà trọ mới'}
+      okText={editing ? 'Lưu nhà trọ' : 'Tạo nhà trọ'}
       cancelText="Hủy"
       onOk={() => form.submit()}
-      onCancel={onClose}
+      onCancel={handleClose}
       confirmLoading={saving}
       destroyOnHidden
       width={640}
     >
+      {editing && (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 16 }}
+          title="Đổi địa chỉ thì các tin đã duyệt của nhà trọ này sẽ chuyển về chờ duyệt."
+          description="Nhà trọ đang có hợp đồng hiệu lực thì không đổi được địa chỉ. Giá điện nước và phí dịch vụ mới áp dụng cho các hóa đơn lập sau."
+        />
+      )}
       {error && <Alert type="error" title={error} showIcon role="alert" style={{ marginBottom: 16 }} />}
-      <Form form={form} layout="vertical" onFinish={onFinish} requiredMark={false} initialValues={{ serviceFees: [] }}>
+      <Form form={form} layout="vertical" onFinish={onFinish} requiredMark={false} initialValues={toFormValues(property)}>
         <Form.Item name="name" label="Tên nhà trọ" rules={[required('Vui lòng nhập tên nhà trọ'), { max: 191 }]}>
           <Input placeholder="VD: Nhà trọ Hòa Khánh" />
         </Form.Item>

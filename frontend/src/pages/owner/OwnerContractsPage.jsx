@@ -1,9 +1,10 @@
 import { Button } from 'antd'
-import { Receipt } from 'lucide-react'
+import { LogOut, Receipt } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import PageState from '../../components/common/PageState'
 import ContractCard from '../../components/contracts/ContractCard'
+import TerminateContractModal from '../../components/contracts/TerminateContractModal'
 import Icon from '../../components/ui/Icon'
 import PageHeader from '../../components/ui/PageHeader'
 import { listMyContracts } from '../../services/contractService'
@@ -15,6 +16,8 @@ export default function OwnerContractsPage() {
   const navigate = useNavigate()
   const [reloadKey, setReloadKey] = useState(0)
   const [result, setResult] = useState(null)
+  // Hợp đồng đang mở hộp thoại kết thúc (UC-18)
+  const [terminating, setTerminating] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -46,9 +49,16 @@ export default function OwnerContractsPage() {
             contract={contract}
             perspective="owner"
             actions={
-              <Button icon={<Icon as={Receipt} size={16} />} onClick={() => navigate(`/owner/invoices?tab=list&roomId=${contract.room.id}`)}>
-                Xem hóa đơn
-              </Button>
+              <>
+                {contract.status === 'ACTIVE' && (
+                  <Button danger icon={<Icon as={LogOut} size={16} />} onClick={() => setTerminating(contract)}>
+                    Kết thúc hợp đồng
+                  </Button>
+                )}
+                <Button icon={<Icon as={Receipt} size={16} />} onClick={() => navigate(`/owner/invoices?tab=list&roomId=${contract.room.id}`)}>
+                  Xem hóa đơn
+                </Button>
+              </>
             }
           />
         ))}
@@ -60,6 +70,17 @@ export default function OwnerContractsPage() {
     <>
       <PageHeader title="Hợp đồng" description="Các hợp đồng thuê phòng của bạn, kèm số tiền người thuê còn nợ." />
       {renderContent()}
+      {terminating && (
+        <TerminateContractModal
+          contract={terminating}
+          perspective="owner"
+          onClose={() => setTerminating(null)}
+          onDone={() => {
+            setTerminating(null)
+            setReloadKey((k) => k + 1)
+          }}
+        />
+      )}
     </>
   )
 }

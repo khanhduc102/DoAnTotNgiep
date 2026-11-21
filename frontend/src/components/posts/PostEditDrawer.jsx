@@ -7,18 +7,21 @@ import { updateRoom } from '../../services/roomService'
 import { applyServerErrors } from '../../utils/formErrors'
 import PageState from '../common/PageState'
 import '../ui/form.css'
+import PropertySelect from './PropertySelect'
 import RoomFields from './RoomFields'
 import { ROOM_ERROR_FIELDS, ROOM_FIELD_NAMES, roomToFormValues, toRoomPayload } from './roomForm'
 
-const FIELD_NAMES = [...ROOM_FIELD_NAMES, 'title', 'postDescription']
+const FIELD_NAMES = ['propertyId', ...ROOM_FIELD_NAMES, 'title', 'postDescription']
 const sameIds = (a, b) => a.length === b.length && a.every((id) => b.includes(id))
 
 // Phòng có thay đổi gì so với dữ liệu đang lưu không (để chỉ gọi API khi cần)
 function roomChanges(room, values) {
-  const payload = toRoomPayload(values)
+  // UC-19: đổi nhà trọ (chuyển phòng) gửi kèm propertyId
+  const payload = { ...toRoomPayload(values), propertyId: values.propertyId }
   const keptIds = (values.images?.existing ?? []).map((image) => image.id)
   const removeImageIds = room.images.map((image) => image.id).filter((id) => !keptIds.includes(id))
   const changed =
+    payload.propertyId !== room.propertyId ||
     payload.code !== room.code ||
     payload.area !== room.area ||
     payload.price !== room.price ||
@@ -45,7 +48,7 @@ function EditPostForm({ post, onSaved, onClose }) {
       .then(([properties, amenities]) => {
         const room = properties.flatMap((property) => property.rooms).find((item) => item.id === post.room.id)
         if (!active) return
-        if (room) setData({ status: 'ready', room, amenities })
+        if (room) setData({ status: 'ready', room, amenities, properties })
         else setData({ status: 'error', message: 'Không tìm thấy phòng của tin đăng này' })
       })
       .catch((err) => active && setData({ status: 'error', message: err.message }))
@@ -106,7 +109,12 @@ function EditPostForm({ post, onSaved, onClose }) {
       layout="vertical"
       requiredMark={false}
       onFinish={onFinish}
-      initialValues={{ title: post.title, postDescription: post.description ?? '', ...roomToFormValues(data.room) }}
+      initialValues={{
+        title: post.title,
+        postDescription: post.description ?? '',
+        propertyId: data.room.propertyId,
+        ...roomToFormValues(data.room),
+      }}
     >
       {post.status === 'REJECTED' && (
         <Alert
@@ -121,9 +129,28 @@ function EditPostForm({ post, onSaved, onClose }) {
           type="warning"
           showIcon
           style={{ marginBottom: 16 }}
-          title="Sửa tiêu đề, mô tả, ảnh, tiện ích, diện tích hoặc mã phòng thì tin sẽ chuyển về chờ duyệt. Chỉ sửa giá, cọc, số người thì không."
+          title="Sửa tiêu đề, mô tả, ảnh, tiện ích, diện tích, mã phòng hoặc đổi nhà trọ thì tin sẽ chuyển về chờ duyệt. Chỉ sửa giá, cọc, số người thì không."
         />
       )}
+      <Form.Item
+        name="propertyId"
+        label="Nhà trọ (vị trí của phòng)"
+        extra="Đăng sai vị trí: chọn nhà trọ khác để chuyển phòng sang, hoặc bấm “Sửa nhà trọ này” để sửa địa chỉ."
+        rules={[{ required: true, message: 'Vui lòng chọn nhà trọ' }]}
+      >
+        <PropertySelect
+          properties={data.properties}
+          onCreated={(property) =>
+            setData((current) => ({ ...current, properties: [{ ...property, rooms: [] }, ...current.properties] }))
+          }
+          onUpdated={(property) =>
+            setData((current) => ({
+              ...current,
+              properties: current.properties.map((item) => (item.id === property.id ? { ...item, ...property } : item)),
+            }))
+          }
+        />
+      </Form.Item>
       <Form.Item
         name="title"
         label="Tiêu đề tin"

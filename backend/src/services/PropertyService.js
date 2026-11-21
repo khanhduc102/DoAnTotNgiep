@@ -1,9 +1,13 @@
 const propertyRepository = require('../repositories/PropertyRepository');
 const AppError = require('../utils/AppError');
 const { toRoomView } = require('../utils/roomView');
+const { parseId, assertFound, assertOwner } = require('../utils/ownership');
 const { parseText, parseInteger, collect, LONG_TEXT_MAX_LENGTH } = require('../utils/validators');
 
 const SERVICE_FEE_MAX_COUNT = 20;
+const NOT_FOUND = 'Không tìm thấy nhà trọ';
+// Các trường địa chỉ: đổi thì tin đã duyệt phải duyệt lại, và không được đổi khi đang có hợp đồng
+const LOCATION_FIELDS = ['address', 'ward', 'district', 'province'];
 
 // Nghiệp vụ nhà trọ của người cho thuê (tạo nhà trọ trước khi thêm phòng, đăng tin)
 class PropertyService {
@@ -50,6 +54,22 @@ class PropertyService {
   async createProperty(ownerId, data) {
     const { serviceFees, ...property } = this.validateProperty(data || {});
     return this.propertyRepository.create(ownerId, property, serviceFees);
+  }
+
+  // UC-19: sửa nhà trọ (tên, địa chỉ, giá điện nước, mô tả, phí dịch vụ).
+  // Đổi địa chỉ: chặn nếu nhà trọ đang có hợp đồng hiệu lực (trang hợp đồng hiển thị địa chỉ hiện tại);
+  // nếu được đổi thì tin đã duyệt của các phòng trong nhà trọ quay về chờ duyệt.
+  // Giá điện nước, phí dịch vụ đổi thì áp dụng cho các hóa đơn lập sau đó.
+  async updateProperty(rawId, ownerId, data) {
+    const property = assertFound(await this.propertyRepository.findById(parseId(rawId, NOT_FOUND)), NOT_FOUND);
+    assertOwner(property.ownerId, ownerId, 'Bạn không có quyền sửa nhà trọ này');
+    const { serviceFees, ...fields } = this.validateProperty(data || {});
+
+    const locationChanged = LOCATION_FIELDS.some((field) => fields[field] !== property[field]);
+    if (locationChanged && (await this.propertyRepository.countActiveContracts(property.id)) > 0) {
+      throw new AppError(409, 'Nhà trọ đang có hợp đồng hiệu lực, không thể đổi địa chỉ. Hãy kết thúc hợp đồng trước.');
+    }
+    return this.propertyRepository.update(property.id, fields, serviceFees, { resetApprovedPosts: locationChanged });
   }
 
   async listByOwner(ownerId) {

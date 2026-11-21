@@ -131,7 +131,17 @@ export default function CreatePostPage() {
               rules={[{ required: true, message: 'Vui lòng chọn nhà trọ' }]}
               style={{ marginBottom: 0 }}
             >
-              <PropertySelect properties={data.properties} onCreated={addProperty} disabled={roomLocked} />
+              <PropertySelect
+                properties={data.properties}
+                onCreated={addProperty}
+                onUpdated={(property) =>
+                  setData((current) => ({
+                    ...current,
+                    properties: current.properties.map((item) => (item.id === property.id ? { ...item, ...property } : item)),
+                  }))
+                }
+                disabled={roomLocked}
+              />
             </Form.Item>
           </SectionCard>
 

@@ -1,4 +1,5 @@
 const prisma = require('../config/prisma');
+const { withDeadlockRetry } = require('../utils/transactionRetry');
 
 // Mới nhất trước theo năm, tháng
 const LATEST_FIRST = [{ year: 'desc' }, { month: 'desc' }];
@@ -71,6 +72,32 @@ class ContractRepository {
       where: { id, OR: [{ tenantId: userId }, { ownerId: userId }] },
       include: DETAIL_INCLUDE,
     });
+  }
+
+  // UC-18: chạy work(repo) trong MỘT transaction, khóa dòng hợp đồng trước (SELECT ... FOR UPDATE)
+  // để hai bên cùng bấm "Kết thúc" một lúc thì chỉ một bên thành công
+  withContractLock(contractId, work) {
+    return withDeadlockRetry(() =>
+      this.prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM contracts WHERE id = ${contractId} FOR UPDATE`;
+        return work(new ContractRepository(tx));
+      }),
+    );
+  }
+
+  // UC-18: ACTIVE -> TERMINATED (chỉ khi còn ACTIVE); trả về số dòng đã đổi (0 = đã kết thúc trước đó)
+  async terminate(id, { note, terminatedAt }) {
+    const { count } = await this.prisma.contract.updateMany({
+      where: { id, status: 'ACTIVE' },
+      data: { status: 'TERMINATED', note, terminatedAt },
+    });
+    return count;
+  }
+
+  // UC-18: phòng về "còn trống" nếu không còn hợp đồng hiệu lực nào khác
+  async releaseRoomIfFree(roomId) {
+    const active = await this.prisma.contract.count({ where: { roomId, status: 'ACTIVE' } });
+    if (active === 0) await this.prisma.room.update({ where: { id: roomId }, data: { status: 'AVAILABLE' } });
   }
 
   // Số hóa đơn và tổng tiền chưa thanh toán của từng hợp đồng: Map contractId -> { unpaidCount, unpaidAmount }

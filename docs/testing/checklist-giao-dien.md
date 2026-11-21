@@ -93,8 +93,19 @@ Chạy trên dev, chưa cấu hình SMTP nên liên kết đặt lại được 
 | 47 | L-2 | Tổng quan người thuê | Thẻ: 1 yêu cầu đang chờ, 1 hợp đồng hiệu lực, nợ 2.325.000 đ (1 hóa đơn) + liên kết | ✅ |
 | 48 | L-1 | Yêu cầu không có ngày vào ở | Thẻ yêu cầu hiện "Ngày dự kiến vào ở: —"; trang chi tiết phòng ẩn dòng ngày | ✅ |
 | 49 | U-1 | Điện thoại 375px: ô tìm quận có chữ | Biểu tượng "×" có vùng chạm 32×32, nằm trong ô cao 40px, không tràn ngang | ✅ |
+| 50 | UC-18 | Người thuê (375px), Hợp đồng & hóa đơn → "Trả phòng" ở hợp đồng còn nợ | Hộp thoại có mã hợp đồng, phòng, thời hạn, cảnh báo không hoàn tác, số tiền còn nợ 2.235.000 đ (1 hóa đơn) | ✅ |
+| 51 | UC-18 | Bấm "Kết thúc hợp đồng" khi chưa nhập lý do | Lỗi "Vui lòng nhập lý do kết thúc", hợp đồng không đổi | ✅ |
+| 52 | UC-18 | Nhập lý do → Kết thúc hợp đồng | Thông báo "Đã kết thúc hợp đồng… Phòng HS-01 đã chuyển về còn trống"; thẻ hiện "Đã kết thúc", dòng "Đã kết thúc: Ngày … · Người thuê kết thúc: <lý do>", hết nút "Trả phòng" | ✅ |
+| 53 | UC-18 | Trang Tìm phòng (lọc Đà Nẵng) | Phòng HS-01 hiện lại; HS-02 (còn hợp đồng) không hiện | ✅ |
+| 54 | UC-18 | Chủ trọ (1280px), Hợp đồng → "Kết thúc hợp đồng" ở HS-02 | Câu nhắc phía chủ trọ; xong thì cả 2 hợp đồng "Đã kết thúc"; tab Lập hóa đơn hết hợp đồng hiệu lực | ✅ |
+| 55 | UC-18 | Danh sách hóa đơn, lọc Chưa thanh toán | Hóa đơn còn nợ của hợp đồng đã kết thúc vẫn hiện, có nút "Ghi nhận thanh toán" | ✅ |
+| 56 | UC-19 | Chủ trọ (1280px), Tin đăng của tôi → Sửa tin HS-01 | Ngăn kéo có khối "Nhà trọ (vị trí của phòng)": ô chọn nhà trọ, nút "Sửa nhà trọ này", "Tạo nhà trọ mới" và câu hướng dẫn khi đăng sai vị trí | ✅ |
+| 57 | UC-19 | "Sửa nhà trọ này" (nhà trọ nhập sai TP. Hồ Chí Minh) | Hộp thoại "Sửa nhà trọ: …" điền sẵn đủ thông tin, kể cả phí dịch vụ Internet 100.000 đ; có lưu ý đổi địa chỉ thì tin về chờ duyệt | ✅ |
+| 58 | UC-19 | Đổi tỉnh/quận/phường sang Đà Nẵng, Hải Châu, Thạch Thang → Lưu nhà trọ | "Đã lưu nhà trọ. Địa chỉ thay đổi nên 2 tin đăng đã chuyển về chờ duyệt."; ô chọn hiện địa chỉ mới | ✅ |
+| 59 | UC-19 | Mở "Tạo nhà trọ mới" ngay sau đó | Form trống, không còn dữ liệu của nhà trọ vừa sửa | ✅ |
+| 60 | UC-19 | Chọn nhà trọ "Căn hộ Biển Xanh" → Lưu thay đổi; xem ở 375px | Thẻ tin HS-01 hiện địa chỉ Căn hộ Biển Xanh, trạng thái Chờ duyệt; ngăn kéo ở 375px không tràn, nút cao 44px | ✅ |
 
-**Tổng: 49/49 bước đạt**, phủ đủ 17 use case. Có 2 ghi chú (của đợt 17/11):
+**Tổng: 60/60 bước đạt**, phủ đủ 19 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.

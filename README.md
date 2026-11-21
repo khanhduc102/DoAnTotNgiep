@@ -7,7 +7,7 @@ DUCHOME là đồ án tốt nghiệp: một website cho thuê phòng trọ dùng
 - **Người cho thuê (OWNER):** tạo nhà trọ, phòng, đăng tin; duyệt yêu cầu thuê (hệ thống tự tạo hợp đồng); nhập chỉ số điện nước, lập hóa đơn, ghi nhận thanh toán; xem thống kê doanh thu, công nợ, tỷ lệ lấp đầy.
 - **Quản trị viên (ADMIN):** kiểm duyệt tin đăng, khóa/mở khóa tài khoản, xem thống kê toàn hệ thống.
 
-Hệ thống có 17 use case (UC-01 → UC-17; UC-17 Quên mật khẩu bổ sung sau). Báo cáo kiểm thử và bảng truy vết nằm trong [docs/testing](docs/testing).
+Hệ thống có 19 use case (UC-01 → UC-19; bổ sung sau: UC-17 Quên mật khẩu, UC-18 Kết thúc hợp đồng, UC-19 Sửa thông tin nhà trọ). Báo cáo kiểm thử và bảng truy vết nằm trong [docs/testing](docs/testing).
 
 ## Mục lục
 1. [Công nghệ](#1-công-nghệ)
@@ -195,7 +195,7 @@ cd backend
 npm test
 ```
 
-- Chạy khoảng 331 ca: API theo 17 use case, kịch bản xuyên suốt, ma trận phân quyền 46 endpoint, bảo mật, seed. Mất khoảng 30 giây.
+- Chạy khoảng 346 ca: API theo 19 use case, kịch bản xuyên suốt, ma trận phân quyền 48 endpoint, bảo mật, seed. Mất khoảng 30 giây.
 - Tài khoản seed trong database kiểm thử dùng miền `.local` (không nhận được thư), và thư chỉ giữ trong bộ nhớ: **bộ test không bao giờ gửi email thật**.
 - Bộ test **dùng database riêng `<tên database>_test`** (ví dụ `duchome_test`). Mỗi lần chạy, nó tự tạo database, áp migration, xóa sạch dữ liệu và seed lại; **không đụng database thật**. Nếu tên database không kết thúc bằng `_test`, bộ test dừng ngay.
 - Tài khoản MySQL trong `DATABASE_URL` cần quyền tạo database. Muốn dùng database khác thì đặt `TEST_DATABASE_URL`.
@@ -232,8 +232,9 @@ Kiểm tra code frontend: `cd frontend && npm run lint && npm run build`.
 | UC-12 | `GET` | `/api/rooms/:id` | Chi tiết phòng (tăng lượt xem) | Công khai |
 | UC-15 | `POST` | `/api/properties` | Tạo nhà trọ kèm phí dịch vụ | OWNER |
 | UC-15 | `GET` | `/api/properties` | Nhà trọ của tôi | OWNER |
+| UC-19 | `PUT` | `/api/properties/:id` | Sửa nhà trọ (địa chỉ, giá điện nước, phí dịch vụ); đổi địa chỉ thì tin đã duyệt về chờ duyệt | OWNER |
 | UC-15 | `POST` | `/api/rooms` | Tạo phòng kèm ảnh (multipart) | OWNER |
-| UC-16 | `PUT` | `/api/rooms/:id` | Sửa phòng, ảnh | OWNER |
+| UC-16 | `PUT` | `/api/rooms/:id` | Sửa phòng, ảnh; kèm `propertyId` để chuyển phòng sang nhà trọ khác (UC-19) | OWNER |
 | UC-16 | `PATCH` | `/api/rooms/:id/status` | Đổi trạng thái phòng | OWNER |
 | UC-16 | `DELETE` | `/api/rooms/:id` | Xóa phòng chưa có lịch sử | OWNER |
 | UC-15 | `POST` | `/api/posts` | Đăng tin (chờ duyệt) | OWNER |
@@ -262,6 +263,7 @@ Kiểm tra code frontend: `cd frontend && npm run lint && npm run build`.
 | UC-14 | `GET` | `/api/contracts/:id` | Chi tiết hợp đồng (người trong hợp đồng) | Đã đăng nhập |
 | UC-14 | `GET` | `/api/invoices/mine` | Hóa đơn của tôi, tổng nợ | TENANT |
 | UC-14 | `GET` | `/api/invoices/:id` | Chi tiết hóa đơn (người trong hợp đồng) | Đã đăng nhập |
+| UC-18 | `PATCH` | `/api/contracts/:id/terminate` | Kết thúc hợp đồng (trả phòng), bắt buộc lý do; phòng về còn trống | TENANT, OWNER (người trong hợp đồng) |
 | UC-09 | `GET` | `/api/statistics/owner` | Doanh thu, công nợ, lấp đầy, yêu cầu thuê | OWNER |
 | UC-09 | `GET` | `/api/statistics/admin` | Số liệu toàn hệ thống | ADMIN |
 

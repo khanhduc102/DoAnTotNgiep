@@ -25,6 +25,8 @@ const ENDPOINTS = [
   // UC-15, UC-16: đăng tin, quản lý tin (nhà trọ, phòng, tin)
   { uc: 'UC-15', method: 'POST', path: '/properties', access: ['OWNER'] },
   { uc: 'UC-15', method: 'GET', path: '/properties', access: ['OWNER'] },
+  // UC-19: sửa thông tin nhà trọ
+  { uc: 'UC-19', method: 'PUT', path: '/properties/:id', access: ['OWNER'] },
   { uc: 'UC-15', method: 'POST', path: '/rooms', access: ['OWNER'] },
   { uc: 'UC-16', method: 'PUT', path: '/rooms/:id', access: ['OWNER'] },
   { uc: 'UC-16', method: 'PATCH', path: '/rooms/:id/status', access: ['OWNER'] },
@@ -59,6 +61,8 @@ const ENDPOINTS = [
   // UC-14: xem hợp đồng, hóa đơn (chi tiết: chỉ người trong hợp đồng, người ngoài nhận 404)
   { uc: 'UC-14', method: 'GET', path: '/contracts/mine', access: ['TENANT', 'OWNER'] },
   { uc: 'UC-14', method: 'GET', path: '/contracts/:id', access: 'AUTH' },
+  // UC-18: kết thúc hợp đồng (trả phòng)
+  { uc: 'UC-18', method: 'PATCH', path: '/contracts/:id/terminate', access: ['TENANT', 'OWNER'] },
   { uc: 'UC-14', method: 'GET', path: '/invoices/mine', access: ['TENANT'] },
   { uc: 'UC-14', method: 'GET', path: '/invoices/:id', access: 'AUTH' },
   // UC-09: thống kê

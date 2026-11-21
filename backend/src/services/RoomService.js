@@ -106,8 +106,13 @@ class RoomService {
       description: parseText(data.description, 'Mô tả', { required: false, max: LONG_TEXT_MAX_LENGTH }),
       amenityIds: parseIdList(data.amenityIds, 'Tiện ích'),
     };
-    if (isUpdate) fields.removeImageIds = parseIdList(data.removeImageIds, 'Ảnh cần xóa');
-    else fields.propertyId = parseInteger(data.propertyId, 'Nhà trọ', 1);
+    if (isUpdate) {
+      fields.removeImageIds = parseIdList(data.removeImageIds, 'Ảnh cần xóa');
+      // UC-19: sửa phòng có thể kèm nhà trọ mới (chuyển phòng); bỏ trống = giữ nhà trọ cũ
+      if (data.propertyId !== undefined && data.propertyId !== '') fields.propertyId = parseInteger(data.propertyId, 'Nhà trọ', 1);
+    } else {
+      fields.propertyId = parseInteger(data.propertyId, 'Nhà trọ', 1);
+    }
 
     const { values, errors } = collect(fields);
     if (Object.keys(errors).length > 0) throw new AppError(400, 'Dữ liệu không hợp lệ', errors);
@@ -165,11 +170,25 @@ class RoomService {
         throw new AppError(400, 'Dữ liệu không hợp lệ', { images: `Tối đa ${ROOM_IMAGE_MAX_COUNT} ảnh mỗi phòng` });
       }
       await this.checkAmenities(amenityIds);
-      if (fields.code !== room.code) await this.checkCodeAvailable(room.propertyId, fields.code, room.id);
+
+      // UC-19: chuyển phòng sang nhà trọ khác của chính chủ trọ (đổi vị trí). Phòng đang có hợp đồng thì không chuyển.
+      const moving = fields.propertyId !== undefined && fields.propertyId !== room.propertyId;
+      if (moving) {
+        const target = assertFound(await this.propertyRepository.findById(fields.propertyId), 'Không tìm thấy nhà trọ');
+        assertOwner(target.ownerId, ownerId, 'Bạn không có quyền chuyển phòng sang nhà trọ này');
+        if ((await this.roomRepository.countActiveContracts(room.id)) > 0) {
+          throw new AppError(409, 'Phòng đang có hợp đồng hiệu lực, không thể chuyển sang nhà trọ khác');
+        }
+      } else {
+        delete fields.propertyId;
+      }
+      const propertyId = moving ? fields.propertyId : room.propertyId;
+      if (moving || fields.code !== room.code) await this.checkCodeAvailable(propertyId, fields.code, room.id);
 
       // Nội dung hiển thị công khai đổi thì tin đã duyệt phải duyệt lại; giá, cọc, số người thì không
       const currentAmenityIds = room.amenities.map((item) => item.amenityId);
       const resetApprovedPosts =
+        moving ||
         fields.code !== room.code ||
         fields.area !== room.area ||
         fields.description !== room.description ||

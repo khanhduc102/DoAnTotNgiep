@@ -1,4 +1,4 @@
-import { formatDay, formatMoney } from '../../utils/format'
+import { formatDate, formatDay, formatMoney } from '../../utils/format'
 import StatusTag from '../common/StatusTag'
 import ItemCard from '../ui/ItemCard'
 import MoneyText from '../ui/MoneyText'
@@ -53,6 +53,17 @@ export default function ContractCard({ contract, perspective, highlighted, actio
         : 'Không có',
       wide: true,
     },
+    // UC-18: hợp đồng đã kết thúc: ngày kết thúc thực tế, ai kết thúc và lý do
+    ...(contract.status === 'TERMINATED' && contract.terminatedAt
+      ? [
+          {
+            key: 'terminated',
+            label: 'Đã kết thúc',
+            value: `Ngày ${formatDate(contract.terminatedAt)}${contract.terminationNote ? ` · ${contract.terminationNote}` : ''}`,
+            wide: true,
+          },
+        ]
+      : []),
   ]
 
   return (

@@ -14,3 +14,8 @@ export function listMyContracts() {
 export function getContract(id) {
   return request(`/contracts/${id}`)
 }
+
+// UC-18: kết thúc hợp đồng (trả phòng) - người thuê hoặc chủ trọ của hợp đồng, bắt buộc có lý do
+export function terminateContract(id, reason) {
+  return request(`/contracts/${id}/terminate`, { method: 'PATCH', body: { reason } })
+}

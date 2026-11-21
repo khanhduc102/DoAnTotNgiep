@@ -1,7 +1,7 @@
 const contractRepository = require('../repositories/ContractRepository');
 const AppError = require('../utils/AppError');
 const { parseId, assertFound } = require('../utils/ownership');
-const { parseInteger, collect } = require('../utils/validators');
+const { parseInteger, parseText, collect } = require('../utils/validators');
 const { toDay } = require('../utils/dates');
 
 const NOT_FOUND = 'Không tìm thấy hợp đồng';
@@ -10,6 +10,9 @@ const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
 const YEAR_MIN = 2000;
 const YEAR_MAX = 2100;
+// Cột note VARCHAR(191): "<Người thuê|Chủ trọ> kết thúc: " + lý do
+const REASON_MAX_LENGTH = 160;
+const TERMINATED_BY = { TENANT: 'Người thuê', OWNER: 'Chủ trọ' };
 
 // Nhà trọ kèm đơn giá điện nước và phí dịch vụ
 function toPropertyView(property) {
@@ -63,6 +66,8 @@ function toContractView(contract, unpaid = { unpaidCount: 0, unpaidAmount: 0 }) 
     price: contract.price,
     deposit: contract.deposit,
     terminatedAt: contract.terminatedAt,
+    // UC-18: ai kết thúc và lý do (chỉ có khi đã kết thúc)
+    terminationNote: contract.status === 'TERMINATED' ? contract.note : null,
     createdAt: contract.createdAt,
     room: { id: contract.room.id, code: contract.room.code },
     property: toPropertyView(contract.room.property),
@@ -129,6 +134,25 @@ class ContractService {
     );
     const [view] = await this.withUnpaid([contract]);
     return view;
+  }
+
+  // UC-18: người thuê hoặc chủ trọ của hợp đồng kết thúc hợp đồng đang hiệu lực, bắt buộc có lý do.
+  // Trong MỘT transaction: hợp đồng -> TERMINATED (ghi người kết thúc, lý do, thời điểm), phòng -> AVAILABLE.
+  // Tin đã duyệt của phòng giữ nguyên nên phòng tự hiện lại trên trang tìm phòng.
+  // Hóa đơn chưa thanh toán vẫn giữ để chủ trọ thu tiếp.
+  async terminate(rawId, user, data) {
+    const id = parseId(rawId, NOT_FOUND);
+    const contract = assertFound(await this.contractRepository.findAccessibleById(id, user.id), NOT_FOUND);
+    const { value: reason, error } = parseText(data?.reason, 'Lý do kết thúc', { max: REASON_MAX_LENGTH });
+    if (error) throw new AppError(400, 'Dữ liệu không hợp lệ', { reason: error });
+    if (contract.status !== 'ACTIVE') throw new AppError(409, 'Hợp đồng đã kết thúc trước đó');
+
+    await this.contractRepository.withContractLock(id, async (repo) => {
+      const changed = await repo.terminate(id, { note: `${TERMINATED_BY[user.role]} kết thúc: ${reason}`, terminatedAt: new Date() });
+      if (changed === 0) throw new AppError(409, 'Hợp đồng đã kết thúc trước đó');
+      await repo.releaseRoomIfFree(contract.roomId);
+    });
+    return this.getContract(id, user);
   }
 
   // Đọc ?status=&year=&contractId=&page=&limit= ; sai thì 400, limit lớn hơn 50 thì hạ về 50

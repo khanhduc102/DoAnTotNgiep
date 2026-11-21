@@ -9,3 +9,8 @@ export function listMyProperties() {
 export function createProperty(data) {
   return request('/properties', { method: 'POST', body: data })
 }
+
+// UC-19: sửa nhà trọ (cùng dữ liệu như tạo). Trả về nhà trọ + resubmittedPosts (số tin phải duyệt lại khi đổi địa chỉ)
+export function updateProperty(id, data) {
+  return request(`/properties/${id}`, { method: 'PUT', body: data })
+}

@@ -1,9 +1,10 @@
 import { Button, Tabs } from 'antd'
-import { Receipt, Search } from 'lucide-react'
+import { LogOut, Receipt, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import PageState from '../../components/common/PageState'
 import ContractCard from '../../components/contracts/ContractCard'
+import TerminateContractModal from '../../components/contracts/TerminateContractModal'
 import TenantInvoiceList from '../../components/invoices/TenantInvoiceList'
 import Icon from '../../components/ui/Icon'
 import PageHeader from '../../components/ui/PageHeader'
@@ -19,6 +20,8 @@ export default function MyContractsPage() {
   const highlightId = Number(searchParams.get('contractId')) || null
   const [reloadKey, setReloadKey] = useState(0)
   const [result, setResult] = useState(null)
+  // Hợp đồng đang mở hộp thoại kết thúc (UC-18)
+  const [terminating, setTerminating] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -62,13 +65,20 @@ export default function MyContractsPage() {
             perspective="tenant"
             highlighted={contract.id === highlightId}
             actions={
-              <Button
-                type="primary"
-                icon={<Icon as={Receipt} size={16} />}
-                onClick={() => setSearchParams({ tab: 'invoices', contractId: String(contract.id) })}
-              >
-                Xem hóa đơn
-              </Button>
+              <>
+                {contract.status === 'ACTIVE' && (
+                  <Button danger icon={<Icon as={LogOut} size={16} />} onClick={() => setTerminating(contract)}>
+                    Trả phòng
+                  </Button>
+                )}
+                <Button
+                  type="primary"
+                  icon={<Icon as={Receipt} size={16} />}
+                  onClick={() => setSearchParams({ tab: 'invoices', contractId: String(contract.id) })}
+                >
+                  Xem hóa đơn
+                </Button>
+              </>
             }
           />
         ))}
@@ -79,6 +89,17 @@ export default function MyContractsPage() {
   return (
     <>
       <PageHeader title="Hợp đồng & hóa đơn" description="Xem lại hợp đồng thuê phòng và hóa đơn từng tháng, biết khoản nào chưa trả." />
+      {terminating && (
+        <TerminateContractModal
+          contract={terminating}
+          perspective="tenant"
+          onClose={() => setTerminating(null)}
+          onDone={() => {
+            setTerminating(null)
+            setReloadKey((k) => k + 1)
+          }}
+        />
+      )}
       <Tabs
         activeKey={tab}
         onChange={(key) => setSearchParams(key === 'invoices' ? { tab: 'invoices' } : {})}

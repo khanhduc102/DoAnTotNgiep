@@ -24,6 +24,12 @@ class ContractController {
     res.json({ data: contract });
   }
 
+  // PATCH /api/contracts/:id/terminate { reason } (UC-18: người thuê hoặc chủ trọ của hợp đồng)
+  async terminateContract(req, res) {
+    const contract = await this.contractService.terminate(req.params.id, req.user, req.body);
+    res.json({ message: 'Đã kết thúc hợp đồng, phòng đã chuyển về còn trống', data: contract });
+  }
+
   // GET /api/invoices/mine?status=&year=&contractId=&page=&limit= (TENANT)
   async getInvoices(req, res) {
     const result = await this.contractService.listInvoices(req.user.id, req.query);
