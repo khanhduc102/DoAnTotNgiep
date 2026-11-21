@@ -118,7 +118,21 @@ Chủ trọ E2E có nhà "Nhà trọ Hoa Sen" lưu địa chỉ kiểu cũ (Đà
 | 65 | UC-19 | Mở lại, chọn "Thành phố Đà Nẵng" (ô phường tự xóa) → "Phường Cẩm Lệ" → Lưu | Cảnh báo vàng biến mất khi đã chọn lại; "Đã lưu nhà trọ. Địa chỉ thay đổi nên 1 tin đăng đã chuyển về chờ duyệt."; DB: Thành phố Đà Nẵng / Phường Cẩm Lệ, quận trống | ✅ |
 | 66 | UC-12 | Chi tiết phòng BX-01 (375px và 1280px) → "Xem trên bản đồ" | Địa chỉ "25 Võ Nguyên Giáp, Phường Sơn Trà, Thành phố Đà Nẵng"; liên kết cao 44px, mở tab mới (noopener); Google Maps định vị đúng 25 Võ Nguyên Giáp, Sơn Trà, Đà Nẵng | ✅ |
 
-**Tổng: 66/66 bước đạt**, phủ đủ 19 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 21/11/2026 — Bộ lọc tìm phòng chọn khu vực, mốc giá và diện tích
+
+Dữ liệu: 1 chủ trọ có phòng ở Thành phố Đà Nẵng (Phường Hải Châu 3, Phường Hòa Khánh 2) và Tỉnh Quảng Ngãi (Phường Cẩm Thành 1), cộng 1 phòng đã thuê và 1 tin chờ duyệt (không được đếm). DB dev còn 2 phòng của nhà trọ lưu địa chỉ cũ "Đà Nẵng". Ảnh: [docs/screenshots/bo-loc](../screenshots/bo-loc).
+
+| # | UC | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 67 | UC-11 | Trang chủ (1280px) → ô Tỉnh/Thành phố | Không còn ô Quận/Huyện; danh sách chỉ gồm nơi đang có phòng, kèm số phòng: "Đà Nẵng 2 phòng" (địa chỉ cũ), "Thành phố Đà Nẵng 5 phòng", "Tỉnh Quảng Ngãi 1 phòng"; tên dài xuống dòng, không bị cắt | ✅ |
+| 68 | UC-11 | Gõ "thanh pho da" → chọn; ô Phường/Xã; gõ "hai chau"; Mức giá "2 – 3 triệu" → Tìm phòng | Ô phường khóa đến khi chọn tỉnh, rồi hiện "Phường Hải Châu 3 phòng", "Phường Hòa Khánh 2 phòng"; sang /rooms với province, ward, minPrice=2000000, maxPrice=3000000; chỉ ra LC-02; bộ lọc bên trái điền sẵn đúng 3 lựa chọn | ✅ |
+| 69 | UC-11 | Mở liên kết cũ có district=Hải Châu và minArea=21&maxArea=35 | Ô Diện tích hiện "Tùy chọn (tự nhập)" kèm 2 ô 21 – 35; ô giá từ/đến ẩn (Mọi mức giá); thẻ "Quận/Huyện: Hải Châu" vẫn hiện và bấm × để bỏ được | ✅ |
+| 70 | UC-11 | Tùy chọn diện tích: từ 45, đến 30; sau đó chọn mốc "20 – 30 m²" → Áp dụng | Lỗi "Diện tích đến phải lớn hơn hoặc bằng diện tích từ"; chọn mốc thì 2 ô ẩn, URL minArea=20&maxArea=30, ra LC-04 (22 m²) và LC-02 (25 m²) | ✅ |
+| 71 | UC-11 | Trang chủ ở 375px, mở ô tỉnh và gõ "thanh pho" | Ô chọn cao 44px, danh sách nằm gọn trong màn hình, không tràn ngang | ✅ |
+
+| 72 | UC-11 | (Sau khi vá) Mở /rooms?province=Đà Nẵng khi danh sách khu vực ghi "Đà Nẵng 3 phòng", "Thành phố Đà Nẵng 1 phòng" | Ra đúng 3 phòng (trước khi vá lọc kiểu "chứa" nên ra cả phòng của Thành phố Đà Nẵng); console không có lỗi ở trang chủ, tìm phòng, đăng tin (mở form sửa nhà trọ địa chỉ cũ, form tạo mới), hợp đồng, tin đăng | ✅ |
+
+**Tổng: 72/72 bước đạt**, phủ đủ 19 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.

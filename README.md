@@ -195,7 +195,7 @@ cd backend
 npm test
 ```
 
-- Chạy khoảng 354 ca: API theo 19 use case, kịch bản xuyên suốt, ma trận phân quyền 50 endpoint, danh mục địa giới, bảo mật, seed. Mất khoảng 30 giây.
+- Chạy khoảng 358 ca: API theo 19 use case, kịch bản xuyên suốt, ma trận phân quyền 51 endpoint, danh mục địa giới, bảo mật, seed. Mất khoảng 30 giây.
 - Tài khoản seed trong database kiểm thử dùng miền `.local` (không nhận được thư), và thư chỉ giữ trong bộ nhớ: **bộ test không bao giờ gửi email thật**.
 - Bộ test **dùng database riêng `<tên database>_test`** (ví dụ `duchome_test`). Mỗi lần chạy, nó tự tạo database, áp migration, xóa sạch dữ liệu và seed lại; **không đụng database thật**. Nếu tên database không kết thúc bằng `_test`, bộ test dừng ngay.
 - Tài khoản MySQL trong `DATABASE_URL` cần quyền tạo database. Muốn dùng database khác thì đặt `TEST_DATABASE_URL`.
@@ -227,7 +227,8 @@ Kiểm tra code frontend: `cd frontend && npm run lint && npm run build`.
 | UC-17 | `POST` | `/api/auth/reset-password` | Đặt mật khẩu mới bằng token trong liên kết | Công khai |
 | UC-10 | `GET` | `/api/users/me` | Xem hồ sơ | Đã đăng nhập |
 | UC-10 | `PUT` | `/api/users/me` | Sửa họ tên, SĐT, ảnh đại diện (multipart) | Đã đăng nhập |
-| UC-11 | `GET` | `/api/rooms` | Tìm phòng: khu vực, giá, diện tích, tiện ích, sắp xếp, phân trang | Công khai |
+| UC-11 | `GET` | `/api/rooms` | Tìm phòng: khu vực (khớp đúng tên tỉnh/phường), giá, diện tích, tiện ích, sắp xếp, phân trang | Công khai |
+| UC-11 | `GET` | `/api/rooms/locations` | Tỉnh/thành, phường/xã đang có phòng cho thuê kèm số phòng (ô chọn khu vực ở bộ lọc) | Công khai |
 | UC-11 | `GET` | `/api/amenities` | Danh sách tiện ích | Công khai |
 | UC-15 | `GET` | `/api/locations/provinces` | 34 tỉnh/thành theo địa giới sau sáp nhập 01/07/2025 (ô chọn địa chỉ nhà trọ) | Công khai |
 | UC-15 | `GET` | `/api/locations/provinces/:id/wards` | Phường/xã của tỉnh có mã `:id`; mã sai → 404 | Công khai |

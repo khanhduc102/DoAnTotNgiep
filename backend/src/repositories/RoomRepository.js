@@ -21,7 +21,9 @@ const SEARCH_ORDER = {
 // Điều kiện tìm kiếm (UC-11): tin APPROVED của phòng AVAILABLE thuộc chủ trọ chưa bị khóa (UC-08),
 // cộng các tiêu chí người dùng nhập.
 // Mỗi phòng có tối đa một tin đang hoạt động nên mỗi tin tìm được tương ứng đúng một phòng.
-// Prisma tự tham số hóa mọi giá trị (contains -> LIKE ?), không ghép chuỗi SQL.
+// Khu vực khớp đúng tên (người tìm chọn từ danh sách GET /rooms/locations, nên số phòng ở danh sách
+// bằng số kết quả). Cột dùng collation utf8mb4_unicode_ci nên vẫn không phân biệt hoa thường, dấu
+// (trừ chữ Đ). Prisma tự tham số hóa mọi giá trị, không ghép chuỗi SQL.
 function searchWhere(filter) {
   const room = { status: 'AVAILABLE' };
   const range = (min, max) => ({ ...(min !== undefined && { gte: min }), ...(max !== undefined && { lte: max }) });
@@ -30,7 +32,7 @@ function searchWhere(filter) {
 
   const property = { owner: { status: 'ACTIVE' } };
   for (const field of ['province', 'district', 'ward']) {
-    if (filter[field]) property[field] = { contains: filter[field] };
+    if (filter[field]) property[field] = filter[field];
   }
   room.property = property;
 
@@ -169,6 +171,16 @@ class RoomRepository {
 
   countByFilter(filter) {
     return this.prisma.post.count({ where: searchWhere(filter) });
+  }
+
+  // Khu vực đang có phòng tìm được (cùng điều kiện cố định của tìm kiếm): mỗi nhà trọ kèm số phòng
+  // còn trống có tin đã duyệt. Dùng cho ô chọn tỉnh/phường ở bộ lọc tìm phòng.
+  findSearchLocations() {
+    const searchable = { status: 'AVAILABLE', posts: { some: { status: 'APPROVED' } } };
+    return this.prisma.property.findMany({
+      where: { owner: { status: 'ACTIVE' }, rooms: { some: searchable } },
+      select: { province: true, ward: true, _count: { select: { rooms: { where: searchable } } } },
+    });
   }
 }
 

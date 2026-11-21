@@ -1,10 +1,10 @@
 # Báo cáo kiểm thử — DUCHOME
 
-- **Ngày:** 17/11/2026, cập nhật 18/11/2026 (Task #21: thêm UC-17 Quên mật khẩu, sửa lỗi tồn đọng), 21/11/2026 (thêm UC-18 Kết thúc hợp đồng, UC-19 Sửa thông tin nhà trọ; địa chỉ nhà trọ chọn theo danh mục địa giới sau sáp nhập 01/07/2025).
-- **Phạm vi:** 19 use case (UC-01 → UC-19), 50 endpoint REST.
+- **Ngày:** 17/11/2026, cập nhật 18/11/2026 (Task #21: thêm UC-17 Quên mật khẩu, sửa lỗi tồn đọng), 21/11/2026 (thêm UC-18 Kết thúc hợp đồng, UC-19 Sửa thông tin nhà trọ; địa chỉ nhà trọ chọn theo danh mục địa giới sau sáp nhập 01/07/2025; bộ lọc tìm phòng chọn khu vực và mốc giá/diện tích).
+- **Phạm vi:** 19 use case (UC-01 → UC-19), 51 endpoint REST.
 - **Kết quả chung:**
-  - Bộ kiểm thử API tự động **354/354 đạt**, gồm kịch bản xuyên suốt (15/15 bước), ma trận phân quyền (50/50 endpoint), quên mật khẩu, kết thúc hợp đồng, sửa nhà trọ, danh mục địa giới, bảo mật, seed.
-  - Kiểm thử giao diện **66/66 bước đạt**.
+  - Bộ kiểm thử API tự động **358/358 đạt**, gồm kịch bản xuyên suốt (15/15 bước), ma trận phân quyền (51/51 endpoint), quên mật khẩu, kết thúc hợp đồng, sửa nhà trọ, danh mục địa giới, bảo mật, seed.
+  - Kiểm thử giao diện **72/72 bước đạt**.
   - **0 lỗi nghiêm trọng, 0 lỗi trung bình.** Các lỗi nhẹ L-1, U-1, L-2 đã sửa. Còn D-1 (chờ bản vá của thư viện) và T-1 (cần xác nhận trên trình duyệt thường).
 
 ## 1. Cấu hình kiểm thử
@@ -38,7 +38,7 @@ Trước toàn bộ bộ test, `tests/setup/globalSetup.js` lần lượt:
 |---|---|---|---|
 | `auth.test.js` | UC-01 đăng ký, UC-02 đăng nhập, token, khóa tài khoản | 27 | 27 |
 | `users.test.js` | UC-10 hồ sơ, ảnh đại diện | 12 | 12 |
-| `search.test.js` | UC-11 tìm phòng, lọc, sắp xếp, phân trang, tham số sai | 19 | 19 |
+| `search.test.js` | UC-11 tìm phòng, lọc, sắp xếp, phân trang, tham số sai; khu vực đang có phòng, khớp đúng tên khu vực | 22 | 22 |
 | `amenities.test.js` | Danh sách tiện ích (UC-11, UC-15) | 2 | 2 |
 | `locations.test.js` | **Danh mục địa giới** sau sáp nhập: 34 tỉnh/thành, 3.321 phường/xã, mã tỉnh sai (UC-15) | 3 | 3 |
 | `roomDetail.test.js` | UC-12 chi tiết phòng, lượt xem | 13 | 13 |
@@ -59,9 +59,9 @@ Trước toàn bộ bộ test, `tests/setup/globalSetup.js` lần lượt:
 | `security.test.js` | Header bảo mật, giới hạn đăng nhập / đăng ký / quên mật khẩu, kiểm tra `.env` production | 9 | 9 |
 | `seed.test.js` | Seed lấy email từ `.env`, tự đổi email `@duchome.local` cũ | 3 | 3 |
 | `e2e/fullFlow.test.js` | **Kịch bản xuyên suốt** | 15 | 15 |
-| `permissions.test.js` | **Ma trận phân quyền** (50 endpoint + kiểm tra không sót route) | 51 | 51 |
+| `permissions.test.js` | **Ma trận phân quyền** (51 endpoint + kiểm tra không sót route) | 52 | 52 |
 | `testDatabaseGuard.test.js` | Chốt an toàn database kiểm thử | 2 | 2 |
-| **Tổng** | | **354** | **354** |
+| **Tổng** | | **358** | **358** |
 
 Mỗi use case có **ít nhất một ca đúng và một ca ngoại lệ**: dữ liệu sai (400), sai quyền (403), không tồn tại (404), xung đột trạng thái hoặc trùng (409). Danh sách ca ở mục 4.
 
@@ -108,7 +108,7 @@ Chạy bằng API, mọi bước nối tiếp nhau. Số liệu tính tay:
 | UC-08 | Quản lý tài khoản | `GET /admin/users`, `PATCH …/lock`, `PATCH …/unlock` | `adminUsers` (13): tìm, lọc, khóa/mở khóa / tham số sai → 400; khóa lại → 409; khóa ADMIN → 403; 2 Admin khóa cùng lúc | — | #36, #37 | Đạt |
 | UC-09 | Thống kê | `GET /statistics/owner`, `GET /statistics/admin` | `statistics` (12), `statisticsAdmin` (14): khớp số tính tay, ranh giới giờ Việt Nam / khoảng tháng sai, > 24 tháng → 400; sai vai trò → 403 | B14, B15 | #25, #38 | Đạt |
 | UC-10 | Hồ sơ cá nhân | `GET /users/me`, `PUT /users/me` | `users` (12): cập nhật, đổi ảnh đại diện / họ tên trống, SĐT sai, sửa email/role → 400; ảnh sai loại, > 2 MB → 400 | — | #8, #9 | Đạt |
-| UC-11 | Tìm phòng | `GET /rooms`, `GET /amenities` | `search` (19), `amenities` (2): lọc khu vực không dấu, giá, diện tích, tiện ích, sắp xếp / giá từ > giá đến, giá âm, trang 0 → 400 | B4, B6, B9 | #1–#3 | Đạt |
+| UC-11 | Tìm phòng | `GET /rooms`, `GET /rooms/locations`, `GET /amenities` | `search` (22), `amenities` (2): lọc khu vực khớp đúng tên (không phân biệt hoa thường, dấu), giá, diện tích, tiện ích, sắp xếp; khu vực đang có phòng chỉ đếm phòng còn trống có tin đã duyệt của chủ trọ không bị khóa, số phòng ở danh sách bằng số kết quả tìm / giá từ > giá đến, giá âm, trang 0 → 400 | B4, B6, B9 | #1–#3, #67–#72 | Đạt |
 | UC-12 | Xem chi tiết phòng | `GET /rooms/:id` | `roomDetail` (13): đủ thông tin, lượt xem không tính trùng / id sai, tin chưa duyệt/bị từ chối, chủ trọ bị khóa → 404 | B7 | #4, #5, #26 | Đạt |
 | UC-13 | Theo dõi yêu cầu thuê | `GET /rental-requests/mine`, `DELETE /rental-requests/:id` | `rentalRequests`: danh sách của mình, lọc, hủy / hủy yêu cầu đã duyệt → 409; của người khác → 403 | B8 | #27 | Đạt |
 | UC-14 | Xem hợp đồng, hóa đơn | `GET /contracts/mine`, `GET /contracts/:id`, `GET /invoices/mine`, `GET /invoices/:id` | `contracts` (8) và một phần `invoices`: hợp đồng, công nợ, hóa đơn / người ngoài hợp đồng → 404; sai vai trò → 403 | B10, B12, B13 | #23, #24, #30 | Đạt |
@@ -142,6 +142,7 @@ Cách kiểm thử: mỗi endpoint được gọi với id không tồn tại v�
 | 9 | UC-10 | `PUT /api/users/me` | 401 | 401 | 403 | ✓ | ✓ | ✓ | Đạt |
 | 10 | UC-11 | `GET /api/rooms` | ✓ | — | — | ✓ | ✓ | ✓ | Đạt |
 | 11 | UC-11 | `GET /api/amenities` | ✓ | — | — | ✓ | ✓ | ✓ | Đạt |
+| 51 | UC-11 | `GET /api/rooms/locations` | ✓ | — | — | ✓ | ✓ | ✓ | Đạt |
 | 12 | UC-12 | `GET /api/rooms/:id` | ✓ | — | — | ✓ | ✓ | ✓ | Đạt |
 | 13 | UC-15 | `POST /api/properties` | 401 | 401 | 403 | 403 | ✓ | 403 | Đạt |
 | 14 | UC-15 | `GET /api/properties` | 401 | 401 | 403 | 403 | ✓ | 403 | Đạt |
@@ -182,7 +183,7 @@ Cách kiểm thử: mỗi endpoint được gọi với id không tồn tại v�
 | 49 | UC-15 | `GET /api/locations/provinces` | ✓ | — | — | ✓ | ✓ | ✓ | Đạt |
 | 50 | UC-15 | `GET /api/locations/provinces/:id/wards` | ✓ | — | — | ✓ | ✓ | ✓ | Đạt |
 
-**50/50 endpoint đúng ma trận, không ô nào sai.**
+**51/51 endpoint đúng ma trận, không ô nào sai.** (Dòng 51 đặt cạnh các endpoint tìm phòng.)
 
 ## 6. Kiểm thử giao diện
 

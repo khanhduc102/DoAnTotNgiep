@@ -1,87 +1,59 @@
-import { Alert, Button, Checkbox, Col, Flex, Form, Input, InputNumber, Row } from 'antd'
+import { Alert, Button, Checkbox, Col, Flex, Form, Row } from 'antd'
 import { moneyInputProps } from '../../utils/format'
-import { filtersToForm, formToFilters } from '../../utils/searchParams'
-import { CLEARABLE } from '../ui/clearable'
+import { AREA_PRESETS, PRICE_PRESETS, filtersToForm, formToFilters } from '../../utils/searchParams'
+import AreaFields from './AreaFields'
+import RangePresetFields from './RangePresetFields'
 
-// "Đến" phải >= "Từ" (kiểm tra trước khi gửi; backend cũng báo 400 nếu sai)
-function notLessThan(minField, message) {
-  return ({ getFieldValue }) => ({
-    validator(_, max) {
-      const min = getFieldValue(minField)
-      if (max === null || max === undefined || min === null || min === undefined || max >= min) return Promise.resolve()
-      return Promise.reject(new Error(message))
-    },
-  })
-}
-
-// Form bộ lọc tìm phòng: khu vực, khoảng giá, diện tích, tiện ích.
+// Form bộ lọc tìm phòng: khu vực (chọn tỉnh -> phường đang có phòng), mức giá, diện tích, tiện ích.
 // filters: bộ lọc đang áp dụng (từ URL); onApply(filters) khi bấm Áp dụng; onReset() khi Xóa bộ lọc.
 // Trang cha đặt key theo URL để form nạp lại khi bấm Quay lại/Tiến tới trên trình duyệt.
 export default function SearchFilters({ filters, amenities, amenityError, onApply, onReset }) {
   const [form] = Form.useForm()
 
+  // Không tải được tiện ích thì giữ nguyên tiện ích đang lọc trên URL. Quận/huyện từ liên kết cũ
+  // (không còn ô nhập) được giữ lại, xóa bằng thẻ bộ lọc phía trên danh sách.
+  const handleFinish = (values) =>
+    onApply(formToFilters({ amenityIds: filtersToForm(filters).amenityIds, district: filters.district, ...values }))
+
   return (
-    <Form
-      form={form}
-      layout="vertical"
-      initialValues={filtersToForm(filters)}
-      // Không tải được tiện ích thì giữ nguyên tiện ích đang lọc trên URL
-      onFinish={(values) => onApply(formToFilters({ amenityIds: filtersToForm(filters).amenityIds, ...values }))}
-      requiredMark={false}
-    >
+    <Form form={form} layout="vertical" initialValues={filtersToForm(filters)} onFinish={handleFinish} requiredMark={false}>
       <fieldset className="dh-filter-group">
         <legend>Khu vực</legend>
-        <Form.Item name="province" label="Tỉnh/Thành phố" rules={[{ max: 100, message: 'Tối đa 100 ký tự' }]}>
-          <Input placeholder="VD: Đà Nẵng" allowClear={CLEARABLE} />
-        </Form.Item>
-        <Form.Item name="district" label="Quận/Huyện" rules={[{ max: 100, message: 'Tối đa 100 ký tự' }]}>
-          <Input placeholder="VD: Hải Châu" allowClear={CLEARABLE} />
-        </Form.Item>
-        <Form.Item name="ward" label="Phường/Xã" rules={[{ max: 100, message: 'Tối đa 100 ký tự' }]}>
-          <Input placeholder="VD: Hòa Cường Bắc" allowClear={CLEARABLE} />
-        </Form.Item>
+        <AreaFields form={form} />
       </fieldset>
 
       <fieldset className="dh-filter-group">
         <legend>Giá thuê (đ/tháng)</legend>
-        <Row gutter={8}>
-          <Col span={12}>
-            <Form.Item name="minPrice" label="Giá từ">
-              <InputNumber min={0} step={500000} precision={0} style={{ width: '100%' }} {...moneyInputProps} />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item
-              name="maxPrice"
-              label="Giá đến"
-              dependencies={['minPrice']}
-              rules={[notLessThan('minPrice', 'Giá đến phải lớn hơn hoặc bằng giá từ')]}
-            >
-              <InputNumber min={0} step={500000} precision={0} style={{ width: '100%' }} {...moneyInputProps} />
-            </Form.Item>
-          </Col>
-        </Row>
+        <RangePresetFields
+          form={form}
+          presets={PRICE_PRESETS}
+          presetName="pricePreset"
+          minName="minPrice"
+          maxName="maxPrice"
+          label="Mức giá"
+          anyLabel="Mọi mức giá"
+          minLabel="Giá từ"
+          maxLabel="Giá đến"
+          orderMessage="Giá đến phải lớn hơn hoặc bằng giá từ"
+          inputProps={{ step: 500000, precision: 0, ...moneyInputProps }}
+        />
       </fieldset>
 
       <fieldset className="dh-filter-group">
         <legend>Diện tích (m²)</legend>
-        <Row gutter={8}>
-          <Col span={12}>
-            <Form.Item name="minArea" label="Diện tích từ">
-              <InputNumber min={0} step={5} style={{ width: '100%' }} />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item
-              name="maxArea"
-              label="Diện tích đến"
-              dependencies={['minArea']}
-              rules={[notLessThan('minArea', 'Diện tích đến phải lớn hơn hoặc bằng diện tích từ')]}
-            >
-              <InputNumber min={0} step={5} style={{ width: '100%' }} />
-            </Form.Item>
-          </Col>
-        </Row>
+        <RangePresetFields
+          form={form}
+          presets={AREA_PRESETS}
+          presetName="areaPreset"
+          minName="minArea"
+          maxName="maxArea"
+          label="Diện tích"
+          anyLabel="Mọi diện tích"
+          minLabel="Diện tích từ"
+          maxLabel="Diện tích đến"
+          orderMessage="Diện tích đến phải lớn hơn hoặc bằng diện tích từ"
+          inputProps={{ step: 5 }}
+        />
       </fieldset>
 
       <fieldset className="dh-filter-group">

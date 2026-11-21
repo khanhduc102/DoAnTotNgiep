@@ -10,9 +10,30 @@ export const SORT_OPTIONS = [
   { value: 'price_desc', label: 'Giá cao đến thấp' },
 ]
 
+// Quận/huyện không còn ô nhập (địa giới mới 07/2025 không có cấp này) nhưng vẫn đọc từ URL cũ để không mất bộ lọc
 const TEXT_KEYS = ['province', 'district', 'ward']
 const NUMBER_KEYS = ['minPrice', 'maxPrice', 'minArea', 'maxArea']
 const FILTER_KEYS = [...TEXT_KEYS, ...NUMBER_KEYS, 'amenityIds']
+
+// Mốc chọn nhanh cho khoảng giá (đ/tháng) và diện tích (m²); "custom" = tự nhập từ / đến
+export const CUSTOM_RANGE = 'custom'
+export const PRICE_PRESETS = [
+  { value: 'p1', label: 'Đến 2 triệu', max: 2000000 },
+  { value: 'p2', label: '2 – 3 triệu', min: 2000000, max: 3000000 },
+  { value: 'p3', label: '3 – 5 triệu', min: 3000000, max: 5000000 },
+  { value: 'p4', label: 'Từ 5 triệu trở lên', min: 5000000 },
+]
+export const AREA_PRESETS = [
+  { value: 'a1', label: 'Đến 20 m²', max: 20 },
+  { value: 'a2', label: '20 – 30 m²', min: 20, max: 30 },
+  { value: 'a3', label: 'Từ 30 m² trở lên', min: 30 },
+]
+
+// Khoảng (min, max) đang lọc -> mốc tương ứng; không lọc -> undefined; khoảng khác các mốc -> "custom"
+export function presetOf(presets, min, max) {
+  if (min === undefined && max === undefined) return undefined
+  return presets.find((preset) => preset.min === min && preset.max === max)?.value ?? CUSTOM_RANGE
+}
 
 const isBlank = (value) => value === undefined || value === null || String(value).trim() === ''
 
@@ -54,6 +75,8 @@ export function filtersToForm(filters) {
   for (const key of NUMBER_KEYS) {
     values[key] = /^\d+(\.\d+)?$/.test(filters[key] ?? '') ? Number(filters[key]) : undefined
   }
+  values.pricePreset = presetOf(PRICE_PRESETS, values.minPrice, values.maxPrice)
+  values.areaPreset = presetOf(AREA_PRESETS, values.minArea, values.maxArea)
   values.amenityIds = (filters.amenityIds ?? '')
     .split(',')
     .map(Number)

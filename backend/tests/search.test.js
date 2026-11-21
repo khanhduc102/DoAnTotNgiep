@@ -166,6 +166,44 @@ describe('Lọc', () => {
   });
 });
 
+describe('Khu vực đang có phòng: GET /api/rooms/locations', () => {
+  it('công khai; chỉ đếm phòng còn trống có tin đã duyệt của chủ trọ không bị khóa; phường xếp theo tên', async () => {
+    const res = await fetch(`${baseUrl}/api/rooms/locations`);
+    assert.equal(res.status, 200);
+    const { data } = JSON.parse(await res.text());
+    const mine = data.find((province) => province.name === PROVINCE);
+    // S1, S2 (Phường A), S3 (Phường B); X4 chờ duyệt, X5 đã thuê, X6 bị từ chối, X7 chưa có tin, X8 chủ bị khóa
+    assert.deepEqual(mine, {
+      name: PROVINCE,
+      roomCount: 3,
+      wards: [
+        { name: 'Phường A', roomCount: 2 },
+        { name: 'Phường B', roomCount: 1 },
+      ],
+    });
+    for (const province of data) {
+      assert.ok(province.roomCount > 0);
+      assert.equal(province.roomCount, province.wards.reduce((sum, ward) => sum + ward.roomCount, 0));
+    }
+  });
+
+  it('khu vực chọn từ danh sách cho đúng số phòng đã hiện ở danh sách', async () => {
+    const { data } = JSON.parse(await (await fetch(`${baseUrl}/api/rooms/locations`)).text());
+    const mine = data.find((province) => province.name === PROVINCE);
+    const total = async (query) => (await search(query)).body.data.pagination.total;
+    assert.equal(await total(`province=${encodeURIComponent(PROVINCE)}`), mine.roomCount);
+    for (const ward of mine.wards) {
+      assert.equal(await total(`province=${encodeURIComponent(PROVINCE)}&ward=${encodeURIComponent(ward.name)}`), ward.roomCount);
+    }
+  });
+
+  it('khớp đúng tên khu vực, không khớp một phần (tỉnh cũ "Đà Nẵng" không gồm "Thành phố Đà Nẵng")', async () => {
+    assert.deepEqual(await codes(`ward=${encodeURIComponent('Phường')}`), []);
+    const partial = await search(`province=${encodeURIComponent(PROVINCE.slice(5))}`);
+    assert.equal(partial.body.data.pagination.total, 0);
+  });
+});
+
 describe('Sắp xếp và phân trang', () => {
   it('giá tăng dần, giảm dần', async () => {
     assert.deepEqual(await codes('sort=price_asc'), ['S1', 'S2', 'S3']);

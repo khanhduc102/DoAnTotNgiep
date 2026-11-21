@@ -1,20 +1,21 @@
-import { Button, Col, Form, Input, InputNumber, Row } from 'antd'
+import { Button, Col, Form, Row, Select } from 'antd'
 import { ArrowRight, RefreshCw, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import AreaFields from '../components/rooms/AreaFields'
 import RoomCard from '../components/rooms/RoomCard'
-import { CLEARABLE } from '../components/ui/clearable'
 import CtaButton from '../components/ui/CtaButton'
 import EmptyState from '../components/ui/EmptyState'
 import Icon from '../components/ui/Icon'
 import { CardGridSkeleton } from '../components/ui/Skeletons'
 import { searchRooms } from '../services/roomService'
-import { moneyInputProps } from '../utils/format'
-import { buildSearch, formToFilters } from '../utils/searchParams'
+import { PRICE_PRESETS, buildSearch, formToFilters } from '../utils/searchParams'
 import '../components/rooms/rooms.css'
 
 const LATEST_COUNT = 8
 const LATEST_COLS = { xs: 24, sm: 12, lg: 6 }
+const SEARCH_COLS = { xs: 24, md: 7 }
+const PRICE_OPTIONS = PRICE_PRESETS.map(({ value, label }) => ({ value, label }))
 
 // "Phòng mới đăng": 8 phòng mới nhất lấy từ API tìm phòng (UC-11, sắp xếp mặc định mới nhất)
 function LatestRooms() {
@@ -60,13 +61,15 @@ function LatestRooms() {
   )
 }
 
-// Trang chủ công khai: ô tìm nhanh (UC-11) theo khu vực và giá tối đa, chuyển sang /rooms với bộ lọc trên URL;
-// bên dưới là các phòng mới đăng.
+// Trang chủ công khai: ô tìm nhanh (UC-11) theo khu vực (tỉnh -> phường đang có phòng) và mức giá,
+// chuyển sang /rooms với bộ lọc trên URL; bên dưới là các phòng mới đăng.
 export default function HomePage() {
   const navigate = useNavigate()
+  const [form] = Form.useForm()
 
-  const handleSearch = (values) => {
-    const query = buildSearch({ filters: formToFilters(values) }).toString()
+  const handleSearch = ({ pricePreset, ...values }) => {
+    const price = PRICE_PRESETS.find((preset) => preset.value === pricePreset)
+    const query = buildSearch({ filters: formToFilters({ ...values, minPrice: price?.min, maxPrice: price?.max }) }).toString()
     navigate(query ? `/rooms?${query}` : '/rooms')
   }
 
@@ -81,21 +84,12 @@ export default function HomePage() {
           hợp đồng và hóa đơn hằng tháng ở cùng một nơi.
         </p>
 
-        <Form layout="vertical" onFinish={handleSearch} aria-label="Tìm phòng nhanh">
+        <Form form={form} layout="vertical" onFinish={handleSearch} aria-label="Tìm phòng nhanh">
           <Row gutter={16} align="bottom">
-            <Col xs={24} md={7}>
-              <Form.Item name="province" label="Tỉnh/Thành phố" rules={[{ max: 100, message: 'Tối đa 100 ký tự' }]}>
-                <Input placeholder="VD: Đà Nẵng" allowClear={CLEARABLE} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} md={7}>
-              <Form.Item name="district" label="Quận/Huyện" rules={[{ max: 100, message: 'Tối đa 100 ký tự' }]}>
-                <Input placeholder="VD: Hải Châu" allowClear={CLEARABLE} />
-              </Form.Item>
-            </Col>
+            <AreaFields form={form} colProps={SEARCH_COLS} />
             <Col xs={24} md={5}>
-              <Form.Item name="maxPrice" label="Giá tối đa (đ/tháng)">
-                <InputNumber min={0} step={500000} precision={0} placeholder="Không giới hạn" style={{ width: '100%' }} {...moneyInputProps} />
+              <Form.Item name="pricePreset" label="Mức giá (đ/tháng)">
+                <Select allowClear placeholder="Mọi mức giá" options={PRICE_OPTIONS} style={{ width: '100%' }} />
               </Form.Item>
             </Col>
             <Col xs={24} md={5}>

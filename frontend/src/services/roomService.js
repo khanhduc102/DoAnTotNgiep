@@ -1,5 +1,11 @@
 import { request } from './httpClient'
 
+// [{ name, roomCount, wards: [{ name, roomCount }] }] - tỉnh/thành, phường/xã đang có phòng cho thuê
+// (công khai), cho ô chọn khu vực ở bộ lọc tìm phòng và trang chủ
+export function listRoomLocations() {
+  return request('/rooms/locations')
+}
+
 // Gửi phòng dạng multipart: các trường + ảnh mới ở "images"
 function roomForm({ files = [], amenityIds = [], removeImageIds, ...fields }) {
   const form = new FormData()

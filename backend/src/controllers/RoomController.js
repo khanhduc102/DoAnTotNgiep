@@ -12,6 +12,11 @@ class RoomController {
     res.json({ data: result });
   }
 
+  // GET /api/rooms/locations - khu vực đang có phòng (bộ lọc tìm phòng)
+  async listLocations(req, res) {
+    res.json({ data: await this.roomService.listSearchLocations() });
+  }
+
   // GET /api/rooms/:id - IP người xem dùng để không đếm trùng lượt xem
   async getDetail(req, res) {
     const room = await this.roomService.getRoomDetail(req.params.id, req.ip);

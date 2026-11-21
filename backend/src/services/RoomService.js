@@ -24,6 +24,10 @@ const SEARCH_DEFAULT_LIMIT = 12;
 const SEARCH_MAX_LIMIT = 50;
 const LOCATION_MAX_LENGTH = 100;
 
+// Tên đơn vị hành chính bỏ chữ chỉ cấp ở đầu, để xếp "Thành phố Đà Nẵng" cạnh "Tỉnh Đắk Lắk"
+const ADMIN_PREFIX = /^(thành phố|tỉnh|phường|xã|đặc khu|thị trấn)s+/i;
+const sortKey = (name) => name.replace(ADMIN_PREFIX, '');
+
 // Đếm lượt xem (UC-12): mỗi người xem (theo IP) chỉ được tính 1 lượt cho mỗi tin trong 30 phút.
 // Lưu trong bộ nhớ; khởi động lại server thì bộ nhớ này mất (chấp nhận được).
 const VIEW_DEDUP_MS = 30 * 60 * 1000;
@@ -295,6 +299,28 @@ class RoomService {
       ({ viewCount } = await this.roomRepository.incrementViewCount(post.id));
     }
     return toRoomDetail(room, post, viewCount);
+  }
+
+  // UC-11: tỉnh/thành và phường/xã đang có phòng tìm được, kèm số phòng, để người tìm chọn thay vì gõ tay.
+  // Trả [{ name, roomCount, wards: [{ name, roomCount }] }], xếp theo tên (bỏ chữ "Thành phố", "Tỉnh",
+  // "Phường", "Xã" ở đầu khi so). Nhà trọ còn lưu địa chỉ kiểu cũ (trước 07/2025) hiện đúng tên đang lưu.
+  async listSearchLocations() {
+    const properties = await this.roomRepository.findSearchLocations();
+    const provinces = new Map();
+    for (const { province, ward, _count: count } of properties) {
+      if (!provinces.has(province)) provinces.set(province, { name: province, roomCount: 0, wards: new Map() });
+      const entry = provinces.get(province);
+      entry.roomCount += count.rooms;
+      entry.wards.set(ward, (entry.wards.get(ward) ?? 0) + count.rooms);
+    }
+    const byName = (a, b) => sortKey(a.name).localeCompare(sortKey(b.name), 'vi') || a.name.localeCompare(b.name, 'vi');
+    return [...provinces.values()]
+      .map((entry) => ({
+        name: entry.name,
+        roomCount: entry.roomCount,
+        wards: [...entry.wards].map(([name, roomCount]) => ({ name, roomCount })).sort(byName),
+      }))
+      .sort(byName);
   }
 
   // UC-11: tìm phòng còn trống thuộc tin đã duyệt (công khai, không cần đăng nhập)

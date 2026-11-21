@@ -193,6 +193,25 @@
   margin-bottom: var(--dh-space-lg);
 }
 
+/* Dòng trong ô chọn khu vực (bộ lọc tìm phòng): tên bên trái, số phòng bên phải */
+.dh-area-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--dh-space-sm);
+  /* Tên dài ("Thành phố Hồ Chí Minh") xuống dòng thay vì bị cắt trong ô hẹp */
+  white-space: normal;
+}
+
+.dh-area-option > span:first-child {
+  min-width: 0;
+}
+
+.dh-area-option__count {
+  flex: none;
+  color: var(--dh-color-text-secondary);
+}
+
 .dh-section-heading {
   display: flex;
   flex-wrap: wrap;
