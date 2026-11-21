@@ -1,9 +1,8 @@
-import { Alert, Button, Card, Form, Input, Typography } from 'antd'
+import { Alert, Button, Form, Input } from 'antd'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import AuthCard from '../components/ui/AuthCard'
 import { useAuth } from '../context/AuthContext'
-
-const { Title, Text } = Typography
 
 // UC-02: Đăng nhập. Đăng nhập thành công thì GuestRoute tự chuyển trang theo vai trò.
 export default function LoginPage() {
@@ -23,12 +22,17 @@ export default function LoginPage() {
   }
 
   return (
-    <Card style={{ maxWidth: 420, margin: '32px auto' }}>
-      <Title level={3} style={{ textAlign: 'center' }}>
-        Đăng nhập
-      </Title>
-      {notice && <Alert type="warning" title={notice} showIcon closable onClose={clearNotice} style={{ marginBottom: 16 }} />}
-      {error && <Alert type="error" title={error} showIcon style={{ marginBottom: 16 }} />}
+    <AuthCard
+      title="Đăng nhập"
+      description="Chào mừng bạn quay lại DUCHOME."
+      footer={
+        <>
+          Chưa có tài khoản? <Link to="/register">Đăng ký</Link>
+        </>
+      }
+    >
+      {notice && <Alert type="warning" title={notice} showIcon closable onClose={clearNotice} />}
+      {error && <Alert type="error" title={error} showIcon role="alert" />}
       <Form layout="vertical" onFinish={onFinish} requiredMark={false}>
         <Form.Item
           name="email"
@@ -38,22 +42,19 @@ export default function LoginPage() {
             { type: 'email', message: 'Email không hợp lệ' },
           ]}
         >
-          <Input autoComplete="email" />
+          <Input autoComplete="email" inputMode="email" placeholder="ten-ban@gmail.com" />
         </Form.Item>
-        <Form.Item name="password" label="Mật khẩu" rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]} style={{ marginBottom: 8 }}>
+        <Form.Item name="password" label="Mật khẩu" rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]}>
           <Input.Password autoComplete="current-password" />
         </Form.Item>
         {/* UC-17 */}
-        <div style={{ textAlign: 'right', marginBottom: 16 }}>
+        <div className="dh-auth__aside">
           <Link to="/forgot-password">Quên mật khẩu?</Link>
         </div>
         <Button type="primary" htmlType="submit" block loading={loading}>
           Đăng nhập
         </Button>
       </Form>
-      <Text style={{ display: 'block', textAlign: 'center', marginTop: 16 }}>
-        Chưa có tài khoản? <Link to="/register">Đăng ký</Link>
-      </Text>
-    </Card>
+    </AuthCard>
   )
 }

@@ -1,7 +1,8 @@
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useIsPhone } from '../../hooks/useResponsive'
+import { colors, font } from '../../theme/tokens'
 import { formatMonth, formatMoneyShort } from '../../utils/format'
-import { AXIS_STYLE } from './chartTheme'
+import { AXIS_STYLE, MARK_GAP_COLOR } from './chartTheme'
 import ChartTooltip from './ChartTooltip'
 
 // Biểu đồ cột theo tháng. series = [{ key, label, color }]; nhiều chuỗi thì xếp chồng và có chú thích.
@@ -12,7 +13,7 @@ export default function MonthlyBarChart({ data, series, tooltipRows, axisFormatt
   // Điện thoại: nhãn tháng gọn hơn ("10/26" thay cho "T10/26"), chữ trục nhỏ hơn,
   // nhãn chồng nhau thì tự bỏ bớt (luôn giữ tháng đầu và cuối)
   const rows = data.map((row) => ({ ...row, label: formatMonth(row.month, { short: true }).slice(isPhone ? 1 : 0) }))
-  const tick = { fill: AXIS_STYLE.tick, fontSize: isPhone ? 11 : 12 }
+  const tick = { fill: AXIS_STYLE.tick, fontSize: isPhone ? font.size.chartTick : font.size.small }
   return (
     <div role="img" aria-label={ariaLabel} style={{ width: '100%', height }}>
       <ResponsiveContainer width="100%" height="100%">
@@ -27,7 +28,7 @@ export default function MonthlyBarChart({ data, series, tooltipRows, axisFormatt
             minTickGap={6}
           />
           <YAxis tick={tick} tickLine={false} axisLine={false} tickFormatter={axisFormatter} width={52} allowDecimals={false} />
-          <Tooltip cursor={{ fill: 'rgba(0, 0, 0, 0.04)' }} content={(props) => <ChartTooltip {...props} rows={tooltipRows} />} />
+          <Tooltip cursor={{ fill: AXIS_STYLE.cursor }} content={(props) => <ChartTooltip {...props} rows={tooltipRows} />} />
           {stacked && (
             <Legend
               verticalAlign="top"
@@ -37,7 +38,7 @@ export default function MonthlyBarChart({ data, series, tooltipRows, axisFormatt
               height={32}
               // Giữ thứ tự chú thích theo thứ tự chuỗi (mặc định Recharts xếp theo chữ cái)
               itemSorter={(item) => series.findIndex((entry) => entry.key === item.dataKey)}
-              formatter={(value) => <span style={{ color: '#262626', fontSize: 13 }}>{value}</span>}
+              formatter={(value) => <span style={{ color: colors.text, fontSize: font.size.small }}>{value}</span>}
             />
           )}
           {series.map((item, index) => (
@@ -48,10 +49,10 @@ export default function MonthlyBarChart({ data, series, tooltipRows, axisFormatt
               fill={item.color}
               stackId={stacked ? 'total' : undefined}
               maxBarSize={36}
-              // Đầu cột bo 4px; các đoạn xếp chồng cách nhau bằng viền trắng
+              // Đầu cột bo 4px; các đoạn xếp chồng cách nhau bằng khe 2px màu nền thẻ
               radius={index === series.length - 1 ? [4, 4, 0, 0] : 0}
-              stroke={stacked ? '#fff' : undefined}
-              strokeWidth={stacked ? 1 : 0}
+              stroke={stacked ? MARK_GAP_COLOR : undefined}
+              strokeWidth={stacked ? 2 : 0}
             />
           ))}
         </BarChart>

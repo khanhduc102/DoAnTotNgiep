@@ -1,14 +1,17 @@
-import { App, Button, Flex, Pagination, Spin, Tabs, Typography } from 'antd'
+import { App, Button, Pagination, Spin, Tabs } from 'antd'
+import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import PageState from '../../components/common/PageState'
 import PostEditDrawer from '../../components/posts/PostEditDrawer'
 import PostListItem from '../../components/posts/PostListItem'
+import CtaButton from '../../components/ui/CtaButton'
+import Icon from '../../components/ui/Icon'
+import PageHeader from '../../components/ui/PageHeader'
+import '../../components/ui/list.css'
 import { POST_STATUSES, ROOM_STATUSES } from '../../config/statuses'
 import { deletePost, listMyPosts } from '../../services/postService'
 import { updateRoomStatus } from '../../services/roomService'
-
-const { Title } = Typography
 
 const PAGE_SIZE = 10
 const TABS = [{ key: '', label: 'Tất cả' }, ...Object.entries(POST_STATUSES).map(([key, { label }]) => ({ key, label }))]
@@ -102,7 +105,7 @@ export default function MyPostsPage() {
       )
     }
     return (
-      <Flex vertical gap={12}>
+      <div className="dh-list">
         {result.items.map((post) => (
           <PostListItem
             key={post.id}
@@ -116,6 +119,7 @@ export default function MyPostsPage() {
         {result.pagination.total > PAGE_SIZE && (
           <Pagination
             align="center"
+            className="dh-pagination"
             current={page}
             pageSize={PAGE_SIZE}
             total={result.pagination.total}
@@ -123,20 +127,21 @@ export default function MyPostsPage() {
             onChange={(next) => goTo({ status, page: next })}
           />
         )}
-      </Flex>
+      </div>
     )
   }
 
   return (
     <>
-      <Flex justify="space-between" align="center" wrap gap={8}>
-        <Title level={3} style={{ margin: 0 }}>
-          Tin của tôi
-        </Title>
-        <Button type="primary" onClick={() => navigate('/owner/posts/new')}>
-          + Đăng tin mới
-        </Button>
-      </Flex>
+      <PageHeader
+        title="Tin đăng của tôi"
+        description="Theo dõi trạng thái duyệt, sửa tin và cập nhật phòng còn trống hay đã cho thuê."
+        actions={
+          <CtaButton icon={<Icon as={Plus} size={18} />} onClick={() => navigate('/owner/posts/new')}>
+            Đăng tin cho thuê
+          </CtaButton>
+        }
+      />
       <Tabs activeKey={status} items={TABS} onChange={(key) => goTo({ status: key, page: 1 })} />
       <Spin spinning={loading && Boolean(result)}>{renderContent()}</Spin>
       <PostEditDrawer

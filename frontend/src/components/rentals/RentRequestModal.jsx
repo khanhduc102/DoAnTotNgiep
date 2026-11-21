@@ -1,9 +1,9 @@
-import { App, DatePicker, Form, Input, Modal, Typography } from 'antd'
+import { App, DatePicker, Form, Input, Modal } from 'antd'
 import { useState } from 'react'
 import { createRentalRequest } from '../../services/rentalRequestService'
 import { applyServerErrors } from '../../utils/formErrors'
-
-const { Text } = Typography
+import MoneyText from '../ui/MoneyText'
+import '../ui/form.css'
 
 // Lời nhắn lưu ở cột VARCHAR(191), giống backend
 const NOTE_MAX_LENGTH = 191
@@ -57,10 +57,13 @@ export default function RentRequestModal({ open, room, onClose, onSent }) {
       onCancel={onClose}
       destroyOnHidden
     >
-      <Text type="secondary">
-        Phòng {room.code} — {room.post.title}
-      </Text>
-      <Form form={form} layout="vertical" onFinish={handleFinish} requiredMark={false} style={{ marginTop: 12 }}>
+      <div className="dh-modal-summary">
+        <p className="dh-modal-summary__title">{room.post.title}</p>
+        <span>
+          Phòng {room.code} · <MoneyText value={room.price} variant="strong" />/tháng
+        </span>
+      </div>
+      <Form form={form} layout="vertical" onFinish={handleFinish} requiredMark={false}>
         <Form.Item
           name="expectedMoveIn"
           label="Ngày dự kiến vào ở"

@@ -1,18 +1,37 @@
-import { Alert, App, Avatar, Button, Card, Descriptions, Flex, Form, Image, Input, Modal, Tag, Typography } from 'antd'
+import { Alert, App, Avatar, Button, Form, Image, Input, Modal } from 'antd'
+import { Check, Mail, Phone, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import PageState from '../../components/common/PageState'
 import StatusTag from '../../components/common/StatusTag'
+import Icon from '../../components/ui/Icon'
+import MoneyText from '../../components/ui/MoneyText'
+import PageHeader from '../../components/ui/PageHeader'
+import SectionCard from '../../components/ui/SectionCard'
 import { approvePost, getPostForReview, rejectPost } from '../../services/adminPostService'
 import { fileUrl } from '../../services/httpClient'
 import { applyServerErrors } from '../../utils/formErrors'
 import { formatArea, formatDate, formatMoney } from '../../utils/format'
-
-const { Title, Text, Paragraph } = Typography
+import '../../components/rooms/rooms.css'
+import '../../components/ui/list.css'
 
 // Lý do từ chối lưu ở cột VARCHAR(191), giống backend
 const REASON_MAX_LENGTH = 191
 const IMAGE_SIZE = { width: 160, height: 120 }
+
+// Danh sách cặp nhãn - giá trị (lưới 2 cột từ 768px); wide: chiếm cả hàng
+function InfoList({ items }) {
+  return (
+    <dl className="dh-kv">
+      {items.map((item) => (
+        <div key={item.label} className={item.wide ? 'dh-kv__wide' : undefined}>
+          <dt>{item.label}</dt>
+          <dd>{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
 
 // Hộp nhập lý do từ chối
 function RejectModal({ open, submitting, form, onCancel, onSubmit }) {
@@ -119,29 +138,29 @@ export default function ReviewPostPage() {
   const pending = post.status === 'PENDING'
 
   return (
-    <Flex vertical gap={16}>
-      <Link to="/admin/posts">← Hàng đợi kiểm duyệt</Link>
-      <Flex justify="space-between" align="start" wrap gap={8}>
-        <div style={{ minWidth: 0 }}>
-          <Flex gap={8} align="center" wrap>
-            <Title level={3} style={{ margin: 0 }}>
-              {post.title}
-            </Title>
+    <div className="dh-stats">
+      <PageHeader
+        back={{ to: '/admin/posts', label: 'Hàng đợi kiểm duyệt' }}
+        title={post.title}
+        description={
+          <span className="dh-inline">
             <StatusTag type="post" status={post.status} />
-          </Flex>
-          <Text type="secondary">Gửi ngày {formatDate(post.createdAt)}</Text>
-        </div>
-        {pending && (
-          <Flex gap={8}>
-            <Button danger onClick={() => setRejectOpen(true)}>
-              Từ chối
-            </Button>
-            <Button type="primary" onClick={handleApprove}>
-              Duyệt
-            </Button>
-          </Flex>
-        )}
-      </Flex>
+            Gửi ngày {formatDate(post.createdAt)}
+          </span>
+        }
+        actions={
+          pending && (
+            <>
+              <Button danger icon={<Icon as={X} size={18} />} onClick={() => setRejectOpen(true)}>
+                Từ chối
+              </Button>
+              <Button type="primary" icon={<Icon as={Check} size={18} />} onClick={handleApprove}>
+                Duyệt
+              </Button>
+            </>
+          )
+        }
+      />
 
       {post.status === 'APPROVED' && (
         <Alert
@@ -159,94 +178,114 @@ export default function ReviewPostPage() {
         />
       )}
 
-      <Card title={`Ảnh phòng (${room.images.length})`} size="small">
+      <SectionCard title={`Ảnh phòng (${room.images.length})`}>
         {room.images.length === 0 ? (
-          <Text type="secondary">Phòng chưa có ảnh</Text>
+          <p className="dh-text-muted">Phòng chưa có ảnh.</p>
         ) : (
           <Image.PreviewGroup>
-            <Flex wrap gap={8}>
+            <div className="dh-upload-grid">
               {room.images.map((image, index) => (
                 <Image
                   key={image.id}
                   src={fileUrl(image.url)}
                   {...IMAGE_SIZE}
-                  style={{ objectFit: 'cover', borderRadius: 6 }}
+                  style={{ objectFit: 'cover', borderRadius: 'var(--dh-radius)' }}
                   alt={`Ảnh ${index + 1}`}
                 />
               ))}
-            </Flex>
+            </div>
           </Image.PreviewGroup>
         )}
-      </Card>
+      </SectionCard>
 
-      <Card title="Nội dung tin" size="small">
-        <Paragraph strong>{post.title}</Paragraph>
-        <Paragraph style={{ whiteSpace: 'pre-line', marginBottom: 0 }}>
-          {post.description || <Text type="secondary">Không có mô tả</Text>}
-        </Paragraph>
-      </Card>
+      <SectionCard title="Nội dung tin">
+        <div className="dh-prose">
+          <h3>{post.title}</h3>
+          {post.description ? <p>{post.description}</p> : <p className="dh-text-muted">Không có mô tả</p>}
+        </div>
+      </SectionCard>
 
-      <Card title={`Phòng ${room.code}`} size="small">
-        <Descriptions
-          size="small"
-          column={{ xs: 1, sm: 2 }}
+      <SectionCard title={`Phòng ${room.code}`}>
+        <InfoList
           items={[
-            { key: 'price', label: 'Giá thuê', children: `${formatMoney(room.price)}/tháng` },
-            { key: 'deposit', label: 'Tiền cọc', children: formatMoney(room.deposit) },
-            { key: 'area', label: 'Diện tích', children: formatArea(room.area) },
-            { key: 'max', label: 'Số người tối đa', children: room.maxOccupants },
-            { key: 'status', label: 'Trạng thái phòng', children: <StatusTag type="room" status={room.status} /> },
             {
-              key: 'amenities',
+              label: 'Giá thuê',
+              value: (
+                <>
+                  <MoneyText value={room.price} variant="strong" />
+                  /tháng
+                </>
+              ),
+            },
+            { label: 'Tiền cọc', value: <MoneyText value={room.deposit} /> },
+            { label: 'Diện tích', value: formatArea(room.area) },
+            { label: 'Số người tối đa', value: room.maxOccupants },
+            { label: 'Trạng thái phòng', value: <StatusTag type="room" status={room.status} /> },
+            {
               label: 'Tiện ích',
-              children:
-                room.amenities.length > 0 ? room.amenities.map((a) => <Tag key={a.id}>{a.name}</Tag>) : 'Không có',
+              wide: true,
+              value:
+                room.amenities.length > 0 ? (
+                  <span className="dh-chip-list">
+                    {room.amenities.map((amenity) => (
+                      <span key={amenity.id} className="dh-chip">
+                        {amenity.name}
+                      </span>
+                    ))}
+                  </span>
+                ) : (
+                  'Không có'
+                ),
             },
           ]}
         />
         {room.description && (
-          <Paragraph style={{ whiteSpace: 'pre-line', marginTop: 12, marginBottom: 0 }}>{room.description}</Paragraph>
+          <div className="dh-prose" style={{ marginTop: 16 }}>
+            <h3>Mô tả phòng</h3>
+            <p>{room.description}</p>
+          </div>
         )}
-      </Card>
+      </SectionCard>
 
-      <Card title={`Nhà trọ: ${property.name}`} size="small">
-        <Descriptions
-          size="small"
-          column={{ xs: 1, sm: 2 }}
+      <SectionCard title={`Nhà trọ: ${property.name}`}>
+        <InfoList
           items={[
+            { label: 'Địa chỉ', wide: true, value: `${property.address}, ${property.ward}, ${property.district}, ${property.province}` },
+            { label: 'Giá điện', value: `${formatMoney(property.electricPrice)}/kWh` },
+            { label: 'Giá nước', value: `${formatMoney(property.waterPrice)}/m³` },
             {
-              key: 'address',
-              label: 'Địa chỉ',
-              span: { xs: 1, sm: 2 },
-              children: `${property.address}, ${property.ward}, ${property.district}, ${property.province}`,
-            },
-            { key: 'electric', label: 'Giá điện', children: `${formatMoney(property.electricPrice)}/kWh` },
-            { key: 'water', label: 'Giá nước', children: `${formatMoney(property.waterPrice)}/m³` },
-            {
-              key: 'fees',
               label: 'Phí dịch vụ',
-              span: { xs: 1, sm: 2 },
-              children:
+              wide: true,
+              value:
                 property.serviceFees.length > 0
                   ? property.serviceFees.map((fee) => `${fee.name}: ${formatMoney(fee.price)}/${fee.unit}`).join(' · ')
                   : 'Không có',
             },
           ]}
         />
-      </Card>
+      </SectionCard>
 
-      <Card title="Chủ trọ" size="small">
-        <Flex gap={12} align="center" wrap>
-          <Avatar size={48} src={fileUrl(owner.avatar)} style={{ backgroundColor: '#1677ff' }}>
+      <SectionCard title="Chủ trọ">
+        <div className="dh-contact" style={{ marginBottom: 0 }}>
+          <Avatar size={48} className="dh-avatar" src={fileUrl(owner.avatar)}>
             {owner.fullName.trim().charAt(0).toUpperCase()}
           </Avatar>
-          <Flex vertical>
-            <Text strong>{owner.fullName}</Text>
-            <Text>{owner.email}</Text>
-            <Text>{owner.phone}</Text>
-          </Flex>
-        </Flex>
-      </Card>
+          <div>
+            <p className="dh-contact__name">{owner.fullName}</p>
+            <p className="dh-item__meta">
+              <span>
+                <a href={`mailto:${owner.email}`}>
+                  <Icon as={Mail} size={14} /> {owner.email}
+                </a>{' '}
+                ·{' '}
+                <a href={`tel:${owner.phone}`}>
+                  <Icon as={Phone} size={14} /> {owner.phone}
+                </a>
+              </span>
+            </p>
+          </div>
+        </div>
+      </SectionCard>
 
       <RejectModal
         open={rejectOpen}
@@ -255,6 +294,6 @@ export default function ReviewPostPage() {
         onCancel={() => setRejectOpen(false)}
         onSubmit={handleReject}
       />
-    </Flex>
+    </div>
   )
 }

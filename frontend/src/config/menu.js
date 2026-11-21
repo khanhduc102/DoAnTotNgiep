@@ -1,29 +1,45 @@
-// Menu của từng vai trò. Mục nằm dưới trang chủ vai trò (vd /owner/posts) mà chưa có trang thật
-// thì AppRoutes tự hiển thị trang "Chức năng đang phát triển".
+import {
+  ChartColumn,
+  ClipboardCheck,
+  FileSignature,
+  FileText,
+  Inbox,
+  LayoutDashboard,
+  Newspaper,
+  Receipt,
+  Search,
+  Send,
+  SquarePlus,
+  UserRound,
+  Users,
+} from 'lucide-react'
+
+// Menu của từng vai trò (icon Lucide đi kèm nhãn chữ). Mục nằm dưới trang chủ vai trò (vd /owner/posts)
+// mà chưa có trang thật thì AppRoutes tự hiển thị trang "Chức năng đang phát triển".
 export const ROLE_MENUS = {
   TENANT: [
-    { path: '/tenant', label: 'Tổng quan' },
-    { path: '/rooms', label: 'Tìm phòng' },
-    { path: '/tenant/requests', label: 'Yêu cầu thuê của tôi' },
-    { path: '/tenant/contracts', label: 'Hợp đồng & hóa đơn' },
-    { path: '/profile', label: 'Hồ sơ cá nhân' },
+    { path: '/tenant', label: 'Tổng quan', icon: LayoutDashboard },
+    { path: '/rooms', label: 'Tìm phòng', icon: Search },
+    { path: '/tenant/requests', label: 'Yêu cầu thuê của tôi', icon: Send },
+    { path: '/tenant/contracts', label: 'Hợp đồng & hóa đơn', icon: FileText },
+    { path: '/profile', label: 'Hồ sơ cá nhân', icon: UserRound },
   ],
   OWNER: [
-    { path: '/owner', label: 'Tổng quan' },
-    { path: '/owner/posts', label: 'Tin đăng của tôi' },
-    { path: '/owner/posts/new', label: 'Đăng tin' },
-    { path: '/owner/requests', label: 'Yêu cầu thuê' },
-    { path: '/owner/contracts', label: 'Hợp đồng' },
-    { path: '/owner/invoices', label: 'Điện nước & hóa đơn' },
-    { path: '/owner/statistics', label: 'Thống kê' },
-    { path: '/profile', label: 'Hồ sơ cá nhân' },
+    { path: '/owner', label: 'Tổng quan', icon: LayoutDashboard },
+    { path: '/owner/posts', label: 'Tin đăng của tôi', icon: Newspaper },
+    { path: '/owner/posts/new', label: 'Đăng tin cho thuê', icon: SquarePlus },
+    { path: '/owner/requests', label: 'Yêu cầu thuê', icon: Inbox },
+    { path: '/owner/contracts', label: 'Hợp đồng', icon: FileSignature },
+    { path: '/owner/invoices', label: 'Điện nước & hóa đơn', icon: Receipt },
+    { path: '/owner/statistics', label: 'Thống kê', icon: ChartColumn },
+    { path: '/profile', label: 'Hồ sơ cá nhân', icon: UserRound },
   ],
   ADMIN: [
-    { path: '/admin', label: 'Tổng quan' },
-    { path: '/admin/posts', label: 'Duyệt tin đăng' },
-    { path: '/admin/users', label: 'Quản lý tài khoản' },
-    { path: '/admin/statistics', label: 'Thống kê' },
-    { path: '/profile', label: 'Hồ sơ cá nhân' },
+    { path: '/admin', label: 'Tổng quan', icon: LayoutDashboard },
+    { path: '/admin/posts', label: 'Duyệt tin đăng', icon: ClipboardCheck },
+    { path: '/admin/users', label: 'Quản lý tài khoản', icon: Users },
+    { path: '/admin/statistics', label: 'Thống kê', icon: ChartColumn },
+    { path: '/profile', label: 'Hồ sơ cá nhân', icon: UserRound },
   ],
 }
 

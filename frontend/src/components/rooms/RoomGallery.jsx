@@ -1,40 +1,30 @@
-import { Carousel, Flex, Grid, Image, Typography } from 'antd'
+import { Carousel, Grid, Image } from 'antd'
 import { useState } from 'react'
 import { fileUrl } from '../../services/httpClient'
-
-const { Text } = Typography
-
-const counterStyle = {
-  position: 'absolute',
-  top: 8,
-  right: 8,
-  color: '#fff',
-  background: 'rgba(0,0,0,0.55)',
-  padding: '0 8px',
-  borderRadius: 12,
-}
+import RoomImagePlaceholder from './RoomImagePlaceholder'
+import './rooms.css'
 
 // Bộ ảnh phòng: trượt qua lại bằng mũi tên/chấm, bấm vào ảnh để xem phóng to cả bộ.
 // Carousel lặp vòng tạo thêm bản sao của slide, nên bộ xem phóng to dùng danh sách ảnh riêng (items)
 // và ảnh trong slide tắt preview, tránh đếm trùng ảnh.
 export default function RoomGallery({ images, title }) {
   const screens = Grid.useBreakpoint()
-  const height = screens.md ? 420 : 240
+  const height = screens.md ? 440 : 260
   const [current, setCurrent] = useState(0)
   const [preview, setPreview] = useState({ open: false, current: 0 })
 
   if (images.length === 0) {
     return (
-      <Flex align="center" justify="center" style={{ height, background: '#f0f0f0', borderRadius: 8 }}>
-        <Text type="secondary">Phòng chưa có ảnh</Text>
-      </Flex>
+      <div className="dh-gallery dh-gallery--empty">
+        <RoomImagePlaceholder label="Phòng chưa có ảnh" />
+      </div>
     )
   }
 
   const urls = images.map((image) => fileUrl(image.url))
 
   return (
-    <div style={{ position: 'relative', borderRadius: 8, overflow: 'hidden', background: '#000' }}>
+    <div className="dh-gallery">
       <Carousel arrows={images.length > 1} dots={images.length > 1} afterChange={setCurrent}>
         {urls.map((url, index) => (
           <div key={images[index].id}>
@@ -60,9 +50,9 @@ export default function RoomGallery({ images, title }) {
         }}
       />
       {images.length > 1 && (
-        <Text style={counterStyle}>
-          {current + 1}/{images.length}
-        </Text>
+        <span className="dh-gallery__counter" aria-live="polite">
+          Ảnh {current + 1}/{images.length}
+        </span>
       )}
     </div>
   )

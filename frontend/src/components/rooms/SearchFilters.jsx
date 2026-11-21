@@ -1,8 +1,7 @@
-import { Alert, Button, Checkbox, Col, Flex, Form, Input, InputNumber, Row, Typography } from 'antd'
+import { Alert, Button, Checkbox, Col, Flex, Form, Input, InputNumber, Row } from 'antd'
 import { moneyInputProps } from '../../utils/format'
 import { filtersToForm, formToFilters } from '../../utils/searchParams'
-
-const { Text } = Typography
+import { CLEARABLE } from '../ui/clearable'
 
 // "Đến" phải >= "Từ" (kiểm tra trước khi gửi; backend cũng báo 400 nếu sai)
 function notLessThan(minField, message) {
@@ -30,71 +29,79 @@ export default function SearchFilters({ filters, amenities, amenityError, onAppl
       onFinish={(values) => onApply(formToFilters({ amenityIds: filtersToForm(filters).amenityIds, ...values }))}
       requiredMark={false}
     >
-      <Text strong>Khu vực</Text>
-      <Form.Item name="province" label="Tỉnh/Thành phố" rules={[{ max: 100, message: 'Tối đa 100 ký tự' }]}>
-        <Input placeholder="VD: Đà Nẵng" allowClear />
-      </Form.Item>
-      <Form.Item name="district" label="Quận/Huyện" rules={[{ max: 100, message: 'Tối đa 100 ký tự' }]}>
-        <Input placeholder="VD: Hải Châu" allowClear />
-      </Form.Item>
-      <Form.Item name="ward" label="Phường/Xã" rules={[{ max: 100, message: 'Tối đa 100 ký tự' }]}>
-        <Input placeholder="VD: Hòa Cường Bắc" allowClear />
-      </Form.Item>
-
-      <Text strong>Giá thuê (đ/tháng)</Text>
-      <Row gutter={8}>
-        <Col span={12}>
-          <Form.Item name="minPrice" label="Giá từ">
-            <InputNumber min={0} step={500000} precision={0} style={{ width: '100%' }} {...moneyInputProps} />
-          </Form.Item>
-        </Col>
-        <Col span={12}>
-          <Form.Item
-            name="maxPrice"
-            label="Giá đến"
-            dependencies={['minPrice']}
-            rules={[notLessThan('minPrice', 'Giá đến phải lớn hơn hoặc bằng giá từ')]}
-          >
-            <InputNumber min={0} step={500000} precision={0} style={{ width: '100%' }} {...moneyInputProps} />
-          </Form.Item>
-        </Col>
-      </Row>
-
-      <Text strong>Diện tích (m²)</Text>
-      <Row gutter={8}>
-        <Col span={12}>
-          <Form.Item name="minArea" label="Diện tích từ">
-            <InputNumber min={0} step={5} style={{ width: '100%' }} />
-          </Form.Item>
-        </Col>
-        <Col span={12}>
-          <Form.Item
-            name="maxArea"
-            label="Diện tích đến"
-            dependencies={['minArea']}
-            rules={[notLessThan('minArea', 'Diện tích đến phải lớn hơn hoặc bằng diện tích từ')]}
-          >
-            <InputNumber min={0} step={5} style={{ width: '100%' }} />
-          </Form.Item>
-        </Col>
-      </Row>
-
-      <Text strong>Tiện ích (có đủ tất cả mục đã chọn)</Text>
-      {amenityError ? (
-        <Alert type="warning" showIcon title={amenityError} style={{ margin: '8px 0 24px' }} />
-      ) : (
-        <Form.Item name="amenityIds" style={{ marginTop: 8 }}>
-          <Checkbox.Group style={{ width: '100%' }}>
-            <Row gutter={[8, 4]}>
-              {amenities.map((amenity) => (
-                <Col span={12} key={amenity.id}>
-                  <Checkbox value={amenity.id}>{amenity.name}</Checkbox>
-                </Col>
-              ))}
-            </Row>
-          </Checkbox.Group>
+      <fieldset className="dh-filter-group">
+        <legend>Khu vực</legend>
+        <Form.Item name="province" label="Tỉnh/Thành phố" rules={[{ max: 100, message: 'Tối đa 100 ký tự' }]}>
+          <Input placeholder="VD: Đà Nẵng" allowClear={CLEARABLE} />
         </Form.Item>
-      )}
+        <Form.Item name="district" label="Quận/Huyện" rules={[{ max: 100, message: 'Tối đa 100 ký tự' }]}>
+          <Input placeholder="VD: Hải Châu" allowClear={CLEARABLE} />
+        </Form.Item>
+        <Form.Item name="ward" label="Phường/Xã" rules={[{ max: 100, message: 'Tối đa 100 ký tự' }]}>
+          <Input placeholder="VD: Hòa Cường Bắc" allowClear={CLEARABLE} />
+        </Form.Item>
+      </fieldset>
+
+      <fieldset className="dh-filter-group">
+        <legend>Giá thuê (đ/tháng)</legend>
+        <Row gutter={8}>
+          <Col span={12}>
+            <Form.Item name="minPrice" label="Giá từ">
+              <InputNumber min={0} step={500000} precision={0} style={{ width: '100%' }} {...moneyInputProps} />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              name="maxPrice"
+              label="Giá đến"
+              dependencies={['minPrice']}
+              rules={[notLessThan('minPrice', 'Giá đến phải lớn hơn hoặc bằng giá từ')]}
+            >
+              <InputNumber min={0} step={500000} precision={0} style={{ width: '100%' }} {...moneyInputProps} />
+            </Form.Item>
+          </Col>
+        </Row>
+      </fieldset>
+
+      <fieldset className="dh-filter-group">
+        <legend>Diện tích (m²)</legend>
+        <Row gutter={8}>
+          <Col span={12}>
+            <Form.Item name="minArea" label="Diện tích từ">
+              <InputNumber min={0} step={5} style={{ width: '100%' }} />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              name="maxArea"
+              label="Diện tích đến"
+              dependencies={['minArea']}
+              rules={[notLessThan('minArea', 'Diện tích đến phải lớn hơn hoặc bằng diện tích từ')]}
+            >
+              <InputNumber min={0} step={5} style={{ width: '100%' }} />
+            </Form.Item>
+          </Col>
+        </Row>
+      </fieldset>
+
+      <fieldset className="dh-filter-group">
+        <legend>Tiện ích (có đủ tất cả mục đã chọn)</legend>
+        {amenityError ? (
+          <Alert type="warning" showIcon title={amenityError} style={{ marginBottom: 24 }} />
+        ) : (
+          <Form.Item name="amenityIds">
+            <Checkbox.Group style={{ width: '100%' }}>
+              <Row gutter={[8, 4]}>
+                {amenities.map((amenity) => (
+                  <Col span={12} key={amenity.id}>
+                    <Checkbox value={amenity.id}>{amenity.name}</Checkbox>
+                  </Col>
+                ))}
+              </Row>
+            </Checkbox.Group>
+          </Form.Item>
+        )}
+      </fieldset>
 
       <Flex gap={8}>
         <Button type="primary" htmlType="submit" style={{ flex: 1 }}>

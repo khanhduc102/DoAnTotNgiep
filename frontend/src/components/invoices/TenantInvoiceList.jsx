@@ -1,4 +1,5 @@
-import { Alert, App, Button, Card, Col, Flex, Modal, Pagination, Row, Select, Spin, Typography } from 'antd'
+import { Alert, App, Button, Modal, Pagination, Select, Spin } from 'antd'
+import { Eye } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { INVOICE_STATUSES } from '../../config/statuses'
@@ -7,9 +8,11 @@ import { useCompactSize } from '../../hooks/useResponsive'
 import { formatDate, formatMoney } from '../../utils/format'
 import PageState from '../common/PageState'
 import StatusTag from '../common/StatusTag'
+import Icon from '../ui/Icon'
+import ItemCard from '../ui/ItemCard'
+import MoneyText from '../ui/MoneyText'
 import InvoiceDetail from './InvoiceDetail'
-
-const { Text } = Typography
+import '../ui/list.css'
 
 const PAGE_SIZE = 9
 const FILTER_KEYS = ['status', 'year', 'contractId']
@@ -82,7 +85,7 @@ export default function TenantInvoiceList({ contracts }) {
     }
     const { summary, items, pagination } = result
     return (
-      <Flex vertical gap={12}>
+      <div className="dh-list">
         {summary.unpaidAmount > 0 ? (
           <Alert
             type="warning"
@@ -104,37 +107,40 @@ export default function TenantInvoiceList({ contracts }) {
           <PageState status="empty" message="Chưa có hóa đơn" />
         ) : (
           <Spin spinning={loading}>
-            <Row gutter={[12, 12]}>
+            <div className="dh-card-grid">
               {items.map((invoice) => (
-                <Col key={invoice.id} xs={24} sm={12} xl={8}>
-                  <Card size="small" data-invoice-id={invoice.id}>
-                    <Flex justify="space-between" align="center" gap={8}>
-                      <Text strong style={{ fontSize: 16 }}>
-                        Tháng {invoice.month}/{invoice.year}
-                      </Text>
-                      <StatusTag type="invoice" status={invoice.status} />
-                    </Flex>
-                    <Text type="secondary">
-                      Phòng {invoice.room.code} — {invoice.property.name}
-                    </Text>
-                    <Flex justify="space-between" align="baseline" style={{ marginTop: 8 }}>
-                      <Text strong style={{ color: invoice.status === 'UNPAID' ? '#cf1322' : undefined, fontSize: 18 }}>
-                        {formatMoney(invoice.totalAmount)}
-                      </Text>
-                      <Button size={actionSize} loading={loadingDetail === invoice.id} onClick={() => openDetail(invoice)}>
-                        Xem chi tiết
-                      </Button>
-                    </Flex>
-                    {invoice.paidAt && <Text type="secondary">Đã trả ngày {formatDate(invoice.paidAt)}</Text>}
-                  </Card>
-                </Col>
+                <ItemCard
+                  key={invoice.id}
+                  data-invoice-id={invoice.id}
+                  title={`Tháng ${invoice.month}/${invoice.year}`}
+                  badges={<StatusTag type="invoice" status={invoice.status} />}
+                  actions={
+                    <Button
+                      size={actionSize}
+                      icon={<Icon as={Eye} size={16} />}
+                      loading={loadingDetail === invoice.id}
+                      onClick={() => openDetail(invoice)}
+                    >
+                      Xem chi tiết
+                    </Button>
+                  }
+                >
+                  <p className="dh-item__meta">
+                    Phòng {invoice.room.code} — {invoice.property.name}
+                  </p>
+                  <p className="dh-item__text">
+                    <MoneyText value={invoice.totalAmount} variant={invoice.status === 'UNPAID' ? 'debt' : 'total'} />
+                  </p>
+                  {invoice.paidAt && <p className="dh-item__meta">Đã trả ngày {formatDate(invoice.paidAt)}</p>}
+                </ItemCard>
               ))}
-            </Row>
+            </div>
           </Spin>
         )}
         {pagination.total > PAGE_SIZE && (
           <Pagination
             align="center"
+            className="dh-pagination"
             current={page}
             pageSize={PAGE_SIZE}
             total={pagination.total}
@@ -142,13 +148,13 @@ export default function TenantInvoiceList({ contracts }) {
             onChange={(next) => goTo({ page: next })}
           />
         )}
-      </Flex>
+      </div>
     )
   }
 
   return (
-    <Flex vertical gap={12}>
-      <Flex gap={8} wrap>
+    <div>
+      <div className="dh-filter-bar">
         <Select
           aria-label="Trạng thái"
           placeholder="Tất cả trạng thái"
@@ -156,7 +162,6 @@ export default function TenantInvoiceList({ contracts }) {
           options={STATUS_OPTIONS}
           value={filters.status}
           onChange={(value) => goTo({ status: value })}
-          style={{ width: 170 }}
         />
         <Select
           aria-label="Năm"
@@ -165,7 +170,6 @@ export default function TenantInvoiceList({ contracts }) {
           options={YEAR_OPTIONS}
           value={filters.year}
           onChange={(value) => goTo({ year: value })}
-          style={{ width: 130 }}
         />
         <Select
           aria-label="Hợp đồng"
@@ -174,15 +178,15 @@ export default function TenantInvoiceList({ contracts }) {
           options={contracts.map((c) => ({ value: String(c.id), label: `${c.code} · ${c.room.code}` }))}
           value={filters.contractId}
           onChange={(value) => goTo({ contractId: value })}
-          style={{ width: 240, maxWidth: '100%' }}
+          className="dh-filter-bar__wide"
         />
-      </Flex>
+      </div>
       {renderContent()}
       {detail && (
         <Modal open title={`Hóa đơn tháng ${detail.month}/${detail.year}`} footer={null} onCancel={() => setDetail(null)} width={620}>
           <InvoiceDetail invoice={detail} />
         </Modal>
       )}
-    </Flex>
+    </div>
   )
 }

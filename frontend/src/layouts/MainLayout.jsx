@@ -1,23 +1,26 @@
-import { Avatar, Button, Drawer, Grid, Layout, Menu, Space, Tag, Typography } from 'antd'
+import { Avatar, Button, Drawer, Grid, Layout, Menu } from 'antd'
+import { LogOut, Menu as MenuIcon, Search } from 'lucide-react'
 import { Suspense, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import PageState from '../components/common/PageState'
+import Icon from '../components/ui/Icon'
+import Logo from '../components/ui/Logo'
 import { ROLE_MENUS, selectedMenuKey } from '../config/menu'
 import { useAuth } from '../context/AuthContext'
 import { fileUrl } from '../services/httpClient'
+import { layout } from '../theme/tokens'
 import { ROLE_LABELS } from '../utils/roles'
+import './MainLayout.css'
 
 const { Header, Sider, Content, Footer } = Layout
-const { Text } = Typography
 
-const logoStyle = { color: '#fff', fontWeight: 700, fontSize: 20, whiteSpace: 'nowrap' }
-const footer = <Footer style={{ textAlign: 'center' }}>DUCHOME © 2026 - Website cho thuê phòng trọ, căn hộ</Footer>
+const footer = <Footer className="dh-footer">DUCHOME © 2026 · Website cho thuê phòng trọ, căn hộ</Footer>
 
 function PageContent() {
   return (
-    <Content style={{ padding: 16 }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-        {/* Trang tải riêng (React.lazy) hiện vòng chờ trong lúc tải mã */}
+    <Content className="dh-content" id="noi-dung-chinh" tabIndex={-1}>
+      <div className="dh-content__inner">
+        {/* Trang tải riêng (React.lazy) hiện khung chờ trong lúc tải mã */}
         <Suspense fallback={<PageState status="loading" />}>
           <Outlet />
         </Suspense>
@@ -26,27 +29,36 @@ function PageContent() {
   )
 }
 
-// Khách chưa đăng nhập: header ngang với Tìm phòng (màn hình rộng), Đăng nhập / Đăng ký
+// Khách chưa đăng nhập: header sáng với Tìm phòng (màn hình rộng), Đăng nhập / Đăng ký
+// Liên kết ẩn, hiện khi bấm Tab lần đầu: nhảy qua header và menu tới nội dung chính
+const skipLink = (
+  <a href="#noi-dung-chinh" className="dh-skip-link">
+    Bỏ qua, tới nội dung chính
+  </a>
+)
+
 function GuestLayout() {
   const navigate = useNavigate()
   const screens = Grid.useBreakpoint()
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <Header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px' }}>
-        <Link to="/" style={logoStyle}>
-          DUCHOME
-        </Link>
-        <Space>
+    <Layout className="dh-app">
+      {skipLink}
+      <Header className="dh-header">
+        {/* Màn rất hẹp: logo chỉ còn hình để đủ chỗ cho Đăng nhập / Đăng ký */}
+        <Logo compact={screens.sm === false} />
+        <div className="dh-header__spacer" />
+        <nav className="dh-header__nav" aria-label="Điều hướng chính">
           {screens.sm && (
-            <Button type="text" style={{ color: '#fff' }} onClick={() => navigate('/rooms')}>
+            <Link to="/rooms" className="dh-header__link">
+              <Icon as={Search} size={18} />
               Tìm phòng
-            </Button>
+            </Link>
           )}
           <Button onClick={() => navigate('/login')}>Đăng nhập</Button>
           <Button type="primary" onClick={() => navigate('/register')}>
             Đăng ký
           </Button>
-        </Space>
+        </nav>
       </Header>
       <PageContent />
       {footer}
@@ -54,8 +66,8 @@ function GuestLayout() {
   )
 }
 
-// Đã đăng nhập: menu dọc theo vai trò (điện thoại: mở bằng nút ☰), header có avatar, tên, Đăng xuất.
-// Màn rất hẹp (< 576px) nút Đăng xuất chuyển xuống cuối menu ☰ để header không bị tràn.
+// Đã đăng nhập: menu dọc theo vai trò (dưới 992px: mở bằng nút menu), header có avatar, tên, Đăng xuất.
+// Màn rất hẹp (< 576px) nút Đăng xuất chuyển xuống cuối ngăn menu để header không bị tràn.
 function UserLayout({ user, logout }) {
   const navigate = useNavigate()
   const location = useLocation()
@@ -65,16 +77,18 @@ function UserLayout({ user, logout }) {
 
   const items = ROLE_MENUS[user.role]
   const menu = (
-    <Menu
-      mode="inline"
-      selectedKeys={[selectedMenuKey(items, location.pathname)]}
-      items={items.map((item) => ({ key: item.path, label: item.label }))}
-      onClick={({ key }) => {
-        navigate(key)
-        setDrawerOpen(false)
-      }}
-      style={{ borderInlineEnd: 'none' }}
-    />
+    <nav className="dh-nav" aria-label="Menu chức năng">
+      <Menu
+        mode="inline"
+        inlineIndent={16}
+        selectedKeys={[selectedMenuKey(items, location.pathname)]}
+        items={items.map((item) => ({ key: item.path, label: item.label, icon: <Icon as={item.icon} /> }))}
+        onClick={({ key }) => {
+          navigate(key)
+          setDrawerOpen(false)
+        }}
+      />
+    </nav>
   )
 
   const handleLogout = () => {
@@ -83,29 +97,30 @@ function UserLayout({ user, logout }) {
   }
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <Header style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px' }}>
+    <Layout className="dh-app">
+      {skipLink}
+      <Header className="dh-header">
         {!isDesktop && (
-          <Button aria-label="Mở menu" onClick={() => setDrawerOpen(true)}>
-            ☰
-          </Button>
+          <Button type="text" aria-label="Mở menu" icon={<Icon as={MenuIcon} size={22} />} onClick={() => setDrawerOpen(true)} />
         )}
-        <Link to="/" style={logoStyle}>
-          DUCHOME
-        </Link>
-        <div style={{ flex: 1 }} />
-        <Link to="/profile" aria-label="Hồ sơ cá nhân" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Avatar src={fileUrl(user.avatar)} style={{ backgroundColor: '#1677ff' }}>
+        <Logo />
+        <div className="dh-header__spacer" />
+        <Link to="/profile" className="dh-header__user" aria-label={`Hồ sơ cá nhân của ${user.fullName}`}>
+          <Avatar className="dh-avatar" src={fileUrl(user.avatar)}>
             {user.fullName.trim().charAt(0).toUpperCase()}
           </Avatar>
-          {screens.md && <Text style={{ color: '#fff' }}>{user.fullName}</Text>}
+          {screens.md && <span className="dh-header__name">{user.fullName}</span>}
         </Link>
-        {screens.sm && <Tag color="blue">{ROLE_LABELS[user.role]}</Tag>}
-        {screens.sm && <Button onClick={handleLogout}>Đăng xuất</Button>}
+        {screens.sm && <span className="dh-role-chip">{ROLE_LABELS[user.role]}</span>}
+        {screens.sm && (
+          <Button type="text" icon={<Icon as={LogOut} size={18} />} onClick={handleLogout}>
+            Đăng xuất
+          </Button>
+        )}
       </Header>
       <Layout>
         {isDesktop && (
-          <Sider width={220} theme="light">
+          <Sider className="dh-sider" width={layout.siderWidth} theme="light">
             {menu}
           </Sider>
         )}
@@ -116,15 +131,15 @@ function UserLayout({ user, logout }) {
       </Layout>
       {!isDesktop && (
         <Drawer
-          title={ROLE_LABELS[user.role]}
+          title={<Logo />}
           placement="left"
           open={drawerOpen}
           onClose={() => setDrawerOpen(false)}
-          size={260}
+          size={280}
           styles={{ body: { padding: 0 } }}
           footer={
             !screens.sm && (
-              <Button block onClick={handleLogout}>
+              <Button block icon={<Icon as={LogOut} size={18} />} onClick={handleLogout}>
                 Đăng xuất
               </Button>
             )

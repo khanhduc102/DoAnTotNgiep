@@ -1,23 +1,25 @@
-import { Button, Card, Col, Empty, Result, Row, Skeleton } from 'antd'
+import { Button, Skeleton } from 'antd'
+import { ChartColumn } from 'lucide-react'
 import PageState from '../common/PageState'
+import EmptyState from '../ui/EmptyState'
+import Icon from '../ui/Icon'
+import './statistics.css'
 
 // Khung chờ khi tải lần đầu: các thẻ số và một khối biểu đồ
 export function ReportSkeleton({ cards = 4 }) {
   return (
-    <Row gutter={[16, 16]}>
-      {Array.from({ length: cards }, (_, index) => (
-        <Col key={index} xs={24} sm={12} xl={6}>
-          <Card>
+    <div className="dh-stats" aria-busy="true" aria-label="Đang tải">
+      <div className="dh-kpi-grid" data-count={cards}>
+        {Array.from({ length: cards }, (_, index) => (
+          <div key={index} className="dh-skeleton-card">
             <Skeleton active title={false} paragraph={{ rows: 3 }} />
-          </Card>
-        </Col>
-      ))}
-      <Col span={24}>
-        <Card>
-          <Skeleton active paragraph={{ rows: 7 }} />
-        </Card>
-      </Col>
-    </Row>
+          </div>
+        ))}
+      </div>
+      <div className="dh-skeleton-card">
+        <Skeleton active paragraph={{ rows: 7 }} />
+      </div>
+    </div>
   )
 }
 
@@ -25,11 +27,11 @@ export function ReportSkeleton({ cards = 4 }) {
 export function ReportError({ error, onReset, onRetry }) {
   if (error.status === 400) {
     return (
-      <Result
-        status="warning"
+      <EmptyState
+        tone="error"
         title={error.message}
-        subTitle={Object.values(error.errors ?? {}).join('. ')}
-        extra={
+        description={Object.values(error.errors ?? {}).join('. ')}
+        action={
           <Button type="primary" onClick={onReset}>
             Về 6 tháng gần nhất
           </Button>
@@ -43,8 +45,9 @@ export function ReportError({ error, onReset, onRetry }) {
 // Vùng biểu đồ khi khoảng thời gian chưa có số liệu
 export function ChartEmpty({ message, height = 280 }) {
   return (
-    <div style={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={message} />
+    <div className="dh-chart-empty" style={{ minHeight: height }}>
+      <Icon as={ChartColumn} size={28} />
+      <p>{message}</p>
     </div>
   )
 }

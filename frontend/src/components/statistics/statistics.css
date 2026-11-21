@@ -1,0 +1,155 @@
+/* Thẻ số liệu (KPI), khung biểu đồ trống, ghi chú dưới bảng. Chỉ dùng biến --dh-* (src/theme/tokens.js). */
+
+.dh-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-xs);
+  height: 100%;
+  padding: var(--dh-space-lg);
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+  box-shadow: var(--dh-shadow-card);
+}
+
+.dh-kpi__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dh-space-sm);
+}
+
+.dh-kpi__title {
+  margin: 0;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-body);
+  font-weight: 500;
+}
+
+.dh-kpi__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--dh-radius);
+  color: var(--dh-color-primary);
+  background: var(--dh-color-primary-soft);
+}
+
+.dh-kpi__icon--unpaid { color: var(--dh-status-unpaid-fg); background: var(--dh-status-unpaid-bg); }
+.dh-kpi__icon--pending { color: var(--dh-status-pending-fg); background: var(--dh-status-pending-bg); }
+
+.dh-kpi__value {
+  font-size: var(--dh-font-size-price);
+  font-weight: 700;
+  line-height: var(--dh-line-height-heading);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.dh-kpi__description {
+  margin: 0;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-kpi .kpi-card-action {
+  margin-top: auto;
+  padding-top: var(--dh-space-xs);
+}
+
+.dh-kpi .kpi-card-action a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dh-space-xs);
+  min-height: var(--dh-control-height);
+  font-weight: 600;
+}
+
+.dh-chart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dh-space-sm);
+  padding: var(--dh-space-lg);
+  color: var(--dh-color-text-secondary);
+  text-align: center;
+  background: var(--dh-color-bg);
+  border: 1px dashed var(--dh-color-border);
+  border-radius: var(--dh-radius);
+}
+
+.dh-chart-empty p {
+  margin: 0;
+  max-width: 36ch;
+}
+
+.dh-footnote {
+  margin: var(--dh-space-md) 0 0;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-chart-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dh-space-sm);
+  margin-top: var(--dh-space-sm);
+}
+
+.dh-chart-footer .dh-footnote {
+  flex: 1 1 260px;
+  margin: 0;
+}
+
+.dh-stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-lg);
+}
+
+/* Hai khối cạnh nhau (biểu đồ cột 3/5 + vành khuyên 2/5) từ 1200px; hẹp hơn thì xếp chồng
+   để chú thích vành khuyên (tên, số tiền, tỷ lệ) không bị xuống dòng */
+.dh-stats__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dh-space-lg);
+}
+
+@media (min-width: 1200px) {
+  .dh-stats__pair {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.dh-stats__pair > .dh-section {
+  height: 100%;
+}
+
+/* Lưới thẻ số liệu: 1 cột điện thoại, 2 cột từ 576px, 3-4 cột từ 1200px */
+.dh-kpi-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dh-space-lg);
+}
+
+@media (min-width: 576px) {
+  .dh-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .dh-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .dh-kpi-grid[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

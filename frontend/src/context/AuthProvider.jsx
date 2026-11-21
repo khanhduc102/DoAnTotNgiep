@@ -1,5 +1,8 @@
-import { App, Button, Result, Spin } from 'antd'
+import { App, Button, Spin } from 'antd'
+import { LogOut, RefreshCw, WifiOff } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import EmptyState from '../components/ui/EmptyState'
+import Icon from '../components/ui/Icon'
 import * as authService from '../services/authService'
 import { setSessionInvalidHandler } from '../services/httpClient'
 import * as userService from '../services/userService'
@@ -144,18 +147,22 @@ export function AuthProvider({ children }) {
   if (bootError) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-        <Result
-          status="warning"
+        <EmptyState
+          headingLevel={1}
+          tone="error"
+          icon={WifiOff}
           title={bootError.status === 0 ? 'Không kết nối được máy chủ' : 'Máy chủ đang gặp lỗi'}
-          subTitle="Bạn vẫn đang đăng nhập. Kiểm tra kết nối mạng hoặc chờ ít phút rồi bấm Thử lại."
-          extra={[
-            <Button key="retry" type="primary" onClick={retryBoot}>
-              Thử lại
-            </Button>,
-            <Button key="logout" onClick={leaveBoot}>
-              Đăng xuất
-            </Button>,
-          ]}
+          description="Bạn vẫn đang đăng nhập. Kiểm tra kết nối mạng hoặc chờ ít phút rồi bấm Thử lại."
+          action={
+            <>
+              <Button type="primary" icon={<Icon as={RefreshCw} size={18} />} onClick={retryBoot}>
+                Thử lại
+              </Button>
+              <Button icon={<Icon as={LogOut} size={18} />} onClick={leaveBoot}>
+                Đăng xuất
+              </Button>
+            </>
+          }
         />
       </div>
     )

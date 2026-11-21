@@ -1,10 +1,8 @@
-import { App, Col, Descriptions, Form, Input, InputNumber, Modal, Row, Typography } from 'antd'
+import { Alert, App, Col, Descriptions, Form, Input, InputNumber, Modal, Row } from 'antd'
 import { useState } from 'react'
 import { approveRentalRequest } from '../../services/rentalRequestService'
 import { applyServerErrors } from '../../utils/formErrors'
 import { addToDay, formatDay, formatMoney, moneyInputProps, toDayString } from '../../utils/format'
-
-const { Text } = Typography
 
 const REPLY_MAX_LENGTH = 191
 const FIELDS = ['startDate', 'endDate', 'deposit', 'ownerReply']
@@ -104,9 +102,11 @@ export default function ApproveRequestModal({ request, onClose, onDone }) {
           <Input.TextArea rows={2} showCount maxLength={REPLY_MAX_LENGTH} />
         </Form.Item>
       </Form>
-      <Text type="secondary">
-        Sau khi duyệt, phòng chuyển sang "đã thuê" và các yêu cầu đang chờ khác của phòng này sẽ tự bị từ chối.
-      </Text>
+      <Alert
+        type="info"
+        showIcon
+        title='Sau khi duyệt, phòng chuyển sang "đã thuê" và các yêu cầu đang chờ khác của phòng này sẽ tự bị từ chối.'
+      />
     </Modal>
   )
 }

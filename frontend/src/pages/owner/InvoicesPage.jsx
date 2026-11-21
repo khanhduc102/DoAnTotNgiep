@@ -1,4 +1,5 @@
-import { App, Button, Card, Descriptions, Flex, Modal, Tabs, Typography } from 'antd'
+import { App, Button, Modal, Tabs } from 'antd'
+import { Eye, FilePlus2, Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import PageState from '../../components/common/PageState'
@@ -6,72 +7,95 @@ import StatusTag from '../../components/common/StatusTag'
 import InvoiceDetail from '../../components/invoices/InvoiceDetail'
 import InvoiceFormModal from '../../components/invoices/InvoiceFormModal'
 import InvoiceList from '../../components/invoices/InvoiceList'
+import Icon from '../../components/ui/Icon'
+import ItemCard from '../../components/ui/ItemCard'
+import MoneyText from '../../components/ui/MoneyText'
+import PageHeader from '../../components/ui/PageHeader'
 import { listActiveContracts } from '../../services/contractService'
 import { getInvoice } from '../../services/invoiceService'
 import { useCompactSize } from '../../hooks/useResponsive'
 import { formatDay, formatMoney } from '../../utils/format'
 
-const { Title, Text } = Typography
-
 // Thẻ một hợp đồng đang hiệu lực: chỉ số và hóa đơn gần nhất, nút lập / xem / sửa hóa đơn
 function ContractCard({ contract, onCreate, onView, onEdit, loadingInvoice }) {
   const { latestReading: reading, latestInvoice: invoice, property } = contract
   const actionSize = useCompactSize()
+  const items = [
+    { key: 'tenant', label: 'Người thuê', value: `${contract.tenant.fullName} (${contract.tenant.phone})` },
+    { key: 'term', label: 'Thời hạn', value: `${formatDay(contract.startDate)} → ${formatDay(contract.endDate)}` },
+    {
+      key: 'price',
+      label: 'Giá thuê',
+      value: (
+        <>
+          <MoneyText value={contract.price} variant="strong" />
+          /tháng
+        </>
+      ),
+    },
+    {
+      key: 'unit',
+      label: 'Đơn giá',
+      value: `Điện ${formatMoney(property.electricPrice)}/kWh · Nước ${formatMoney(property.waterPrice)}/m³ · Phí ${formatMoney(property.serviceFeeTotal)}`,
+    },
+    {
+      key: 'reading',
+      label: 'Chỉ số gần nhất',
+      value: reading
+        ? `Tháng ${reading.month}/${reading.year}: điện ${reading.electricNew}, nước ${reading.waterNew}`
+        : 'Chưa có (tháng đầu cần nhập chỉ số lúc bàn giao)',
+    },
+    {
+      key: 'invoice',
+      label: 'Hóa đơn gần nhất',
+      value: invoice ? (
+        <span className="dh-inline">
+          <span>
+            Tháng {invoice.month}/{invoice.year} · <MoneyText value={invoice.totalAmount} variant="strong" />
+          </span>
+          <StatusTag type="invoice" status={invoice.status} />
+        </span>
+      ) : (
+        'Chưa có'
+      ),
+    },
+  ]
   return (
-    <Card
-      size="small"
+    <ItemCard
       data-contract-id={contract.id}
       title={`${contract.code} — Phòng ${contract.room.code} · ${property.name}`}
-      extra={
-        <Button type="primary" onClick={() => onCreate(contract)}>
-          Lập hóa đơn
-        </Button>
+      actions={
+        <>
+          {invoice && (
+            <Button size={actionSize} icon={<Icon as={Eye} size={16} />} loading={loadingInvoice === `view-${invoice.id}`} onClick={() => onView(invoice)}>
+              Xem hóa đơn
+            </Button>
+          )}
+          {invoice?.status === 'UNPAID' && (
+            <Button
+              size={actionSize}
+              icon={<Icon as={Pencil} size={16} />}
+              loading={loadingInvoice === `edit-${invoice.id}`}
+              onClick={() => onEdit(contract, invoice)}
+            >
+              Sửa
+            </Button>
+          )}
+          <Button type="primary" icon={<Icon as={FilePlus2} size={16} />} onClick={() => onCreate(contract)}>
+            Lập hóa đơn
+          </Button>
+        </>
       }
     >
-      <Descriptions
-        size="small"
-        column={{ xs: 1, md: 2 }}
-        items={[
-          { key: 'tenant', label: 'Người thuê', children: `${contract.tenant.fullName} (${contract.tenant.phone})` },
-          { key: 'term', label: 'Thời hạn', children: `${formatDay(contract.startDate)} → ${formatDay(contract.endDate)}` },
-          { key: 'price', label: 'Giá thuê', children: `${formatMoney(contract.price)}/tháng` },
-          {
-            key: 'unit',
-            label: 'Đơn giá',
-            children: `Điện ${formatMoney(property.electricPrice)}/kWh · Nước ${formatMoney(property.waterPrice)}/m³ · Phí ${formatMoney(property.serviceFeeTotal)}`,
-          },
-          {
-            key: 'reading',
-            label: 'Chỉ số gần nhất',
-            children: reading
-              ? `Tháng ${reading.month}/${reading.year}: điện ${reading.electricNew}, nước ${reading.waterNew}`
-              : 'Chưa có (tháng đầu cần nhập chỉ số lúc bàn giao)',
-          },
-          {
-            key: 'invoice',
-            label: 'Hóa đơn gần nhất',
-            children: invoice ? (
-              <Flex gap={8} align="center" wrap>
-                <Text>
-                  Tháng {invoice.month}/{invoice.year} · <Text strong>{formatMoney(invoice.totalAmount)}</Text>
-                </Text>
-                <StatusTag type="invoice" status={invoice.status} />
-                <Button size={actionSize} loading={loadingInvoice === `view-${invoice.id}`} onClick={() => onView(invoice)}>
-                  Xem
-                </Button>
-                {invoice.status === 'UNPAID' && (
-                  <Button size={actionSize} loading={loadingInvoice === `edit-${invoice.id}`} onClick={() => onEdit(contract, invoice)}>
-                    Sửa
-                  </Button>
-                )}
-              </Flex>
-            ) : (
-              'Chưa có'
-            ),
-          },
-        ]}
-      />
-    </Card>
+      <dl className="dh-kv" style={{ marginTop: 8 }}>
+        {items.map((item) => (
+          <div key={item.key}>
+            <dt>{item.label}</dt>
+            <dd>{item.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </ItemCard>
   )
 }
 
@@ -131,7 +155,7 @@ export default function InvoicesPage() {
       )
     }
     return (
-      <Flex vertical gap={12}>
+      <div className="dh-list">
         {result.contracts.map((contract) => (
           <ContractCard
             key={contract.id}
@@ -142,19 +166,16 @@ export default function InvoicesPage() {
             onEdit={(item, invoice) => openInvoice('edit', invoice, item)}
           />
         ))}
-      </Flex>
+      </div>
     )
   }
 
   return (
     <>
-      <Title level={3} style={{ margin: 0 }}>
-        Điện nước & hóa đơn
-      </Title>
-      <Text type="secondary">
-        Mỗi tháng nhập chỉ số điện nước mới cho từng hợp đồng; hệ thống tính tiền phòng, điện, nước, phí dịch vụ và lập hóa
-        đơn.
-      </Text>
+      <PageHeader
+        title="Điện nước & hóa đơn"
+        description="Mỗi tháng nhập chỉ số điện nước mới cho từng hợp đồng; hệ thống tính tiền phòng, điện, nước, phí dịch vụ và lập hóa đơn."
+      />
       <Tabs
         activeKey={tab}
         onChange={(key) => {

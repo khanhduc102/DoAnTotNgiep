@@ -1,12 +1,14 @@
-import { Button, Flex, Tabs, Typography } from 'antd'
+import { Button, Tabs } from 'antd'
+import { Receipt, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import PageState from '../../components/common/PageState'
 import ContractCard from '../../components/contracts/ContractCard'
 import TenantInvoiceList from '../../components/invoices/TenantInvoiceList'
+import Icon from '../../components/ui/Icon'
+import PageHeader from '../../components/ui/PageHeader'
 import { listMyContracts } from '../../services/contractService'
-
-const { Title, Text } = Typography
+import '../../components/ui/list.css'
 
 // UC-14: người thuê xem hợp đồng và hóa đơn theo tháng, biết khoản nào chưa trả.
 // Tab đang mở lưu trên URL (?tab=invoices); ?contractId= ở tab Hợp đồng thì tô nổi hợp đồng đó.
@@ -43,12 +45,16 @@ export default function MyContractsPage() {
         <PageState
           status="empty"
           message="Bạn chưa có hợp đồng nào. Hợp đồng được tạo khi chủ trọ duyệt yêu cầu thuê của bạn."
-          action={<Button onClick={() => navigate('/rooms')}>Tìm phòng</Button>}
+          action={
+            <Button type="primary" icon={<Icon as={Search} size={18} />} onClick={() => navigate('/rooms')}>
+              Tìm phòng
+            </Button>
+          }
         />
       )
     }
     return (
-      <Flex vertical gap={12}>
+      <div className="dh-list">
         {result.contracts.map((contract) => (
           <ContractCard
             key={contract.id}
@@ -56,22 +62,23 @@ export default function MyContractsPage() {
             perspective="tenant"
             highlighted={contract.id === highlightId}
             actions={
-              <Button type="primary" onClick={() => setSearchParams({ tab: 'invoices', contractId: String(contract.id) })}>
+              <Button
+                type="primary"
+                icon={<Icon as={Receipt} size={16} />}
+                onClick={() => setSearchParams({ tab: 'invoices', contractId: String(contract.id) })}
+              >
                 Xem hóa đơn
               </Button>
             }
           />
         ))}
-      </Flex>
+      </div>
     )
   }
 
   return (
     <>
-      <Title level={3} style={{ margin: 0 }}>
-        Hợp đồng & hóa đơn
-      </Title>
-      <Text type="secondary">Xem lại hợp đồng thuê phòng và hóa đơn từng tháng, biết khoản nào chưa trả.</Text>
+      <PageHeader title="Hợp đồng & hóa đơn" description="Xem lại hợp đồng thuê phòng và hóa đơn từng tháng, biết khoản nào chưa trả." />
       <Tabs
         activeKey={tab}
         onChange={(key) => setSearchParams(key === 'invoices' ? { tab: 'invoices' } : {})}

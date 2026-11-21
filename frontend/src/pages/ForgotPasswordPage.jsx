@@ -1,10 +1,10 @@
-import { Alert, Button, Card, Form, Input, Result, Typography } from 'antd'
+import { Alert, Button, Form, Input } from 'antd'
+import { MailCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import AuthCard from '../components/ui/AuthCard'
 import { forgotPassword } from '../services/authService'
 import { applyServerErrors } from '../utils/formErrors'
-
-const { Title, Text, Paragraph } = Typography
 
 // UC-17 bước 1: nhập email để nhận liên kết đặt lại mật khẩu.
 // Máy chủ luôn trả cùng một thông báo (không cho biết email có tồn tại hay không).
@@ -32,33 +32,30 @@ export default function ForgotPasswordPage() {
 
   if (sentTo) {
     return (
-      <Card style={{ maxWidth: 480, margin: '32px auto' }}>
-        <Result
-          status="success"
-          title="Đã gửi yêu cầu"
-          subTitle={message}
-          extra={[
-            <Button key="login" type="primary" onClick={() => navigate('/login')}>
-              Về trang đăng nhập
-            </Button>,
-            <Button key="again" onClick={() => setSentTo(null)}>
-              Gửi lại
-            </Button>,
-          ]}
-        />
-      </Card>
+      <AuthCard icon={MailCheck} tone="success" title="Đã gửi yêu cầu" description={message}>
+        <div className="dh-auth__actions" role="status">
+          <Button type="primary" block onClick={() => navigate('/login')}>
+            Về trang đăng nhập
+          </Button>
+          <Button block onClick={() => setSentTo(null)}>
+            Gửi lại
+          </Button>
+        </div>
+      </AuthCard>
     )
   }
 
   return (
-    <Card style={{ maxWidth: 420, margin: '32px auto' }}>
-      <Title level={3} style={{ textAlign: 'center' }}>
-        Quên mật khẩu
-      </Title>
-      <Paragraph type="secondary" style={{ textAlign: 'center' }}>
-        Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết để bạn đặt mật khẩu mới.
-      </Paragraph>
-      {error && <Alert type="error" title={error} showIcon style={{ marginBottom: 16 }} />}
+    <AuthCard
+      title="Quên mật khẩu"
+      description="Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết để bạn đặt mật khẩu mới."
+      footer={
+        <>
+          Nhớ ra mật khẩu? <Link to="/login">Đăng nhập</Link>
+        </>
+      }
+    >
+      {error && <Alert type="error" title={error} showIcon role="alert" />}
       <Form form={form} layout="vertical" onFinish={onFinish} requiredMark={false}>
         <Form.Item
           name="email"
@@ -68,15 +65,12 @@ export default function ForgotPasswordPage() {
             { type: 'email', message: 'Email không hợp lệ' },
           ]}
         >
-          <Input autoComplete="email" placeholder="vd: ten-ban@gmail.com" />
+          <Input autoComplete="email" inputMode="email" placeholder="ten-ban@gmail.com" />
         </Form.Item>
         <Button type="primary" htmlType="submit" block loading={loading}>
           Gửi liên kết đặt lại mật khẩu
         </Button>
       </Form>
-      <Text style={{ display: 'block', textAlign: 'center', marginTop: 16 }}>
-        Nhớ ra mật khẩu? <Link to="/login">Đăng nhập</Link>
-      </Text>
-    </Card>
+    </AuthCard>
   )
 }

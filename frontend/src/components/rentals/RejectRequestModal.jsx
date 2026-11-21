@@ -1,9 +1,8 @@
-import { App, Form, Input, Modal, Typography } from 'antd'
+import { App, Form, Input, Modal } from 'antd'
 import { useState } from 'react'
 import { rejectRentalRequest } from '../../services/rentalRequestService'
 import { applyServerErrors } from '../../utils/formErrors'
-
-const { Text } = Typography
+import '../ui/form.css'
 
 const REPLY_MAX_LENGTH = 191
 
@@ -43,10 +42,13 @@ export default function RejectRequestModal({ request, onClose, onDone }) {
       onCancel={onClose}
       destroyOnHidden
     >
-      <Text type="secondary">
-        Phòng {request.room.code} — người thuê {request.tenant.fullName}
-      </Text>
-      <Form form={form} layout="vertical" onFinish={handleFinish} requiredMark={false} style={{ marginTop: 12 }}>
+      <div className="dh-modal-summary">
+        <p className="dh-modal-summary__title">
+          Phòng {request.room.code} — {request.room.property.name}
+        </p>
+        <span>Người thuê: {request.tenant.fullName}</span>
+      </div>
+      <Form form={form} layout="vertical" onFinish={handleFinish} requiredMark={false}>
         <Form.Item
           name="ownerReply"
           label="Lời phản hồi cho người thuê"

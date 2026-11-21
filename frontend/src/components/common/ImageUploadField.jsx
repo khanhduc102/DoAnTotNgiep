@@ -1,21 +1,18 @@
-import { Button, Flex, Image, Typography } from 'antd'
+import { Button, Image } from 'antd'
+import { ImagePlus, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { fileUrl } from '../../services/httpClient'
-
-const { Text } = Typography
+import Icon from '../ui/Icon'
+import '../ui/form.css'
 
 // Giống quy tắc của backend (uploadMiddleware)
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_SIZE = 5 * 1024 * 1024
 const EMPTY = { existing: [], files: [] }
-const TILE = 104
-
-const tileStyle = { position: 'relative', width: TILE, height: TILE }
-const removeStyle = { position: 'absolute', top: 4, right: 4 }
 
 // Ô chọn nhiều ảnh, dùng làm control của antd Form.Item.
 // value = { existing: [{ id, url }] (ảnh đã lưu), files: [File] (ảnh mới chọn) }
-export default function ImageUploadField({ value = EMPTY, onChange, maxCount = 10, disabled = false }) {
+export default function ImageUploadField({ id, value = EMPTY, onChange, maxCount = 10, disabled = false }) {
   const { existing = [], files = [] } = value
   const inputRef = useRef(null)
   const [pickError, setPickError] = useState(null)
@@ -48,27 +45,33 @@ export default function ImageUploadField({ value = EMPTY, onChange, maxCount = 1
   const removeFile = (index) => onChange?.({ existing, files: files.filter((_, i) => i !== index) })
 
   const renderTile = (key, src, onRemove, label) => (
-    <div key={key} style={tileStyle}>
-      <Image src={src} width={TILE} height={TILE} style={{ objectFit: 'cover', borderRadius: 8 }} alt={label} />
+    <div key={key} className="dh-upload-tile">
+      <Image src={src} width="100%" height="100%" alt={label} />
       {!disabled && (
-        <Button size="small" danger style={removeStyle} onClick={onRemove} aria-label={`Bỏ ${label}`}>
-          ✕
-        </Button>
+        <Button
+          size="small"
+          shape="circle"
+          className="dh-upload-tile__remove"
+          icon={<Icon as={X} size={16} />}
+          onClick={onRemove}
+          aria-label={`Bỏ ${label}`}
+        />
       )}
     </div>
   )
 
   return (
     <div>
-      <Flex wrap gap={8}>
+      <div className="dh-upload-grid">
         {existing.map((image, i) => renderTile(`old-${image.id}`, fileUrl(image.url), () => removeExisting(image.id), `ảnh ${i + 1}`))}
         {files.map((file, i) => renderTile(`new-${i}`, previews[i], () => removeFile(i), file.name))}
         {!disabled && total < maxCount && (
-          <Button style={{ width: TILE, height: TILE }} onClick={() => inputRef.current?.click()}>
-            + Thêm ảnh
+          <Button id={id} className="dh-upload-add" onClick={() => inputRef.current?.click()}>
+            <Icon as={ImagePlus} size={24} />
+            Thêm ảnh
           </Button>
         )}
-      </Flex>
+      </div>
       <input
         ref={inputRef}
         type="file"
@@ -78,15 +81,13 @@ export default function ImageUploadField({ value = EMPTY, onChange, maxCount = 1
         onChange={handlePick}
         data-testid="image-input"
       />
-      <div style={{ marginTop: 4 }}>
-        <Text type="secondary">
-          {total}/{maxCount} ảnh · JPG, PNG hoặc WEBP, mỗi ảnh tối đa 5 MB
-        </Text>
-      </div>
+      <p className="dh-upload-hint">
+        {total}/{maxCount} ảnh · JPG, PNG hoặc WEBP, mỗi ảnh tối đa 5 MB. Ảnh đầu tiên làm ảnh bìa.
+      </p>
       {pickError && (
-        <Text type="danger" data-field-error="images-pick">
+        <p className="dh-field-error" role="alert" data-field-error="images-pick">
           {pickError}
-        </Text>
+        </p>
       )}
     </div>
   )

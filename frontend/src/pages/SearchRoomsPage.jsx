@@ -1,14 +1,18 @@
-import { Badge, Button, Card, Col, Drawer, Empty, Flex, Grid, Pagination, Result, Row, Select, Spin, Tag, Typography } from 'antd'
+import { Badge, Button, Col, Drawer, Grid, Pagination, Row, Select, Spin } from 'antd'
+import { SearchX, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import PageState from '../components/common/PageState'
 import RoomCard from '../components/rooms/RoomCard'
 import SearchFilters from '../components/rooms/SearchFilters'
+import EmptyState from '../components/ui/EmptyState'
+import Icon from '../components/ui/Icon'
+import PageHeader from '../components/ui/PageHeader'
+import SectionCard from '../components/ui/SectionCard'
 import { listAmenities } from '../services/amenityService'
 import { searchRooms } from '../services/roomService'
 import { buildSearch, describeFilters, hasFilters, PAGE_SIZE, readSearch, SORT_OPTIONS } from '../utils/searchParams'
-
-const { Title, Text } = Typography
+import '../components/rooms/rooms.css'
 
 // UC-11: tìm phòng, công khai. Bộ lọc, cách sắp xếp, trang đều nằm trên URL
 // nên làm mới trang, Quay lại/Tiến tới và chia sẻ link đều giữ nguyên kết quả.
@@ -70,15 +74,15 @@ export default function SearchRoomsPage() {
   )
 
   const renderContent = () => {
-    if (!result) return <PageState status="loading" />
+    if (!result) return <PageState status="loading" skeleton="grid" />
     if (result.error?.status === 400) {
       const details = Object.values(result.error.errors ?? {}).join('. ')
       return (
-        <Result
-          status="warning"
+        <EmptyState
+          tone="error"
           title={result.error.message}
-          subTitle={details}
-          extra={
+          description={details}
+          action={
             <Button type="primary" onClick={clearFilters}>
               Xóa bộ lọc
             </Button>
@@ -90,32 +94,25 @@ export default function SearchRoomsPage() {
       return <PageState status="error" message={result.error.message} onRetry={() => setReloadKey((k) => k + 1)} />
     }
     if (result.items.length === 0) {
-      if (!hasFilters(filters)) return <Empty description="Hiện chưa có phòng nào đang cho thuê" style={{ padding: 32 }} />
+      if (!hasFilters(filters)) {
+        return <EmptyState title="Hiện chưa có phòng nào đang cho thuê" description="Bạn quay lại sau nhé, phòng mới được đăng mỗi ngày." />
+      }
       return (
-        <Empty description="Không tìm thấy phòng phù hợp với bộ lọc" style={{ padding: 32 }}>
-          <Text type="secondary">Thử bỏ bớt bộ lọc:</Text>
-          <Flex gap={8} wrap justify="center" style={{ margin: '8px 0 16px' }}>
-            {chips.map((chip) => (
-              <Tag
-                key={chip.key}
-                closable
-                onClose={(e) => {
-                  e.preventDefault()
-                  applyFilters(chip.remove(filters))
-                }}
-              >
-                {chip.label}
-              </Tag>
-            ))}
-          </Flex>
-          <Button type="primary" onClick={clearFilters}>
-            Xóa tất cả bộ lọc
-          </Button>
-        </Empty>
+        <EmptyState
+          icon={SearchX}
+          title="Không tìm thấy phòng phù hợp với bộ lọc"
+          description="Thử bỏ bớt điều kiện ở các thẻ bộ lọc phía trên, hoặc xóa hết để xem mọi phòng."
+          action={
+            <Button type="primary" onClick={clearFilters}>
+              Xóa tất cả bộ lọc
+            </Button>
+          }
+        />
       )
     }
     return (
-      <Flex vertical gap={16}>
+      <>
+        <h2 className="dh-sr-only">Kết quả tìm kiếm</h2>
         <Row gutter={[16, 16]}>
           {result.items.map((room) => (
             <Col key={room.id} xs={24} sm={12} xl={8}>
@@ -126,6 +123,7 @@ export default function SearchRoomsPage() {
         {result.pagination.total > PAGE_SIZE && (
           <Pagination
             align="center"
+            style={{ marginTop: 24 }}
             current={page}
             pageSize={PAGE_SIZE}
             total={result.pagination.total}
@@ -133,33 +131,24 @@ export default function SearchRoomsPage() {
             onChange={(next) => goTo({ page: next })}
           />
         )}
-      </Flex>
+      </>
     )
   }
 
   const total = result && !result.error ? result.pagination.total : null
 
   return (
-    <Row gutter={[16, 16]}>
-      {isDesktop && (
-        <Col lg={7}>
-          <Card title="Bộ lọc" size="small">
-            {filterForm}
-          </Card>
-        </Col>
-      )}
-      <Col xs={24} lg={17}>
-        <Flex justify="space-between" align="center" gap={8} wrap style={{ marginBottom: 12 }}>
-          <div>
-            <Title level={3} style={{ margin: 0 }}>
-              Tìm phòng
-            </Title>
-            {total !== null && <Text type="secondary">Tìm thấy {total} phòng</Text>}
-          </div>
-          <Flex gap={8} align="center">
+    <>
+      <PageHeader
+        title="Tìm phòng"
+        description={<span aria-live="polite">{total !== null ? `Tìm thấy ${total} phòng đang cho thuê` : 'Đang tìm phòng…'}</span>}
+        actions={
+          <div className="dh-search-toolbar">
             {!isDesktop && (
-              <Badge count={chips.length} size="small">
-                <Button onClick={() => setDrawerOpen(true)}>Bộ lọc</Button>
+              <Badge count={chips.length} color="var(--dh-color-accent)">
+                <Button icon={<Icon as={SlidersHorizontal} size={18} />} onClick={() => setDrawerOpen(true)}>
+                  Bộ lọc
+                </Button>
               </Badge>
             )}
             <Select
@@ -168,17 +157,44 @@ export default function SearchRoomsPage() {
               placeholder="Sắp xếp"
               options={SORT_OPTIONS}
               onChange={(value) => goTo({ sort: value })}
-              style={{ width: 170 }}
             />
-          </Flex>
-        </Flex>
-        <Spin spinning={loading && Boolean(result)}>{renderContent()}</Spin>
-      </Col>
+          </div>
+        }
+      />
+      <Row gutter={[24, 24]}>
+        {isDesktop && (
+          <Col lg={7}>
+            <SectionCard title="Bộ lọc">{filterForm}</SectionCard>
+          </Col>
+        )}
+        <Col xs={24} lg={17}>
+          {chips.length > 0 && (
+            <div className="dh-active-filters" aria-label="Bộ lọc đang áp dụng">
+              {chips.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  className="dh-filter-chip"
+                  aria-label={`Bỏ lọc ${chip.label}`}
+                  onClick={() => applyFilters(chip.remove(filters))}
+                >
+                  {chip.label}
+                  <Icon as={X} size={16} />
+                </button>
+              ))}
+              <Button type="link" onClick={clearFilters}>
+                Xóa tất cả
+              </Button>
+            </div>
+          )}
+          <Spin spinning={loading && Boolean(result)}>{renderContent()}</Spin>
+        </Col>
+      </Row>
       {!isDesktop && (
         <Drawer title="Bộ lọc" open={drawerOpen} onClose={() => setDrawerOpen(false)} size={340}>
           {filterForm}
         </Drawer>
       )}
-    </Row>
+    </>
   )
 }

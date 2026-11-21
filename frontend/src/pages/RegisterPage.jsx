@@ -1,10 +1,16 @@
-import { Alert, Button, Card, Form, Input, Radio, Typography } from 'antd'
+import { Alert, Button, Form, Input, Radio } from 'antd'
+import { Building2, Search } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import AuthCard from '../components/ui/AuthCard'
+import Icon from '../components/ui/Icon'
 import { useAuth } from '../context/AuthContext'
 import { applyServerErrors } from '../utils/formErrors'
 
-const { Title, Text } = Typography
+const ROLE_OPTIONS = [
+  { value: 'TENANT', icon: Search, title: 'Người thuê', hint: 'Tìm phòng, gửi yêu cầu thuê' },
+  { value: 'OWNER', icon: Building2, title: 'Người cho thuê', hint: 'Đăng tin, quản lý hợp đồng' },
+]
 
 // UC-01: Đăng ký. Quy tắc kiểm tra giống AuthService.validateRegistration bên backend.
 export default function RegisterPage() {
@@ -27,21 +33,32 @@ export default function RegisterPage() {
   }
 
   return (
-    <Card style={{ maxWidth: 480, margin: '32px auto' }}>
-      <Title level={3} style={{ textAlign: 'center' }}>
-        Đăng ký tài khoản
-      </Title>
-      {error && <Alert type="error" title={error} showIcon style={{ marginBottom: 16 }} />}
+    <AuthCard
+      wide
+      title="Tạo tài khoản"
+      description="Miễn phí, chỉ mất khoảng một phút."
+      footer={
+        <>
+          Đã có tài khoản? <Link to="/login">Đăng nhập</Link> · <Link to="/forgot-password">Quên mật khẩu?</Link>
+        </>
+      }
+    >
+      {error && <Alert type="error" title={error} showIcon role="alert" />}
       <Form form={form} layout="vertical" onFinish={onFinish} initialValues={{ role: 'TENANT' }} requiredMark={false}>
         <Form.Item name="role" label="Bạn là">
-          <Radio.Group
-            optionType="button"
-            buttonStyle="solid"
-            options={[
-              { value: 'TENANT', label: 'Người thuê' },
-              { value: 'OWNER', label: 'Người cho thuê' },
-            ]}
-          />
+          <Radio.Group optionType="button" className="dh-role-choice">
+            {ROLE_OPTIONS.map((option) => (
+              <Radio.Button key={option.value} value={option.value}>
+                <span className="dh-role-choice__option">
+                  <span className="dh-role-choice__title">
+                    <Icon as={option.icon} size={18} />
+                    {option.title}
+                  </span>
+                  <span className="dh-role-choice__hint">{option.hint}</span>
+                </span>
+              </Radio.Button>
+            ))}
+          </Radio.Group>
         </Form.Item>
         <Form.Item
           name="fullName"
@@ -61,7 +78,7 @@ export default function RegisterPage() {
             { type: 'email', message: 'Email không hợp lệ' },
           ]}
         >
-          <Input autoComplete="email" />
+          <Input autoComplete="email" inputMode="email" placeholder="ten-ban@gmail.com" />
         </Form.Item>
         <Form.Item
           name="phone"
@@ -71,11 +88,12 @@ export default function RegisterPage() {
             { pattern: /^0\d{9}$/, message: 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0' },
           ]}
         >
-          <Input autoComplete="tel" />
+          <Input autoComplete="tel" inputMode="tel" placeholder="0905123456" />
         </Form.Item>
         <Form.Item
           name="password"
           label="Mật khẩu"
+          extra="Ít nhất 8 ký tự."
           rules={[
             { required: true, message: 'Vui lòng nhập mật khẩu' },
             { min: 8, message: 'Mật khẩu phải có ít nhất 8 ký tự' },
@@ -100,12 +118,9 @@ export default function RegisterPage() {
           <Input.Password autoComplete="new-password" />
         </Form.Item>
         <Button type="primary" htmlType="submit" block loading={loading}>
-          Đăng ký
+          Tạo tài khoản
         </Button>
       </Form>
-      <Text style={{ display: 'block', textAlign: 'center', marginTop: 16 }}>
-        Đã có tài khoản? <Link to="/login">Đăng nhập</Link> · <Link to="/forgot-password">Quên mật khẩu?</Link>
-      </Text>
-    </Card>
+    </AuthCard>
   )
 }

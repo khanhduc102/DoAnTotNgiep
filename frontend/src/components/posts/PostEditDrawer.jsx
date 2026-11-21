@@ -1,4 +1,4 @@
-import { Alert, App, Button, Drawer, Flex, Form, Grid, Input } from 'antd'
+import { Alert, App, Button, Drawer, Form, Grid, Input } from 'antd'
 import { useEffect, useState } from 'react'
 import { listAmenities } from '../../services/amenityService'
 import { updatePost } from '../../services/postService'
@@ -6,6 +6,7 @@ import { listMyProperties } from '../../services/propertyService'
 import { updateRoom } from '../../services/roomService'
 import { applyServerErrors } from '../../utils/formErrors'
 import PageState from '../common/PageState'
+import '../ui/form.css'
 import RoomFields from './RoomFields'
 import { ROOM_ERROR_FIELDS, ROOM_FIELD_NAMES, roomToFormValues, toRoomPayload } from './roomForm'
 
@@ -133,16 +134,16 @@ function EditPostForm({ post, onSaved, onClose }) {
       >
         <Input showCount maxLength={150} />
       </Form.Item>
-      <Form.Item name="postDescription" label="Mô tả tin" rules={[{ max: 5000, message: 'Mô tả tối đa 5000 ký tự' }]}>
+      <Form.Item name="postDescription" label="Mô tả tin (không bắt buộc)" rules={[{ max: 5000, message: 'Mô tả tối đa 5000 ký tự' }]}>
         <Input.TextArea rows={3} />
       </Form.Item>
       <RoomFields amenities={data.amenities} />
-      <Flex gap={8} justify="end">
+      <div className="dh-form-actions" style={{ marginTop: 24 }}>
         <Button onClick={onClose}>Hủy</Button>
         <Button type="primary" htmlType="submit" loading={saving}>
           {post.status === 'REJECTED' ? 'Lưu và gửi lại' : 'Lưu thay đổi'}
         </Button>
-      </Flex>
+      </div>
     </Form>
   )
 }

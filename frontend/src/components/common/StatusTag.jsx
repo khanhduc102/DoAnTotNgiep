@@ -1,8 +1,7 @@
-import { Tag } from 'antd'
-import { statusInfo } from '../../config/statuses'
+import StatusBadge from '../ui/StatusBadge'
 
 // Badge trạng thái. type: 'post' (tin đăng) | 'room' (phòng) | 'user' (tài khoản) | 'request' (yêu cầu thuê) | 'invoice' (hóa đơn) | 'contract' (hợp đồng)
+// Giữ tên cũ để các trang không phải đổi import; màu lấy theo tông trong theme/tokens.js.
 export default function StatusTag({ type, status }) {
-  const { label, color } = statusInfo(type, status)
-  return <Tag color={color}>{label}</Tag>
+  return <StatusBadge type={type} status={status} />
 }

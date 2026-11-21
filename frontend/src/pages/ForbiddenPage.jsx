@@ -1,16 +1,22 @@
-import { Button, Result } from 'antd'
-import { Link } from 'react-router'
+import { Button } from 'antd'
+import { House, ShieldAlert } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import EmptyState from '../components/ui/EmptyState'
+import Icon from '../components/ui/Icon'
 
 export default function ForbiddenPage() {
+  const navigate = useNavigate()
   return (
-    <Result
-      status="403"
-      title="403"
-      subTitle="Bạn không có quyền truy cập trang này."
-      extra={
-        <Link to="/">
-          <Button type="primary">Về trang chủ</Button>
-        </Link>
+    <EmptyState
+      headingLevel={1}
+      tone="error"
+      icon={ShieldAlert}
+      title="Bạn không có quyền xem trang này"
+      description="Trang này dành cho vai trò khác. Mã lỗi 403."
+      action={
+        <Button type="primary" icon={<Icon as={House} size={18} />} onClick={() => navigate('/')}>
+          Về trang chủ
+        </Button>
       }
     />
   )

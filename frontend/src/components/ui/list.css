@@ -1,0 +1,373 @@
+/* Thẻ danh sách (tin đăng, yêu cầu thuê, hợp đồng, hóa đơn), lưới thông tin, thanh lọc, ô tổng.
+   Chỉ dùng biến --dh-* (src/theme/tokens.js). */
+
+.dh-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-md);
+}
+
+.dh-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-md);
+  padding: var(--dh-space-lg);
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+  box-shadow: var(--dh-shadow-card);
+}
+
+.dh-item--highlight {
+  border-color: var(--dh-color-primary);
+  box-shadow: 0 0 0 2px var(--dh-color-primary-soft), var(--dh-shadow-card);
+}
+
+.dh-item__main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'media head'
+    'body body';
+  align-items: start;
+  gap: var(--dh-space-sm) var(--dh-space-md);
+}
+
+.dh-item__main--no-media {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'head'
+    'body';
+}
+
+@media (min-width: 576px) {
+  .dh-item__main {
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'media head'
+      'media body';
+  }
+
+  .dh-item__main--no-media {
+    grid-template-areas:
+      'head'
+      'body';
+  }
+}
+
+.dh-item__media {
+  grid-area: media;
+  flex: none;
+  width: 96px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: var(--dh-radius);
+  background: var(--dh-color-surface-muted);
+}
+
+.dh-item__media img,
+.dh-item__media .ant-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dh-item__media .dh-room-placeholder span {
+  display: none;
+}
+
+.dh-item__body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-xs);
+  min-width: 0;
+}
+
+.dh-item__head {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--dh-space-xs) var(--dh-space-sm);
+}
+
+.dh-item__title {
+  margin: 0;
+  font-size: var(--dh-font-size-body);
+  font-weight: 600;
+  line-height: var(--dh-line-height-heading);
+  overflow-wrap: anywhere;
+}
+
+.dh-item__title a {
+  color: var(--dh-color-text);
+  text-decoration: none;
+}
+
+.dh-item__title a:hover {
+  color: var(--dh-color-primary);
+  text-decoration: underline;
+}
+
+.dh-item__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dh-space-xs);
+}
+
+.dh-item__meta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dh-space-xs);
+  margin: 0;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.dh-item__meta svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.dh-item__meta strong {
+  color: var(--dh-color-text);
+  font-weight: 600;
+}
+
+.dh-item__text {
+  margin: 0;
+}
+
+.dh-item__note {
+  margin: var(--dh-space-xs) 0 0;
+  padding-left: var(--dh-space-md);
+  border-left: 3px solid var(--dh-color-border);
+  color: var(--dh-color-text);
+  white-space: pre-line;
+}
+
+.dh-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--dh-space-sm);
+  padding-top: var(--dh-space-md);
+  border-top: 1px solid var(--dh-color-border);
+}
+
+.dh-item__actions-label {
+  margin-right: auto;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-inline-field {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dh-space-sm);
+  margin-right: auto;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+@media (max-width: 575px) {
+  .dh-item {
+    padding: var(--dh-space-md);
+  }
+
+  .dh-item__actions > .ant-btn {
+    flex: 1 1 0;
+  }
+
+  .dh-inline-field {
+    flex-basis: 100%;
+  }
+
+  .dh-inline-field .ant-select {
+    flex: 1;
+  }
+}
+
+@media (min-width: 576px) {
+  .dh-item__media {
+    width: 128px;
+    height: 96px;
+  }
+}
+
+/* Hộp phản hồi (lời nhắn của chủ trọ) */
+.dh-reply {
+  margin: var(--dh-space-xs) 0 0;
+  padding: var(--dh-space-sm) var(--dh-space-md);
+  border-radius: var(--dh-radius);
+}
+
+.dh-reply--success { color: var(--dh-status-success-fg); background: var(--dh-status-success-bg); }
+.dh-reply--danger { color: var(--dh-status-danger-fg); background: var(--dh-status-danger-bg); }
+
+.dh-reply__label {
+  display: block;
+  font-size: var(--dh-font-size-small);
+  font-weight: 600;
+}
+
+/* Lưới cặp nhãn - giá trị (thông tin hợp đồng, hóa đơn) */
+.dh-kv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dh-space-md) var(--dh-space-xl);
+  margin: 0;
+}
+
+.dh-kv dt {
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-kv dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dh-kv__wide {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .dh-kv {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Thanh lọc: điện thoại 2 cột đều nhau, máy tính xếp hàng ngang */
+.dh-filter-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--dh-space-sm);
+  margin-bottom: var(--dh-space-lg);
+}
+
+.dh-filter-bar .ant-select {
+  width: 100%;
+}
+
+.dh-filter-bar__wide {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .dh-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .dh-filter-bar .ant-select {
+    width: 180px;
+  }
+
+  .dh-filter-bar .dh-filter-bar__wide.ant-select {
+    width: 240px;
+  }
+
+  /* Ô tìm kiếm (Input.Search) trong thanh lọc: rộng vừa đủ, không chiếm cả hàng */
+  .dh-filter-bar > .dh-filter-bar__wide:not(.ant-select) {
+    width: 320px;
+    max-width: 100%;
+  }
+}
+
+/* Ô tổng (đã thu / chưa thu / tổng nợ) */
+.dh-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--dh-space-sm);
+  margin-bottom: var(--dh-space-lg);
+}
+
+/* Điện thoại: ô tổng chiếm cả hàng, hai ô còn lại chia đôi; từ 576px: ba ô một hàng */
+.dh-summary__tile:first-child:nth-last-child(3) {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 576px) {
+  .dh-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dh-summary__tile:first-child:nth-last-child(3) {
+    grid-column: auto;
+  }
+}
+
+.dh-summary__tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-xs);
+  padding: var(--dh-space-md) var(--dh-space-lg);
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+}
+
+.dh-summary__label {
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-summary__value {
+  font-size: var(--dh-font-size-large);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dh-summary__tile--success .dh-summary__value { color: var(--dh-status-success-fg); }
+.dh-summary__tile--unpaid .dh-summary__value { color: var(--dh-status-unpaid-fg); }
+
+.dh-summary__tile--success { border-left: 4px solid var(--dh-status-success-fg); }
+.dh-summary__tile--unpaid { border-left: 4px solid var(--dh-status-unpaid-fg); }
+
+/* Lưới thẻ hóa đơn của người thuê */
+.dh-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dh-space-md);
+}
+
+@media (min-width: 576px) {
+  .dh-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .dh-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.dh-pagination {
+  margin-top: var(--dh-space-xl);
+}
+
+.dh-item__meta a {
+  overflow-wrap: anywhere;
+}
+
+.dh-item__meta a svg {
+  margin-top: 0;
+  vertical-align: -2px;
+}
+
+/* Nhóm chữ + huy hiệu trên một dòng, tự xuống dòng khi hẹp */
+.dh-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dh-space-xs) var(--dh-space-sm);
+}

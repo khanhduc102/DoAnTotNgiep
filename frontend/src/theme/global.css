@@ -1,0 +1,119 @@
+/* CSS chung DUCHOME. Mọi màu, cỡ chữ, khoảng cách lấy từ biến --dh-* (sinh từ src/theme/tokens.js). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--dh-color-bg);
+  color: var(--dh-color-text);
+  font-family: var(--dh-font-family);
+  font-size: var(--dh-font-size-body);
+  line-height: var(--dh-line-height);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* Focus nhìn thấy rõ khi dùng bàn phím (Tab), không hiện khi bấm chuột */
+:focus-visible {
+  outline: 2px solid var(--dh-color-primary);
+  outline-offset: 2px;
+  border-radius: var(--dh-radius);
+}
+
+a {
+  color: var(--dh-color-primary);
+  text-underline-offset: 3px;
+  transition: color var(--dh-motion);
+}
+
+a:hover {
+  color: var(--dh-color-primary-hover);
+}
+
+::selection {
+  background: var(--dh-color-primary-soft);
+}
+
+/* Nhãn ô nhập đậm vừa để tách khỏi nội dung */
+.ant-form-item-label > label {
+  font-weight: 500;
+}
+
+/* Chữ báo lỗi dưới ô nhập: cách nhãn của ô kế tiếp một khoảng, không dính sát */
+.ant-form-item-explain {
+  margin-bottom: var(--dh-space-sm);
+}
+
+/* Chỉ dành cho trình đọc màn hình */
+.dh-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Số tiền, số liệu: chữ số đều cột */
+.dh-number {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Người dùng bật "giảm chuyển động": tắt hiệu ứng */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+/* Điện thoại (< 768px) */
+@media (max-width: 767px) {
+  /* Nới vùng chạm của ô tích / nút chọn */
+  .ant-checkbox-wrapper,
+  .ant-radio-wrapper {
+    align-items: center;
+    min-height: var(--dh-control-height);
+    padding-block: var(--dh-space-sm);
+  }
+
+  /* Biểu tượng "×" xóa chữ và nút "…" khi tab bị tràn ("body" để vượt độ ưu tiên của rule antd) */
+  body .ant-input-affix-wrapper .ant-input-clear-icon,
+  body .ant-select .ant-select-clear {
+    padding: 10px;
+    margin: -10px;
+    box-sizing: content-box;
+  }
+
+  .ant-tabs-nav-more {
+    min-width: var(--dh-control-height);
+    min-height: var(--dh-control-height);
+  }
+
+  /* Liên kết trong thẻ số: vùng chạm cao 40px */
+  .kpi-card-action a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}

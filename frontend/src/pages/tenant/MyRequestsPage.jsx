@@ -1,7 +1,9 @@
 import { App, Button } from 'antd'
+import { FileText, Search, X } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import RentalRequestCard from '../../components/rentals/RentalRequestCard'
 import RentalRequestList from '../../components/rentals/RentalRequestList'
+import Icon from '../../components/ui/Icon'
 import { cancelRentalRequest, listMyRequests } from '../../services/rentalRequestService'
 
 const EMPTY_MESSAGES = {
@@ -43,7 +45,7 @@ export default function MyRequestsPage() {
       load={listMyRequests}
       emptyMessages={EMPTY_MESSAGES}
       emptyAction={
-        <Button type="primary" onClick={() => navigate('/rooms')}>
+        <Button type="primary" icon={<Icon as={Search} size={18} />} onClick={() => navigate('/rooms')}>
           Tìm phòng
         </Button>
       }
@@ -51,19 +53,26 @@ export default function MyRequestsPage() {
         <RentalRequestCard
           key={request.id}
           request={request}
+          // Không có nút nào thì không vẽ thanh nút rỗng
           actions={
-            <>
-              {request.status === 'PENDING' && (
-                <Button danger onClick={() => confirmCancel(request, reload)}>
-                  Hủy yêu cầu
-                </Button>
-              )}
-              {request.contractId && (
-                <Button type="primary" onClick={() => navigate(`/tenant/contracts?contractId=${request.contractId}`)}>
-                  Xem hợp đồng
-                </Button>
-              )}
-            </>
+            (request.status === 'PENDING' || request.contractId) && (
+              <>
+                {request.status === 'PENDING' && (
+                  <Button danger icon={<Icon as={X} size={16} />} onClick={() => confirmCancel(request, reload)}>
+                    Hủy yêu cầu
+                  </Button>
+                )}
+                {request.contractId && (
+                  <Button
+                    type="primary"
+                    icon={<Icon as={FileText} size={16} />}
+                    onClick={() => navigate(`/tenant/contracts?contractId=${request.contractId}`)}
+                  >
+                    Xem hợp đồng
+                  </Button>
+                )}
+              </>
+            )
           }
         />
       )}

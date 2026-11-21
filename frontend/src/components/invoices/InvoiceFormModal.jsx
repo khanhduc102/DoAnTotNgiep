@@ -2,7 +2,9 @@ import { Alert, App, Col, Descriptions, Form, InputNumber, Modal, Row, Select, T
 import { useState } from 'react'
 import { createInvoice, updateInvoice } from '../../services/invoiceService'
 import { applyServerErrors } from '../../utils/formErrors'
+import { useIsPhone } from '../../hooks/useResponsive'
 import { formatMoney } from '../../utils/format'
+import MoneyText from '../ui/MoneyText'
 
 const { Text } = Typography
 
@@ -38,6 +40,7 @@ const readingInput = (disabled) => <InputNumber min={0} precision={0} disabled={
 // Bảng xem trước tính tiền ngay khi gõ theo đơn giá của nhà trọ và giá trên hợp đồng.
 export default function InvoiceFormModal({ contract, invoice, onClose, onSaved }) {
   const { message } = App.useApp()
+  const isPhone = useIsPhone()
   const [form] = Form.useForm()
   const [submitting, setSubmitting] = useState(false)
   const editing = Boolean(invoice)
@@ -159,7 +162,8 @@ export default function InvoiceFormModal({ contract, invoice, onClose, onSaved }
       <Descriptions
         title="Xem trước"
         size="small"
-        bordered
+        bordered={!isPhone}
+        layout={isPhone ? 'vertical' : 'horizontal'}
         column={1}
         items={[
           { key: 'room', label: 'Tiền phòng (theo hợp đồng)', children: formatMoney(contract.price) },
@@ -187,11 +191,7 @@ export default function InvoiceFormModal({ contract, invoice, onClose, onSaved }
           {
             key: 'total',
             label: 'Tổng cộng',
-            children: (
-              <Text strong style={{ color: '#cf1322' }}>
-                {total === null ? '—' : formatMoney(total)}
-              </Text>
-            ),
+            children: total === null ? '—' : <MoneyText value={total} variant="total" />,
           },
         ]}
       />

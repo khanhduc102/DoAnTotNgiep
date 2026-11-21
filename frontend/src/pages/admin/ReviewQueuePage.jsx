@@ -1,12 +1,14 @@
-import { Alert, Button, Flex, Pagination, Spin, Tabs, Typography } from 'antd'
+import { Alert, Button, Pagination, Spin, Tabs } from 'antd'
+import { Eye, ShieldCheck, UserRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import PageState from '../../components/common/PageState'
 import PostSummaryCard from '../../components/posts/PostSummaryCard'
+import Icon from '../../components/ui/Icon'
+import PageHeader from '../../components/ui/PageHeader'
+import '../../components/ui/list.css'
 import { POST_STATUSES } from '../../config/statuses'
 import { listPostsForReview } from '../../services/adminPostService'
-
-const { Title, Text } = Typography
 
 const PAGE_SIZE = 10
 const TABS = [
@@ -57,7 +59,7 @@ export default function ReviewQueuePage() {
     }
     if (result.items.length === 0) return <PageState status="empty" message={EMPTY_MESSAGES[status]} />
     return (
-      <Flex vertical gap={12}>
+      <div className="dh-list">
         {result.items.map((post) => (
           <PostSummaryCard
             key={post.id}
@@ -65,23 +67,28 @@ export default function ReviewQueuePage() {
             actions={
               <Button
                 type={post.status === 'PENDING' ? 'primary' : 'default'}
+                icon={<Icon as={post.status === 'PENDING' ? ShieldCheck : Eye} size={16} />}
                 onClick={() => navigate(`/admin/posts/${post.id}`)}
               >
                 {post.status === 'PENDING' ? 'Xem và duyệt' : 'Xem chi tiết'}
               </Button>
             }
           >
-            <Text>
-              Chủ trọ: {post.owner.fullName} ({post.owner.email})
-            </Text>
+            <p className="dh-item__meta">
+              <Icon as={UserRound} size={16} />
+              <span>
+                Chủ trọ <strong>{post.owner.fullName}</strong> · {post.owner.email}
+              </span>
+            </p>
             {post.status === 'REJECTED' && (
-              <Alert type="error" showIcon title={`Lý do từ chối: ${post.rejectReason || 'Không ghi lý do'}`} />
+              <Alert type="error" showIcon style={{ marginTop: 8 }} title={`Lý do từ chối: ${post.rejectReason || 'Không ghi lý do'}`} />
             )}
           </PostSummaryCard>
         ))}
         {result.pagination.total > PAGE_SIZE && (
           <Pagination
             align="center"
+            className="dh-pagination"
             current={page}
             pageSize={PAGE_SIZE}
             total={result.pagination.total}
@@ -89,7 +96,7 @@ export default function ReviewQueuePage() {
             onChange={(next) => goTo({ status, page: next })}
           />
         )}
-      </Flex>
+      </div>
     )
   }
 
@@ -97,10 +104,14 @@ export default function ReviewQueuePage() {
 
   return (
     <>
-      <Title level={3} style={{ margin: 0 }}>
-        Duyệt tin đăng
-      </Title>
-      {pendingCount !== null && <Text type="secondary">{pendingCount} tin đang chờ duyệt</Text>}
+      <PageHeader
+        title="Duyệt tin đăng"
+        description={
+          <span aria-live="polite">
+            {pendingCount !== null ? `${pendingCount} tin đang chờ duyệt, tin gửi sớm nhất ở trên cùng` : 'Kiểm tra nội dung tin trước khi hiển thị công khai'}
+          </span>
+        }
+      />
       <Tabs activeKey={status} items={TABS} onChange={(key) => goTo({ status: key, page: 1 })} />
       <Spin spinning={loading && Boolean(result)}>{renderContent()}</Spin>
     </>

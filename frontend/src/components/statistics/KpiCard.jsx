@@ -1,25 +1,25 @@
-import { Card, Flex, Typography } from 'antd'
+import Icon from '../ui/Icon'
+import './statistics.css'
 
-const { Text } = Typography
-const valueStyle = { fontSize: 24, fontWeight: 600, lineHeight: 1.3, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }
-
-// Thẻ số liệu: tên chỉ số, giá trị lớn, children (vd thanh tiến độ), dòng giải thích, action (liên kết đi tiếp)
-export default function KpiCard({ title, value, description, children, action, testId }) {
+// Thẻ số liệu: tên chỉ số (+ icon), giá trị lớn, children (vd thanh tiến độ), dòng giải thích, action (liên kết đi tiếp).
+// iconTone: 'default' | 'unpaid' | 'pending' (nền icon theo tông trạng thái)
+export default function KpiCard({ title, value, description, children, action, testId, icon, iconTone = 'default' }) {
   return (
-    <Card style={{ height: '100%' }} styles={{ body: { padding: 16 } }} data-testid={testId}>
-      <Flex vertical gap={4}>
-        <Text type="secondary">{title}</Text>
-        <div style={valueStyle} data-kpi-value>
-          {value}
-        </div>
-        {children}
-        {description && (
-          <Text type="secondary" style={{ fontSize: 13 }}>
-            {description}
-          </Text>
+    <section className="dh-kpi" data-testid={testId}>
+      <div className="dh-kpi__head">
+        <h2 className="dh-kpi__title">{title}</h2>
+        {icon && (
+          <span className={`dh-kpi__icon dh-kpi__icon--${iconTone}`}>
+            <Icon as={icon} />
+          </span>
         )}
-        {action && <div className="kpi-card-action">{action}</div>}
-      </Flex>
-    </Card>
+      </div>
+      <div className="dh-kpi__value" data-kpi-value>
+        {value}
+      </div>
+      {children}
+      {description && <p className="dh-kpi__description">{description}</p>}
+      {action && <div className="kpi-card-action">{action}</div>}
+    </section>
   )
 }

@@ -1,0 +1,509 @@
+/* Thẻ phòng, ảnh thay thế, trang chi tiết phòng, trang tìm phòng. Chỉ dùng biến --dh-* (src/theme/tokens.js). */
+
+/* ---- Ảnh thay thế khi phòng chưa có ảnh ---- */
+.dh-room-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dh-space-sm);
+  width: 100%;
+  height: 100%;
+  color: var(--dh-color-text-secondary);
+  background: var(--dh-color-surface-muted);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-room-placeholder svg {
+  width: 40%;
+  max-width: 160px;
+  height: auto;
+}
+
+/* ---- Thẻ phòng ---- */
+.dh-room-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  color: var(--dh-color-text);
+  text-decoration: none;
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+  box-shadow: var(--dh-shadow-card);
+  transition: box-shadow var(--dh-motion), border-color var(--dh-motion);
+}
+
+.dh-room-card:hover {
+  color: var(--dh-color-text);
+  border-color: var(--dh-color-border-strong);
+  box-shadow: var(--dh-shadow-raised);
+}
+
+.dh-room-card__media {
+  aspect-ratio: 4 / 3;
+  background: var(--dh-color-surface-muted);
+}
+
+.dh-room-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dh-room-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--dh-space-sm);
+  padding: var(--dh-space-lg);
+}
+
+.dh-room-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--dh-space-xs);
+}
+
+.dh-room-card__price .dh-money--price {
+  font-size: var(--dh-font-size-large);
+}
+
+.dh-per-month {
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-room-card__title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--dh-font-size-body);
+  font-weight: 600;
+  line-height: var(--dh-line-height-heading);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.dh-room-card__meta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dh-space-xs);
+  margin: 0;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-room-card__meta svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.dh-room-card__address {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.dh-room-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dh-space-xs);
+  margin-top: auto;
+  padding-top: var(--dh-space-xs);
+}
+
+/* ---- Thẻ nhỏ (tiện ích, bộ lọc đang áp dụng) ---- */
+.dh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dh-space-xs);
+  padding: 2px var(--dh-space-sm);
+  color: var(--dh-color-text);
+  font-size: var(--dh-font-size-small);
+  line-height: 1.5;
+  white-space: nowrap;
+  background: var(--dh-color-surface-muted);
+  border-radius: var(--dh-radius);
+}
+
+.dh-chip--soft {
+  padding: var(--dh-space-xs) var(--dh-space-md);
+  color: var(--dh-color-primary);
+  font-size: var(--dh-font-size-body);
+  background: var(--dh-color-primary-soft);
+}
+
+.dh-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dh-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Thẻ bộ lọc có nút xóa: cả thẻ là một nút để dễ chạm */
+.dh-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dh-space-xs);
+  min-height: var(--dh-control-height);
+  padding: 0 var(--dh-space-sm) 0 var(--dh-space-md);
+  color: var(--dh-color-primary);
+  font: inherit;
+  font-size: var(--dh-font-size-small);
+  font-weight: 500;
+  background: var(--dh-color-primary-soft);
+  border: 1px solid transparent;
+  border-radius: var(--dh-radius);
+  cursor: pointer;
+}
+
+.dh-filter-chip:hover {
+  border-color: var(--dh-color-primary);
+}
+
+/* ---- Trang chủ ---- */
+.dh-home-search {
+  padding: var(--dh-space-xl) var(--dh-space-lg);
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+  box-shadow: var(--dh-shadow-card);
+}
+
+.dh-home-search__title {
+  margin: 0 0 var(--dh-space-sm);
+  font-size: var(--dh-font-size-h1-mobile);
+  font-weight: 700;
+  line-height: var(--dh-line-height-heading);
+}
+
+.dh-home-search__lead {
+  margin: 0 0 var(--dh-space-xl);
+  max-width: 60ch;
+  color: var(--dh-color-text-secondary);
+}
+
+.dh-home-search .ant-form-item {
+  margin-bottom: var(--dh-space-lg);
+}
+
+.dh-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--dh-space-sm);
+  margin: var(--dh-space-xxl) 0 var(--dh-space-lg);
+}
+
+.dh-section-heading h2 {
+  margin: 0;
+  font-size: var(--dh-font-size-h2);
+  font-weight: 700;
+  line-height: var(--dh-line-height-heading);
+}
+
+.dh-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dh-space-xs);
+  min-height: var(--dh-control-height);
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .dh-home-search {
+    padding: var(--dh-space-xxl);
+  }
+
+  .dh-home-search__title {
+    font-size: var(--dh-font-size-h1);
+  }
+
+  .dh-home-search .ant-form-item {
+    margin-bottom: 0;
+  }
+}
+
+/* ---- Trang tìm phòng ---- */
+.dh-search-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dh-space-sm);
+}
+
+.dh-search-toolbar .ant-select {
+  min-width: 200px;
+}
+
+.dh-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dh-space-sm);
+  margin-bottom: var(--dh-space-lg);
+}
+
+.dh-filter-group {
+  margin: 0 0 var(--dh-space-sm);
+  padding: 0;
+  border: 0;
+}
+
+.dh-filter-group legend {
+  margin-bottom: var(--dh-space-sm);
+  padding: 0;
+  font-size: var(--dh-font-size-body);
+  font-weight: 600;
+  border: 0;
+}
+
+/* ---- Trang chi tiết phòng ---- */
+.dh-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dh-space-xs);
+  min-height: var(--dh-control-height);
+  margin-bottom: var(--dh-space-md);
+  padding: 0 var(--dh-space-sm) 0 0;
+  color: var(--dh-color-text-secondary);
+  font: inherit;
+  font-weight: 500;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.dh-back-link:hover {
+  color: var(--dh-color-primary);
+}
+
+.dh-room-detail {
+  display: grid;
+  grid-template-areas: 'media' 'aside' 'info';
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dh-space-xl);
+}
+
+.dh-room-detail__media { grid-area: media; }
+.dh-room-detail__info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-lg);
+}
+.dh-room-detail__aside {
+  grid-area: aside;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-lg);
+}
+
+.dh-room-detail__title {
+  margin: var(--dh-space-lg) 0 var(--dh-space-sm);
+  font-size: var(--dh-font-size-h1-mobile);
+  font-weight: 700;
+  line-height: var(--dh-line-height-heading);
+}
+
+.dh-room-detail__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dh-space-sm) var(--dh-space-lg);
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-room-detail__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dh-space-xs);
+}
+
+.dh-room-detail__address {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dh-space-xs);
+  margin: var(--dh-space-sm) 0 0;
+  color: var(--dh-color-text-secondary);
+}
+
+.dh-room-detail__address svg {
+  flex: none;
+  margin-top: 4px;
+}
+
+.dh-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--dh-space-md);
+  margin: 0;
+}
+
+.dh-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dh-space-md);
+  padding: var(--dh-space-md);
+  background: var(--dh-color-surface-muted);
+  border-radius: var(--dh-radius);
+}
+
+.dh-fact svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--dh-color-primary);
+}
+
+.dh-fact dt {
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-fact dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dh-prose h3 {
+  margin: var(--dh-space-xl) 0 var(--dh-space-sm);
+  font-size: var(--dh-font-size-h3);
+  font-weight: 600;
+}
+
+.dh-prose h3:first-child {
+  margin-top: 0;
+}
+
+.dh-prose p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.dh-price-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--dh-space-xs);
+  margin-bottom: var(--dh-space-lg);
+}
+
+.dh-price-list {
+  margin: 0 0 var(--dh-space-xl);
+}
+
+.dh-price-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--dh-space-lg);
+  padding: var(--dh-space-sm) 0;
+  border-bottom: 1px dashed var(--dh-color-border);
+}
+
+.dh-price-list div:last-child {
+  border-bottom: 0;
+}
+
+.dh-price-list dt {
+  color: var(--dh-color-text-secondary);
+}
+
+.dh-price-list dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: right;
+}
+
+.dh-rent-action {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-sm);
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-contact {
+  display: flex;
+  align-items: center;
+  gap: var(--dh-space-md);
+  margin-bottom: var(--dh-space-lg);
+}
+
+.dh-contact__name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.dh-contact__role {
+  margin: 0;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+/* ---- Bộ ảnh ---- */
+.dh-gallery {
+  position: relative;
+  overflow: hidden;
+  background: var(--dh-color-surface-muted);
+  border-radius: var(--dh-radius);
+}
+
+.dh-gallery--empty {
+  aspect-ratio: 4 / 3;
+}
+
+.dh-gallery__counter {
+  position: absolute;
+  top: var(--dh-space-sm);
+  right: var(--dh-space-sm);
+  padding: 0 var(--dh-space-sm);
+  color: var(--dh-color-text-on-primary);
+  font-size: var(--dh-font-size-small);
+  background: var(--dh-color-overlay);
+  border-radius: var(--dh-radius);
+}
+
+@media (min-width: 768px) {
+  .dh-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .dh-room-detail__title {
+    font-size: var(--dh-font-size-h1);
+  }
+
+  .dh-gallery--empty {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (min-width: 992px) {
+  .dh-room-detail {
+    grid-template-areas: 'media aside' 'info aside';
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .dh-room-detail__aside {
+    position: sticky;
+    top: calc(var(--dh-header-height) + var(--dh-space-xl));
+  }
+
+  .dh-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .dh-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

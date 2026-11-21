@@ -1,0 +1,261 @@
+/* Style của bộ component dùng chung (components/ui). Chỉ dùng biến --dh-* từ src/theme/tokens.js. */
+
+/* ---- Huy hiệu trạng thái: luôn có chữ, nền nhạt, chữ đậm màu ---- */
+.dh-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dh-space-xs);
+  padding: 2px var(--dh-space-sm);
+  border-radius: var(--dh-radius);
+  font-size: var(--dh-font-size-small);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.dh-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.dh-badge--pending { color: var(--dh-status-pending-fg); background: var(--dh-status-pending-bg); }
+.dh-badge--success { color: var(--dh-status-success-fg); background: var(--dh-status-success-bg); }
+.dh-badge--danger { color: var(--dh-status-danger-fg); background: var(--dh-status-danger-bg); }
+.dh-badge--unpaid { color: var(--dh-status-unpaid-fg); background: var(--dh-status-unpaid-bg); }
+.dh-badge--neutral { color: var(--dh-status-neutral-fg); background: var(--dh-status-neutral-bg); }
+.dh-badge--info { color: var(--dh-status-info-fg); background: var(--dh-status-info-bg); }
+
+/* ---- Tiêu đề trang ---- */
+.dh-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--dh-space-lg);
+  margin-bottom: var(--dh-space-xl);
+}
+
+.dh-page-header__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--dh-control-height);
+  gap: var(--dh-space-xs);
+  margin-bottom: var(--dh-space-sm);
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+  text-decoration: none;
+}
+
+.dh-page-header__title {
+  margin: 0;
+  font-size: var(--dh-font-size-h1-mobile);
+  font-weight: 700;
+  line-height: var(--dh-line-height-heading);
+  color: var(--dh-color-text);
+}
+
+.dh-page-header__description {
+  margin: var(--dh-space-xs) 0 0;
+  color: var(--dh-color-text-secondary);
+  max-width: 64ch;
+}
+
+.dh-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dh-space-sm);
+}
+
+@media (min-width: 768px) {
+  .dh-page-header__title {
+    font-size: var(--dh-font-size-h1);
+  }
+}
+
+/* ---- Thẻ khu vực ---- */
+.dh-section {
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+  box-shadow: var(--dh-shadow-card);
+}
+
+.dh-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dh-space-sm);
+  padding: var(--dh-space-lg) var(--dh-space-lg) 0;
+}
+
+.dh-section__title {
+  margin: 0;
+  font-size: var(--dh-font-size-h3);
+  font-weight: 600;
+  line-height: var(--dh-line-height-heading);
+}
+
+.dh-section__body {
+  padding: var(--dh-space-lg);
+}
+
+@media (min-width: 768px) {
+  .dh-section__head {
+    padding: var(--dh-space-xl) var(--dh-space-xl) 0;
+  }
+
+  .dh-section__body {
+    padding: var(--dh-space-xl);
+  }
+}
+
+/* ---- Trạng thái rỗng / lỗi ---- */
+.dh-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--dh-space-sm);
+  padding: var(--dh-space-xxxl) var(--dh-space-lg);
+}
+
+.dh-empty__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--dh-space-sm);
+  border-radius: 50%;
+  color: var(--dh-color-primary);
+  background: var(--dh-color-primary-soft);
+}
+
+.dh-empty--error .dh-empty__icon {
+  color: var(--dh-status-danger-fg);
+  background: var(--dh-status-danger-bg);
+}
+
+.dh-empty__title {
+  margin: 0;
+  font-size: var(--dh-font-size-h3);
+  font-weight: 600;
+}
+
+/* Tiêu đề khi trạng thái là nội dung chính của trang (h1: 404, 403...) */
+.dh-empty__title--page {
+  font-size: var(--dh-font-size-h1-mobile);
+  font-weight: 700;
+  line-height: var(--dh-line-height-heading);
+}
+
+@media (min-width: 768px) {
+  .dh-empty__title--page {
+    font-size: var(--dh-font-size-h1);
+  }
+}
+
+.dh-empty__description {
+  margin: 0;
+  max-width: 48ch;
+  color: var(--dh-color-text-secondary);
+}
+
+.dh-empty__action {
+  margin-top: var(--dh-space-md);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--dh-space-sm);
+}
+
+/* ---- Số tiền ---- */
+.dh-money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dh-money--strong { font-weight: 600; }
+.dh-money--price { color: var(--dh-color-accent); font-weight: 700; font-size: var(--dh-font-size-price); }
+.dh-money--total { font-weight: 700; font-size: var(--dh-font-size-large); }
+.dh-money--debt { color: var(--dh-status-unpaid-fg); font-weight: 600; }
+
+/* ---- Danh sách thẻ (bảng chuyển thành thẻ trên điện thoại) ---- */
+.dh-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dh-card-list__item {
+  padding: var(--dh-space-lg);
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+}
+
+/* ---- Logo ---- */
+.dh-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dh-space-sm);
+  color: var(--dh-color-primary);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: var(--dh-font-size-large);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  min-height: var(--dh-control-height);
+  min-width: var(--dh-control-height);
+  border-radius: var(--dh-radius);
+}
+
+.dh-logo:hover {
+  color: var(--dh-color-primary-hover);
+}
+
+.dh-logo__mark {
+  flex: none;
+}
+
+/* ---- Khung chờ (skeleton) ---- */
+.dh-skeleton-card {
+  padding: var(--dh-space-lg);
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+}
+
+/* ---- Ảnh đại diện (chữ cái đầu khi chưa có ảnh) ---- */
+.dh-avatar.ant-avatar {
+  background: var(--dh-color-primary);
+  color: var(--dh-color-text-on-primary);
+  font-weight: 600;
+}
+
+/* ---- Chữ phụ ---- */
+.dh-text-muted {
+  margin: 0;
+  color: var(--dh-color-text-secondary);
+}
+
+/* ---- Nhãn vai trò (header, hồ sơ) ---- */
+.dh-role-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--dh-space-sm);
+  border-radius: var(--dh-radius);
+  border: 1px solid var(--dh-color-border);
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+  font-weight: 500;
+  white-space: nowrap;
+}

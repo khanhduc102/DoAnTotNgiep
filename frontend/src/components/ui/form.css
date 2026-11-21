@@ -1,0 +1,386 @@
+/* Form dùng chung: khung trang xác thực, mục form có số bước, thanh nút cuối form, ô tải ảnh.
+   Chỉ dùng biến --dh-* (src/theme/tokens.js). */
+
+/* ---- Khung trang đăng nhập / đăng ký / quên mật khẩu ---- */
+.dh-auth {
+  display: flex;
+  justify-content: center;
+  padding: var(--dh-space-sm) 0 var(--dh-space-xl);
+}
+
+.dh-auth__card {
+  width: 100%;
+  max-width: 440px;
+  padding: var(--dh-space-xl) var(--dh-space-lg);
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+  box-shadow: var(--dh-shadow-card);
+}
+
+.dh-auth--wide .dh-auth__card {
+  max-width: 520px;
+}
+
+.dh-auth__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--dh-space-lg);
+  border-radius: 50%;
+  color: var(--dh-color-primary);
+  background: var(--dh-color-primary-soft);
+}
+
+.dh-auth__icon--success { color: var(--dh-status-success-fg); background: var(--dh-status-success-bg); }
+.dh-auth__icon--warning { color: var(--dh-status-pending-fg); background: var(--dh-status-pending-bg); }
+
+.dh-auth__title {
+  margin: 0;
+  font-size: var(--dh-font-size-h1-mobile);
+  font-weight: 700;
+  line-height: var(--dh-line-height-heading);
+}
+
+.dh-auth__description {
+  margin: var(--dh-space-sm) 0 0;
+  color: var(--dh-color-text-secondary);
+}
+
+.dh-auth__body {
+  margin-top: var(--dh-space-xl);
+}
+
+.dh-auth__body .ant-alert {
+  margin-bottom: var(--dh-space-lg);
+}
+
+.dh-auth__aside {
+  display: flex;
+  justify-content: flex-end;
+  margin: calc(-1 * var(--dh-space-sm)) 0 var(--dh-space-lg);
+}
+
+.dh-auth__aside a,
+.dh-auth__footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--dh-control-height);
+  font-weight: 600;
+}
+
+.dh-auth__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-sm);
+}
+
+.dh-auth__footer {
+  margin: var(--dh-space-xl) 0 0;
+  padding-top: var(--dh-space-md);
+  text-align: center;
+  color: var(--dh-color-text-secondary);
+  border-top: 1px solid var(--dh-color-border);
+}
+
+@media (min-width: 768px) {
+  .dh-auth {
+    padding-top: var(--dh-space-xl);
+  }
+
+  .dh-auth__card {
+    padding: var(--dh-space-xxl);
+  }
+
+  .dh-auth__title {
+    font-size: var(--dh-font-size-h1);
+  }
+}
+
+/* ---- Chọn vai trò khi đăng ký: hai ô lớn ---- */
+.dh-role-choice.ant-radio-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--dh-space-sm);
+  width: 100%;
+}
+
+.dh-role-choice .ant-radio-button-wrapper {
+  height: auto;
+  padding: var(--dh-space-md);
+  line-height: var(--dh-line-height-heading);
+  border-radius: var(--dh-radius) !important;
+  border-inline-start-width: 1px;
+}
+
+.dh-role-choice .ant-radio-button-wrapper::before {
+  display: none;
+}
+
+.dh-role-choice .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  background: var(--dh-color-primary-soft);
+}
+
+.dh-role-choice__option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-xs);
+}
+
+.dh-role-choice__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dh-space-sm);
+  font-weight: 600;
+}
+
+.dh-role-choice__hint {
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+  font-weight: 400;
+}
+
+/* ---- Trang form dài (đăng tin, hồ sơ) ---- */
+.dh-form-page {
+  max-width: 880px;
+}
+
+.dh-form-page--narrow {
+  max-width: 640px;
+}
+
+.dh-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-lg);
+}
+
+.dh-section__step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--dh-color-text-on-primary);
+  background: var(--dh-color-primary);
+  font-weight: 700;
+}
+
+.dh-section__heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dh-space-md);
+}
+
+.dh-section__description {
+  margin: var(--dh-space-xs) 0 0;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+/* Thanh nút cuối form: điện thoại chia đôi bề ngang, máy tính canh phải */
+.dh-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--dh-space-sm);
+}
+
+.dh-form-actions__note {
+  flex: 1 1 240px;
+  margin: 0;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+@media (max-width: 575px) {
+  .dh-form-actions__note {
+    flex-basis: 100%;
+  }
+
+  .dh-form-actions > .ant-btn {
+    flex: 1 1 0;
+  }
+}
+
+/* Lựa chọn dạng nút (phòng mới / phòng đã có) */
+.dh-segmented.ant-radio-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dh-space-sm);
+  width: 100%;
+}
+
+.dh-segmented .ant-radio-button-wrapper {
+  text-align: center;
+  border-radius: var(--dh-radius) !important;
+  border-inline-start-width: 1px;
+}
+
+.dh-segmented .ant-radio-button-wrapper::before {
+  display: none;
+}
+
+@media (min-width: 576px) {
+  .dh-segmented.ant-radio-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.dh-segmented .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  background: var(--dh-color-primary-soft);
+  font-weight: 600;
+}
+
+/* Lưới ô tích (tiện ích) */
+.dh-check-grid.ant-checkbox-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--dh-space-xs) var(--dh-space-lg);
+  width: 100%;
+}
+
+@media (min-width: 576px) {
+  .dh-check-grid.ant-checkbox-group {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Tiêu đề nhóm nhỏ trong form (vd Phí dịch vụ) */
+.dh-form-subheading {
+  margin: var(--dh-space-sm) 0 var(--dh-space-xs);
+  font-size: var(--dh-font-size-body);
+  font-weight: 600;
+}
+
+.dh-form-subheading + p {
+  margin: 0 0 var(--dh-space-md);
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+/* Tóm tắt nội dung đầu hộp thoại (phòng đang gửi yêu cầu...) */
+.dh-modal-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-xs);
+  margin-bottom: var(--dh-space-lg);
+  padding: var(--dh-space-md);
+  background: var(--dh-color-surface-muted);
+  border-radius: var(--dh-radius);
+}
+
+.dh-modal-summary__title {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ---- Ô tải ảnh ---- */
+.dh-upload-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dh-space-sm);
+}
+
+.dh-upload-tile {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  overflow: hidden;
+  border-radius: var(--dh-radius);
+  background: var(--dh-color-surface-muted);
+}
+
+.dh-upload-tile .ant-image,
+.dh-upload-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dh-upload-tile__remove.ant-btn {
+  position: absolute;
+  top: var(--dh-space-xs);
+  right: var(--dh-space-xs);
+  color: var(--dh-color-text-on-primary);
+  background: var(--dh-color-overlay);
+  border: 0;
+}
+
+.dh-upload-tile__remove.ant-btn:not(:disabled):hover {
+  color: var(--dh-color-text-on-primary);
+  background: var(--dh-status-danger-fg);
+}
+
+.dh-upload-add.ant-btn {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--dh-space-xs);
+  width: 104px;
+  height: 104px;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+  border-style: dashed;
+}
+
+.dh-upload-hint {
+  margin: var(--dh-space-sm) 0 0;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-field-error {
+  margin: var(--dh-space-xs) 0 0;
+  color: var(--dh-status-danger-fg);
+  font-size: var(--dh-font-size-small);
+}
+
+/* ---- Hồ sơ: ảnh đại diện ---- */
+.dh-avatar-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dh-space-lg);
+}
+
+.dh-avatar--lg.ant-avatar {
+  font-size: var(--dh-font-size-h1);
+}
+
+.dh-avatar-field__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--dh-space-xs);
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-readonly-list {
+  display: grid;
+  gap: var(--dh-space-md);
+  margin: 0 0 var(--dh-space-xl);
+}
+
+.dh-readonly-list dt {
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-readonly-list dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 576px) {
+  .dh-readonly-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -83,16 +83,17 @@ export default function RoomFields({ amenities, disabled = false }) {
           </Form.Item>
         </Col>
       </Row>
-      <Form.Item name="roomDescription" label="Mô tả phòng" rules={[{ max: 5000, message: 'Mô tả tối đa 5000 ký tự' }]}>
+      <Form.Item name="roomDescription" label="Mô tả phòng (không bắt buộc)" rules={[{ max: 5000, message: 'Mô tả tối đa 5000 ký tự' }]}>
         <Input.TextArea rows={3} disabled={disabled} placeholder="Nội thất, hướng phòng, giờ giấc..." />
       </Form.Item>
       <Form.Item name="amenityIds" label="Tiện ích">
         <Checkbox.Group
+          className="dh-check-grid"
           disabled={disabled}
           options={amenities.map((amenity) => ({ label: amenity.name, value: amenity.id }))}
         />
       </Form.Item>
-      <Form.Item name="images" label="Ảnh phòng" rules={[imagesRule]}>
+      <Form.Item name="images" label="Ảnh phòng" rules={[imagesRule]} style={{ marginBottom: 0 }}>
         <ImageUploadField maxCount={MAX_IMAGES} disabled={disabled} />
       </Form.Item>
     </>

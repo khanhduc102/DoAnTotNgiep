@@ -1,9 +1,12 @@
-import { Alert, App, Button, Card, Flex, Form, Input, Radio, Select, Typography } from 'antd'
+import { Alert, App, Button, Form, Input, Radio, Select } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import PageState from '../../components/common/PageState'
 import PropertySelect from '../../components/posts/PropertySelect'
 import RoomFields from '../../components/posts/RoomFields'
+import CtaButton from '../../components/ui/CtaButton'
+import PageHeader from '../../components/ui/PageHeader'
+import SectionCard from '../../components/ui/SectionCard'
 import { ROOM_ERROR_FIELDS, ROOM_FIELD_NAMES, toRoomPayload } from '../../components/posts/roomForm'
 import { listAmenities } from '../../services/amenityService'
 import { createPost, listActiveRoomIds } from '../../services/postService'
@@ -11,8 +14,6 @@ import { listMyProperties } from '../../services/propertyService'
 import { createRoom } from '../../services/roomService'
 import { applyServerErrors } from '../../utils/formErrors'
 import { formatMoney } from '../../utils/format'
-
-const { Title, Text } = Typography
 
 const FIELD_NAMES = ['propertyId', 'existingRoomId', ...ROOM_FIELD_NAMES, 'title', 'postDescription']
 const INITIAL_VALUES = { roomMode: 'new', amenityIds: [], images: { existing: [], files: [] } }
@@ -95,85 +96,105 @@ export default function CreatePostPage() {
   const roomLocked = Boolean(createdRoom)
 
   return (
-    <Form
-      form={form}
-      layout="vertical"
-      onFinish={onFinish}
-      initialValues={INITIAL_VALUES}
-      requiredMark={false}
-      onValuesChange={(changed) => {
-        // Đổi nhà trọ thì bỏ chọn phòng đã có của nhà trọ cũ
-        if ('propertyId' in changed) form.setFieldValue('existingRoomId', undefined)
-      }}
-    >
-      <Title level={3}>Đăng tin cho thuê</Title>
-      {createdRoom && (
-        <Alert
-          type="warning"
-          showIcon
-          style={{ marginBottom: 16 }}
-          title={`Đã tạo phòng ${createdRoom.code} nhưng chưa tạo được tin. Kiểm tra nội dung tin rồi bấm "Đăng tin" để thử lại.`}
-        />
-      )}
-
-      <Card title="1. Nhà trọ" style={{ marginBottom: 16 }}>
-        <Form.Item name="propertyId" rules={[{ required: true, message: 'Vui lòng chọn nhà trọ' }]} style={{ marginBottom: 0 }}>
-          <PropertySelect properties={data.properties} onCreated={addProperty} disabled={roomLocked} />
-        </Form.Item>
-      </Card>
-
-      <Card title="2. Phòng" style={{ marginBottom: 16 }}>
-        <Form.Item name="roomMode">
-          <Radio.Group disabled={roomLocked}>
-            <Radio value="new">Phòng mới</Radio>
-            <Radio value="existing">Phòng đã có trong nhà trọ</Radio>
-          </Radio.Group>
-        </Form.Item>
-        {roomMode === 'existing' ? (
-          <Form.Item
-            name="existingRoomId"
-            label="Chọn phòng"
-            rules={[{ required: true, message: 'Vui lòng chọn phòng' }]}
-            extra="Chỉ hiện phòng còn trống và chưa có tin đang chờ duyệt hoặc đang hiển thị"
-          >
-            <Select
-              placeholder={propertyId ? 'Chọn phòng' : 'Chọn nhà trọ trước'}
-              disabled={roomLocked || !propertyId}
-              notFoundContent="Nhà trọ này không có phòng nào có thể đăng tin"
-              options={postableRooms.map((room) => ({
-                value: room.id,
-                label: `${room.code} — ${formatMoney(room.price)}/tháng`,
-              }))}
+    <div className="dh-form-page">
+      <PageHeader
+        back={{ to: '/owner/posts', label: 'Tin đăng của tôi' }}
+        title="Đăng tin cho thuê"
+        description="Điền ba phần bên dưới. Tin mới chờ Admin duyệt, sau đó mới hiển thị công khai."
+      />
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={onFinish}
+        initialValues={INITIAL_VALUES}
+        requiredMark={false}
+        scrollToFirstError={{ block: 'center' }}
+        onValuesChange={(changed) => {
+          // Đổi nhà trọ thì bỏ chọn phòng đã có của nhà trọ cũ
+          if ('propertyId' in changed) form.setFieldValue('existingRoomId', undefined)
+        }}
+      >
+        <div className="dh-form-stack">
+          {createdRoom && (
+            <Alert
+              type="warning"
+              showIcon
+              role="alert"
+              title={`Đã tạo phòng ${createdRoom.code} nhưng chưa tạo được tin. Kiểm tra nội dung tin rồi bấm "Đăng tin" để thử lại.`}
             />
-          </Form.Item>
-        ) : (
-          <RoomFields amenities={data.amenities} disabled={roomLocked} />
-        )}
-      </Card>
+          )}
 
-      <Card title="3. Nội dung tin" style={{ marginBottom: 16 }}>
-        <Form.Item
-          name="title"
-          label="Tiêu đề"
-          rules={[
-            { required: true, whitespace: true, message: 'Vui lòng nhập tiêu đề' },
-            { max: 150, message: 'Tiêu đề tối đa 150 ký tự' },
-          ]}
-        >
-          <Input placeholder="VD: Phòng 25m² gần ĐH Bách Khoa, có máy lạnh" showCount maxLength={150} />
-        </Form.Item>
-        <Form.Item name="postDescription" label="Mô tả tin" rules={[{ max: 5000, message: 'Mô tả tối đa 5000 ký tự' }]}>
-          <Input.TextArea rows={4} />
-        </Form.Item>
-        <Text type="secondary">Tin mới sẽ ở trạng thái chờ duyệt, chỉ hiển thị công khai sau khi Admin duyệt.</Text>
-      </Card>
+          <SectionCard step={1} title="Nhà trọ" description="Chọn nhà trọ có sẵn hoặc tạo mới (địa chỉ, giá điện nước, phí dịch vụ).">
+            <Form.Item
+              name="propertyId"
+              label="Nhà trọ"
+              rules={[{ required: true, message: 'Vui lòng chọn nhà trọ' }]}
+              style={{ marginBottom: 0 }}
+            >
+              <PropertySelect properties={data.properties} onCreated={addProperty} disabled={roomLocked} />
+            </Form.Item>
+          </SectionCard>
 
-      <Flex gap={8} justify="end">
-        <Button onClick={() => navigate('/owner/posts')}>Hủy</Button>
-        <Button type="primary" htmlType="submit" loading={submitting}>
-          Đăng tin
-        </Button>
-      </Flex>
-    </Form>
+          <SectionCard step={2} title="Phòng" description="Nhập phòng mới, hoặc chọn phòng còn trống đã có trong nhà trọ.">
+            <Form.Item name="roomMode" label="Loại phòng">
+              <Radio.Group optionType="button" className="dh-segmented" disabled={roomLocked}>
+                <Radio.Button value="new">Phòng mới</Radio.Button>
+                <Radio.Button value="existing">Phòng đã có trong nhà trọ</Radio.Button>
+              </Radio.Group>
+            </Form.Item>
+            {roomMode === 'existing' ? (
+              <Form.Item
+                name="existingRoomId"
+                label="Chọn phòng"
+                rules={[{ required: true, message: 'Vui lòng chọn phòng' }]}
+                extra="Chỉ hiện phòng còn trống và chưa có tin đang chờ duyệt hoặc đang hiển thị"
+                style={{ marginBottom: 0 }}
+              >
+                <Select
+                  placeholder={propertyId ? 'Chọn phòng' : 'Chọn nhà trọ trước'}
+                  disabled={roomLocked || !propertyId}
+                  notFoundContent="Nhà trọ này không có phòng nào có thể đăng tin"
+                  options={postableRooms.map((room) => ({
+                    value: room.id,
+                    label: `${room.code} — ${formatMoney(room.price)}/tháng`,
+                  }))}
+                />
+              </Form.Item>
+            ) : (
+              <RoomFields amenities={data.amenities} disabled={roomLocked} />
+            )}
+          </SectionCard>
+
+          <SectionCard step={3} title="Nội dung tin" description="Tiêu đề rõ ràng giúp người thuê tìm thấy phòng nhanh hơn.">
+            <Form.Item
+              name="title"
+              label="Tiêu đề"
+              rules={[
+                { required: true, whitespace: true, message: 'Vui lòng nhập tiêu đề' },
+                { max: 150, message: 'Tiêu đề tối đa 150 ký tự' },
+              ]}
+            >
+              <Input placeholder="VD: Phòng 25m² gần ĐH Bách Khoa, có máy lạnh" showCount maxLength={150} />
+            </Form.Item>
+            <Form.Item
+              name="postDescription"
+              label="Mô tả tin (không bắt buộc)"
+              rules={[{ max: 5000, message: 'Mô tả tối đa 5000 ký tự' }]}
+              style={{ marginBottom: 0 }}
+            >
+              <Input.TextArea rows={4} placeholder="Vị trí, đối tượng ưu tiên, thời gian xem phòng..." />
+            </Form.Item>
+          </SectionCard>
+
+          <div className="dh-form-actions">
+            <p className="dh-form-actions__note">Tin mới ở trạng thái chờ duyệt, chỉ hiển thị công khai sau khi Admin duyệt.</p>
+            <Button onClick={() => navigate('/owner/posts')}>Hủy</Button>
+            <CtaButton htmlType="submit" loading={submitting}>
+              Đăng tin
+            </CtaButton>
+          </div>
+        </div>
+      </Form>
+    </div>
   )
 }

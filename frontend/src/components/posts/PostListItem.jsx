@@ -1,9 +1,10 @@
-import { Alert, Button, Select, Typography } from 'antd'
+import { Alert, Button, Select } from 'antd'
+import { Pencil, Trash2 } from 'lucide-react'
+import { useId } from 'react'
 import { ROOM_STATUSES } from '../../config/statuses'
 import { useCompactSize } from '../../hooks/useResponsive'
+import Icon from '../ui/Icon'
 import PostSummaryCard from './PostSummaryCard'
-
-const { Text } = Typography
 
 const ROOM_STATUS_OPTIONS = Object.entries(ROOM_STATUSES).map(([value, { label }]) => ({ value, label }))
 
@@ -11,33 +12,38 @@ const ROOM_STATUS_OPTIONS = Object.entries(ROOM_STATUSES).map(([value, { label }
 export default function PostListItem({ post, onEdit, onDelete, onRoomStatusChange, roomStatusLoading }) {
   const rejected = post.status === 'REJECTED'
   const selectSize = useCompactSize()
+  const labelId = useId()
 
   return (
     <PostSummaryCard
       post={post}
       actions={
         <>
-          <Text type="secondary">Trạng thái phòng:</Text>
-          <Select
-            size={selectSize}
-            style={{ width: 130 }}
-            value={post.room.status}
-            options={ROOM_STATUS_OPTIONS}
-            loading={roomStatusLoading}
-            disabled={roomStatusLoading}
-            onChange={(status) => onRoomStatusChange(post, status)}
-            aria-label="Trạng thái phòng"
-          />
-          <Button type={rejected ? 'primary' : 'default'} onClick={() => onEdit(post)}>
+          <span className="dh-inline-field">
+            <span id={labelId}>Trạng thái phòng</span>
+            <Select
+              size={selectSize}
+              style={{ minWidth: 140 }}
+              value={post.room.status}
+              options={ROOM_STATUS_OPTIONS}
+              loading={roomStatusLoading}
+              disabled={roomStatusLoading}
+              onChange={(status) => onRoomStatusChange(post, status)}
+              aria-labelledby={labelId}
+            />
+          </span>
+          <Button type={rejected ? 'primary' : 'default'} icon={<Icon as={Pencil} size={16} />} onClick={() => onEdit(post)}>
             {rejected ? 'Sửa và gửi lại' : 'Sửa'}
           </Button>
-          <Button danger onClick={() => onDelete(post)}>
+          <Button danger icon={<Icon as={Trash2} size={16} />} onClick={() => onDelete(post)}>
             Xóa
           </Button>
         </>
       }
     >
-      {rejected && <Alert type="error" showIcon title={`Lý do từ chối: ${post.rejectReason || 'Không ghi lý do'}`} />}
+      {rejected && (
+        <Alert type="error" showIcon style={{ marginTop: 8 }} title={`Lý do từ chối: ${post.rejectReason || 'Không ghi lý do'}`} />
+      )}
     </PostSummaryCard>
   )
 }

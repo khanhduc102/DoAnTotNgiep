@@ -1,17 +1,22 @@
-import { Avatar, Button, Card, Col, Descriptions, Flex, Result, Row, Tag, Typography } from 'antd'
+import { Avatar, Button } from 'antd'
+import { ArrowLeft, Building2, CalendarDays, Check, Eye, Hash, MapPin, Phone, Ruler, SearchX, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import PageState from '../components/common/PageState'
 import StatusTag from '../components/common/StatusTag'
 import RentRequestModal from '../components/rentals/RentRequestModal'
 import RoomGallery from '../components/rooms/RoomGallery'
+import CtaButton from '../components/ui/CtaButton'
+import EmptyState from '../components/ui/EmptyState'
+import Icon from '../components/ui/Icon'
+import MoneyText from '../components/ui/MoneyText'
+import SectionCard from '../components/ui/SectionCard'
 import { useAuth } from '../context/AuthContext'
 import { fileUrl } from '../services/httpClient'
 import { listMyRequests } from '../services/rentalRequestService'
 import { getRoomDetail } from '../services/roomService'
 import { formatArea, formatDate, formatDay, formatMoney } from '../utils/format'
-
-const { Title, Text, Paragraph } = Typography
+import '../components/rooms/rooms.css'
 
 // TENANT: đã có yêu cầu đang chờ cho phòng này thì báo đang chờ; chưa có thì mở hộp thoại gửi yêu cầu (UC-03)
 function TenantRentButton({ room }) {
@@ -36,21 +41,21 @@ function TenantRentButton({ room }) {
   if (pending) {
     return (
       <>
-        <Button block size="large" disabled>
+        <Button block disabled>
           Đã gửi yêu cầu, đang chờ chủ trọ phản hồi
         </Button>
-        <Text type="secondary">
+        <span>
           {pending.expectedMoveIn && <>Ngày dự kiến vào ở: {formatDay(pending.expectedMoveIn)}. </>}
           <Link to="/tenant/requests">Xem yêu cầu của tôi</Link>
-        </Text>
+        </span>
       </>
     )
   }
   return (
     <>
-      <Button type="primary" block size="large" loading={result?.key !== requestKey} onClick={() => setModalOpen(true)}>
+      <CtaButton block loading={result?.key !== requestKey} onClick={() => setModalOpen(true)}>
         Gửi yêu cầu thuê
-      </Button>
+      </CtaButton>
       <RentRequestModal
         open={modalOpen}
         room={room}
@@ -73,7 +78,7 @@ function RentRequestAction({ room }) {
 
   if (room.status === 'RENTED') {
     return (
-      <Button block size="large" disabled>
+      <Button block disabled>
         Phòng đã cho thuê
       </Button>
     )
@@ -81,27 +86,28 @@ function RentRequestAction({ room }) {
   if (!user) {
     return (
       <>
-        <Button type="primary" block size="large" onClick={() => navigate('/login', { state: { from: location.pathname } })}>
+        <CtaButton block onClick={() => navigate('/login', { state: { from: location.pathname } })}>
           Gửi yêu cầu thuê
-        </Button>
-        <Text type="secondary">Bạn cần đăng nhập bằng tài khoản người thuê.</Text>
+        </CtaButton>
+        <span>Bạn cần đăng nhập bằng tài khoản người thuê.</span>
       </>
     )
   }
   if (user.role !== 'TENANT') {
     return (
       <>
-        <Button block size="large" disabled>
+        <Button block disabled>
           Gửi yêu cầu thuê
         </Button>
-        <Text type="secondary">Chỉ người thuê gửi được yêu cầu thuê.</Text>
+        <span>Chỉ người thuê gửi được yêu cầu thuê.</span>
       </>
     )
   }
   return <TenantRentButton room={room} />
 }
 
-// UC-12: chi tiết phòng (công khai): bộ ảnh, thông tin, tiện ích, bảng giá, liên hệ chủ nhà
+// UC-12: chi tiết phòng (công khai): bộ ảnh, thông tin, tiện ích, bảng giá, liên hệ chủ nhà.
+// Máy tính: cột phải (giá, nút gửi yêu cầu, liên hệ) đứng yên khi cuộn. Điện thoại: giá nằm ngay dưới ảnh.
 export default function RoomDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -122,16 +128,16 @@ export default function RoomDetailPage() {
 
   // Mở thẳng bằng link (không có trang trước trong ứng dụng) thì quay về trang tìm phòng
   const goBack = () => (location.key === 'default' ? navigate('/rooms') : navigate(-1))
-  const backButton = <Button onClick={goBack}>← Quay lại</Button>
 
   if (result?.key !== requestKey) return <PageState status="loading" />
   if (result.error?.status === 404) {
     return (
-      <Result
-        status="404"
+      <EmptyState
+        headingLevel={1}
+        icon={SearchX}
         title="Không tìm thấy phòng"
-        subTitle="Phòng không tồn tại hoặc tin đăng không còn hiển thị."
-        extra={
+        description="Phòng không tồn tại hoặc tin đăng không còn hiển thị."
+        action={
           <Button type="primary" onClick={() => navigate('/rooms')}>
             Tìm phòng khác
           </Button>
@@ -148,108 +154,133 @@ export default function RoomDetailPage() {
   const address = `${property.address}, ${property.ward}, ${property.district}, ${property.province}`
 
   const priceItems = [
-    { key: 'price', label: 'Tiền thuê', children: `${formatMoney(room.price)}/tháng` },
-    { key: 'deposit', label: 'Tiền cọc', children: formatMoney(room.deposit) },
-    { key: 'electric', label: 'Điện', children: `${formatMoney(property.electricPrice)}/kWh` },
-    { key: 'water', label: 'Nước', children: `${formatMoney(property.waterPrice)}/m³` },
-    ...property.serviceFees.map((fee) => ({
-      key: `fee-${fee.id}`,
-      label: fee.name,
-      children: `${formatMoney(fee.price)}/${fee.unit}`,
-    })),
+    { key: 'deposit', label: 'Tiền cọc', value: formatMoney(room.deposit) },
+    { key: 'electric', label: 'Điện', value: `${formatMoney(property.electricPrice)}/kWh` },
+    { key: 'water', label: 'Nước', value: `${formatMoney(property.waterPrice)}/m³` },
+    ...property.serviceFees.map((fee) => ({ key: `fee-${fee.id}`, label: fee.name, value: `${formatMoney(fee.price)}/${fee.unit}` })),
   ]
+  const facts = [
+    { key: 'area', icon: Ruler, label: 'Diện tích', value: formatArea(room.area) },
+    { key: 'people', icon: Users, label: 'Ở tối đa', value: `${room.maxOccupants} người` },
+    { key: 'code', icon: Hash, label: 'Mã phòng', value: room.code },
+    { key: 'property', icon: Building2, label: 'Nhà trọ', value: property.name },
+  ]
+  const hasDescription = post.description || room.description || property.description
 
   return (
-    <Flex vertical gap={16}>
-      <div>{backButton}</div>
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={16}>
-          <Flex vertical gap={16}>
-            <RoomGallery images={room.images} title={post.title} />
-            <Card>
-              <Title level={3} style={{ marginTop: 0 }}>
-                {post.title}
-              </Title>
-              <Flex gap={8} wrap align="center" style={{ marginBottom: 8 }}>
-                <StatusTag type="room" status={room.status} />
-                <Text type="secondary">
-                  Đăng ngày {formatDate(post.publishedAt)} · {post.viewCount} lượt xem
-                </Text>
-              </Flex>
-              <Paragraph type="secondary">{address}</Paragraph>
-              <Descriptions
-                size="small"
-                column={{ xs: 1, sm: 2 }}
-                items={[
-                  { key: 'code', label: 'Mã phòng', children: room.code },
-                  { key: 'area', label: 'Diện tích', children: formatArea(room.area) },
-                  { key: 'people', label: 'Số người tối đa', children: `${room.maxOccupants} người` },
-                  { key: 'property', label: 'Nhà trọ', children: property.name },
-                ]}
-              />
+    <>
+      <button type="button" className="dh-back-link" onClick={goBack}>
+        <Icon as={ArrowLeft} size={18} />
+        Quay lại
+      </button>
 
-              <Title level={5}>Tiện ích</Title>
-              {room.amenities.length > 0 ? (
-                <Flex gap={8} wrap>
-                  {room.amenities.map((amenity) => (
-                    <Tag key={amenity.id} color="blue" style={{ marginInlineEnd: 0 }}>
-                      {amenity.name}
-                    </Tag>
-                  ))}
-                </Flex>
-              ) : (
-                <Text type="secondary">Chưa cập nhật tiện ích</Text>
-              )}
+      <div className="dh-room-detail">
+        <div className="dh-room-detail__media">
+          <RoomGallery images={room.images} title={post.title} />
+          <h1 className="dh-room-detail__title">{post.title}</h1>
+          <div className="dh-room-detail__meta">
+            <StatusTag type="room" status={room.status} />
+            <span>
+              <Icon as={CalendarDays} size={16} />
+              Đăng ngày {formatDate(post.publishedAt)}
+            </span>
+            <span>
+              <Icon as={Eye} size={16} />
+              {post.viewCount} lượt xem
+            </span>
+          </div>
+          <p className="dh-room-detail__address">
+            <Icon as={MapPin} size={18} />
+            {address}
+          </p>
+        </div>
 
-              {post.description && (
-                <>
-                  <Title level={5}>Mô tả</Title>
-                  <Paragraph style={{ whiteSpace: 'pre-line' }}>{post.description}</Paragraph>
-                </>
-              )}
-              {room.description && (
-                <>
-                  <Title level={5}>Về phòng</Title>
-                  <Paragraph style={{ whiteSpace: 'pre-line' }}>{room.description}</Paragraph>
-                </>
-              )}
-              {property.description && (
-                <>
-                  <Title level={5}>Về nhà trọ</Title>
-                  <Paragraph style={{ whiteSpace: 'pre-line' }}>{property.description}</Paragraph>
-                </>
-              )}
-            </Card>
-          </Flex>
-        </Col>
+        <aside className="dh-room-detail__aside" aria-label="Giá thuê và liên hệ">
+          <SectionCard>
+            <div className="dh-price-card__price">
+              <MoneyText value={room.price} variant="price" />
+              <span className="dh-per-month">/tháng</span>
+            </div>
+            <dl className="dh-price-list">
+              {priceItems.map((item) => (
+                <div key={item.key}>
+                  <dt>{item.label}</dt>
+                  <dd className="dh-number">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="dh-rent-action">
+              <RentRequestAction room={room} />
+            </div>
+          </SectionCard>
 
-        <Col xs={24} lg={8}>
-          <Flex vertical gap={16}>
-            <Card>
-              <Text strong style={{ color: '#cf1322', fontSize: 24 }}>
-                {formatMoney(room.price)}
-              </Text>
-              <Text type="secondary"> /tháng</Text>
-              <Title level={5}>Bảng giá</Title>
-              <Descriptions size="small" bordered column={1} items={priceItems} />
-              <Flex vertical gap={4} style={{ marginTop: 16 }}>
-                <RentRequestAction room={room} />
-              </Flex>
-            </Card>
-            <Card title="Liên hệ chủ nhà" size="small">
-              <Flex gap={12} align="center">
-                <Avatar size={48} src={fileUrl(owner.avatar)} style={{ backgroundColor: '#1677ff' }}>
-                  {owner.fullName.trim().charAt(0).toUpperCase()}
-                </Avatar>
-                <Flex vertical>
-                  <Text strong>{owner.fullName}</Text>
-                  <a href={`tel:${owner.phone}`}>{owner.phone}</a>
-                </Flex>
-              </Flex>
-            </Card>
-          </Flex>
-        </Col>
-      </Row>
-    </Flex>
+          <SectionCard title="Liên hệ chủ nhà">
+            <div className="dh-contact">
+              <Avatar size={48} className="dh-avatar" src={fileUrl(owner.avatar)}>
+                {owner.fullName.trim().charAt(0).toUpperCase()}
+              </Avatar>
+              <div>
+                <p className="dh-contact__name">{owner.fullName}</p>
+                <p className="dh-contact__role">Chủ nhà</p>
+              </div>
+            </div>
+            <Button block href={`tel:${owner.phone}`} icon={<Icon as={Phone} size={18} />}>
+              Gọi {owner.phone}
+            </Button>
+          </SectionCard>
+        </aside>
+
+        <div className="dh-room-detail__info">
+          <SectionCard title="Thông tin phòng">
+            <dl className="dh-facts">
+              {facts.map((fact) => (
+                <div key={fact.key} className="dh-fact">
+                  <Icon as={fact.icon} />
+                  <div>
+                    <dt>{fact.label}</dt>
+                    <dd>{fact.value}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+          </SectionCard>
+
+          <SectionCard title="Tiện ích">
+            {room.amenities.length > 0 ? (
+              <ul className="dh-chip-list">
+                {room.amenities.map((amenity) => (
+                  <li key={amenity.id} className="dh-chip dh-chip--soft">
+                    <Icon as={Check} size={16} />
+                    {amenity.name}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="dh-text-muted">Chủ nhà chưa cập nhật tiện ích.</p>
+            )}
+          </SectionCard>
+
+          {hasDescription && (
+            <SectionCard title="Mô tả">
+              <div className="dh-prose">
+                {post.description && <p>{post.description}</p>}
+                {room.description && (
+                  <>
+                    <h3>Về phòng</h3>
+                    <p>{room.description}</p>
+                  </>
+                )}
+                {property.description && (
+                  <>
+                    <h3>Về nhà trọ</h3>
+                    <p>{property.description}</p>
+                  </>
+                )}
+              </div>
+            </SectionCard>
+          )}
+        </div>
+      </div>
+    </>
   )
 }

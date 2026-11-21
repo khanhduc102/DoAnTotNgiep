@@ -1,4 +1,5 @@
-import { App, Button, Flex, Modal, Select, Table, Typography } from 'antd'
+import { App, Button, Flex, Modal, Select, Typography } from 'antd'
+import { Banknote, Eye } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { INVOICE_STATUSES } from '../../config/statuses'
@@ -8,6 +9,11 @@ import { useCompactSize } from '../../hooks/useResponsive'
 import { formatDate, formatMoney } from '../../utils/format'
 import PageState from '../common/PageState'
 import StatusTag from '../common/StatusTag'
+import Icon from '../ui/Icon'
+import ItemCard from '../ui/ItemCard'
+import MoneyText from '../ui/MoneyText'
+import ResponsiveList from '../ui/ResponsiveList'
+import '../ui/list.css'
 import InvoiceDetail from './InvoiceDetail'
 import PayInvoiceModal from './PayInvoiceModal'
 
@@ -90,9 +96,22 @@ export default function InvoiceList() {
     }
   }
 
+  const renderActions = (inv) => (
+    <>
+      <Button size={actionSize} icon={<Icon as={Eye} size={16} />} loading={loadingDetail === inv.id} onClick={() => openDetail(inv)}>
+        Xem
+      </Button>
+      {inv.status === 'UNPAID' && (
+        <Button size={actionSize} type="primary" icon={<Icon as={Banknote} size={16} />} onClick={() => setDialog({ type: 'pay', invoice: inv })}>
+          Ghi nhận thanh toán
+        </Button>
+      )}
+    </>
+  )
+
   const columns = [
-    // Cố định cột Tháng khi bảng cuộn ngang trên màn hẹp
-    { title: 'Tháng', key: 'month', fixed: 'left', width: 88, render: (_, inv) => `${inv.month}/${inv.year}` },
+    // Bảng chỉ dùng từ 1200px trở lên (màn hẹp hơn hiện dạng thẻ) nên không cần cuộn ngang
+    { title: 'Tháng', key: 'month', width: 104, render: (_, inv) => <span className="dh-number" style={{ whiteSpace: 'nowrap' }}>{`${inv.month}/${inv.year}`}</span> },
     {
       title: 'Phòng',
       key: 'room',
@@ -113,7 +132,7 @@ export default function InvoiceList() {
         </Flex>
       ),
     },
-    { title: 'Tổng tiền', key: 'total', align: 'right', render: (_, inv) => <Text strong>{formatMoney(inv.totalAmount)}</Text> },
+    { title: 'Tổng tiền', key: 'total', align: 'right', render: (_, inv) => <MoneyText value={inv.totalAmount} variant="strong" /> },
     {
       title: 'Trạng thái',
       key: 'status',
@@ -128,19 +147,29 @@ export default function InvoiceList() {
       title: 'Thao tác',
       key: 'action',
       render: (_, inv) => (
-        <Flex gap={8} wrap>
-          <Button size={actionSize} loading={loadingDetail === inv.id} onClick={() => openDetail(inv)}>
-            Xem
-          </Button>
-          {inv.status === 'UNPAID' && (
-            <Button size={actionSize} type="primary" onClick={() => setDialog({ type: 'pay', invoice: inv })}>
-              Ghi nhận thanh toán
-            </Button>
-          )}
-        </Flex>
+        <Flex vertical gap={8} align="start">{renderActions(inv)}</Flex>
       ),
     },
   ]
+
+  // Thẻ một hóa đơn trên điện thoại (thay cho dòng bảng)
+  const renderCard = (inv) => (
+    <ItemCard
+      data-invoice-id={inv.id}
+      title={`Tháng ${inv.month}/${inv.year} · Phòng ${inv.room.code}`}
+      badges={<StatusTag type="invoice" status={inv.status} />}
+      actions={renderActions(inv)}
+    >
+      <p className="dh-item__meta">{inv.property.name}</p>
+      <p className="dh-item__meta">
+        Người thuê <strong>{inv.tenant.fullName}</strong> · {inv.tenant.phone}
+      </p>
+      <p className="dh-item__text">
+        <MoneyText value={inv.totalAmount} variant={inv.status === 'UNPAID' ? 'debt' : 'total'} />
+      </p>
+      {inv.paidAt && <p className="dh-item__meta">Đã thu ngày {formatDate(inv.paidAt)}</p>}
+    </ItemCard>
+  )
 
   const renderContent = () => {
     if (!result) return <PageState status="loading" />
@@ -155,20 +184,29 @@ export default function InvoiceList() {
     }
     const { summary } = result
     return (
-      <Flex vertical gap={12}>
-        <Flex gap={16} wrap data-testid="invoice-summary">
-          <Text>
-            {summary.count} hóa đơn · Tổng <Text strong>{formatMoney(summary.totalAmount)}</Text>
-          </Text>
-          <Text type="success">Đã thu {formatMoney(summary.paidAmount)}</Text>
-          <Text type="warning">Chưa thu {formatMoney(summary.unpaidAmount)}</Text>
-        </Flex>
-        <Table
+      <>
+        <div className="dh-summary" data-testid="invoice-summary">
+          <div className="dh-summary__tile">
+            <span className="dh-summary__label">Tổng {summary.count} hóa đơn</span>
+            <span className="dh-summary__value">{formatMoney(summary.totalAmount)}</span>
+          </div>
+          <div className="dh-summary__tile dh-summary__tile--success">
+            <span className="dh-summary__label">Đã thu</span>
+            <span className="dh-summary__value">{formatMoney(summary.paidAmount)}</span>
+          </div>
+          <div className="dh-summary__tile dh-summary__tile--unpaid">
+            <span className="dh-summary__label">Chưa thu</span>
+            <span className="dh-summary__value">{formatMoney(summary.unpaidAmount)}</span>
+          </div>
+        </div>
+        <ResponsiveList
           rowKey="id"
+          renderCard={renderCard}
+          // Bảng 6 cột cần khoảng 900px; dưới 1200px (có menu bên trái) hiện dạng thẻ
+          cardsBelow="xl"
           columns={columns}
           dataSource={result.items}
           loading={loading}
-          scroll={{ x: 760 }}
           locale={{ emptyText: 'Không có hóa đơn phù hợp' }}
           pagination={{
             current: page,
@@ -178,13 +216,13 @@ export default function InvoiceList() {
             onChange: (next) => goTo({ page: next }),
           }}
         />
-      </Flex>
+      </>
     )
   }
 
   return (
-    <Flex vertical gap={12}>
-      <Flex gap={8} wrap>
+    <div>
+      <div className="dh-filter-bar">
         <Select
           aria-label="Trạng thái"
           placeholder="Tất cả trạng thái"
@@ -192,7 +230,6 @@ export default function InvoiceList() {
           options={STATUS_OPTIONS}
           value={filters.status}
           onChange={(value) => goTo({ status: value })}
-          style={{ width: 170 }}
         />
         <Select
           aria-label="Tháng"
@@ -201,7 +238,6 @@ export default function InvoiceList() {
           options={MONTH_OPTIONS}
           value={filters.month}
           onChange={(value) => goTo({ month: value })}
-          style={{ width: 140 }}
         />
         <Select
           aria-label="Năm"
@@ -210,7 +246,6 @@ export default function InvoiceList() {
           options={YEAR_OPTIONS}
           value={filters.year}
           onChange={(value) => goTo({ year: value })}
-          style={{ width: 130 }}
         />
         <Select
           aria-label="Phòng"
@@ -221,9 +256,9 @@ export default function InvoiceList() {
           options={rooms}
           value={filters.roomId}
           onChange={(value) => goTo({ roomId: value })}
-          style={{ width: 220 }}
+          className="dh-filter-bar__wide"
         />
-      </Flex>
+      </div>
       {renderContent()}
 
       {dialog?.type === 'pay' && (
@@ -247,6 +282,6 @@ export default function InvoiceList() {
           <InvoiceDetail invoice={dialog.invoice} />
         </Modal>
       )}
-    </Flex>
+    </div>
   )
 }

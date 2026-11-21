@@ -1,12 +1,12 @@
-import { Button, Flex, Typography } from 'antd'
+import { Button } from 'antd'
+import { Check, Mail, Phone, UserRound, X } from 'lucide-react'
 import { useState } from 'react'
 import ApproveRequestModal from '../../components/rentals/ApproveRequestModal'
 import RejectRequestModal from '../../components/rentals/RejectRequestModal'
 import RentalRequestCard from '../../components/rentals/RentalRequestCard'
 import RentalRequestList from '../../components/rentals/RentalRequestList'
+import Icon from '../../components/ui/Icon'
 import { listReceivedRequests } from '../../services/rentalRequestService'
-
-const { Text } = Typography
 
 const EMPTY_MESSAGES = {
   ALL: 'Chưa có người thuê nào gửi yêu cầu đến phòng của bạn',
@@ -40,23 +40,29 @@ export default function ReceivedRequestsPage() {
             actions={
               request.status === 'PENDING' && (
                 <>
-                  <Button danger onClick={() => setDialog({ type: 'reject', request, reload })}>
+                  <Button danger icon={<Icon as={X} size={16} />} onClick={() => setDialog({ type: 'reject', request, reload })}>
                     Từ chối
                   </Button>
-                  <Button type="primary" onClick={() => setDialog({ type: 'approve', request, reload })}>
+                  <Button type="primary" icon={<Icon as={Check} size={16} />} onClick={() => setDialog({ type: 'approve', request, reload })}>
                     Duyệt
                   </Button>
                 </>
               )
             }
           >
-            <Flex gap={8} wrap>
-              <Text>
-                Người thuê: <Text strong>{request.tenant.fullName}</Text>
-              </Text>
-              <a href={`tel:${request.tenant.phone}`}>{request.tenant.phone}</a>
-              <a href={`mailto:${request.tenant.email}`}>{request.tenant.email}</a>
-            </Flex>
+            <p className="dh-item__meta">
+              <Icon as={UserRound} size={16} />
+              <span>
+                Người thuê <strong>{request.tenant.fullName}</strong> ·{' '}
+                <a href={`tel:${request.tenant.phone}`}>
+                  <Icon as={Phone} size={14} /> {request.tenant.phone}
+                </a>{' '}
+                ·{' '}
+                <a href={`mailto:${request.tenant.email}`}>
+                  <Icon as={Mail} size={14} /> {request.tenant.email}
+                </a>
+              </span>
+            </p>
           </RentalRequestCard>
         )}
       />

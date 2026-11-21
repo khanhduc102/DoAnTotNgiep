@@ -1,11 +1,13 @@
-import { Button, Flex, Typography } from 'antd'
+import { Button } from 'antd'
+import { Receipt } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import PageState from '../../components/common/PageState'
 import ContractCard from '../../components/contracts/ContractCard'
+import Icon from '../../components/ui/Icon'
+import PageHeader from '../../components/ui/PageHeader'
 import { listMyContracts } from '../../services/contractService'
-
-const { Title, Text } = Typography
+import '../../components/ui/list.css'
 
 // Chủ trọ xem các hợp đồng của phòng mình (UC-14 phía chủ trọ): người thuê, thời hạn, giá, tiền còn nợ.
 // "Xem hóa đơn" mở danh sách hóa đơn (UC-06) lọc theo phòng của hợp đồng.
@@ -37,30 +39,27 @@ export default function OwnerContractsPage() {
       )
     }
     return (
-      <Flex vertical gap={12}>
+      <div className="dh-list">
         {result.contracts.map((contract) => (
           <ContractCard
             key={contract.id}
             contract={contract}
             perspective="owner"
             actions={
-              <Button onClick={() => navigate(`/owner/invoices?tab=list&roomId=${contract.room.id}`)}>Xem hóa đơn</Button>
+              <Button icon={<Icon as={Receipt} size={16} />} onClick={() => navigate(`/owner/invoices?tab=list&roomId=${contract.room.id}`)}>
+                Xem hóa đơn
+              </Button>
             }
           />
         ))}
-      </Flex>
+      </div>
     )
   }
 
   return (
-    <Flex vertical gap={12}>
-      <div>
-        <Title level={3} style={{ margin: 0 }}>
-          Hợp đồng
-        </Title>
-        <Text type="secondary">Các hợp đồng thuê phòng của bạn, kèm số tiền người thuê còn nợ.</Text>
-      </div>
+    <>
+      <PageHeader title="Hợp đồng" description="Các hợp đồng thuê phòng của bạn, kèm số tiền người thuê còn nợ." />
       {renderContent()}
-    </Flex>
+    </>
   )
 }

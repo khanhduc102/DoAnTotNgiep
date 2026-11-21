@@ -7,7 +7,7 @@ export function useIsPhone() {
 }
 
 // Nút / ô chọn nằm trong bảng, thẻ: màn rộng dùng cỡ nhỏ cho gọn; điện thoại để cỡ chung của ứng dụng
-// (App đặt cỡ lớn, cao 40px) cho dễ chạm.
+// (theme/antdTheme.js: cao 44px) cho dễ chạm.
 export function useCompactSize() {
   return useIsPhone() ? undefined : 'small'
 }

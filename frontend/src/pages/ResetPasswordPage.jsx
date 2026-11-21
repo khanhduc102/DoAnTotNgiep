@@ -1,10 +1,11 @@
-import { Alert, App, Button, Card, Form, Input, Result, Typography } from 'antd'
+import { Alert, App, Button, Form, Input } from 'antd'
+import { Link2Off } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import AuthCard from '../components/ui/AuthCard'
 import { resetPassword } from '../services/authService'
 import { applyServerErrors } from '../utils/formErrors'
 
-const { Title, Paragraph } = Typography
 const MIN_LENGTH = 8
 
 // UC-17 bước 2: mở từ liên kết trong thư (/reset-password?token=...), đặt mật khẩu mới.
@@ -35,34 +36,27 @@ export default function ResetPasswordPage() {
 
   if (!token || linkError) {
     return (
-      <Card style={{ maxWidth: 480, margin: '32px auto' }}>
-        <Result
-          status="warning"
-          title="Liên kết không dùng được"
-          subTitle={linkError ?? 'Liên kết đặt lại mật khẩu không đầy đủ. Hãy mở đúng liên kết trong thư.'}
-          extra={
-            <Button type="primary" onClick={() => navigate('/forgot-password')}>
-              Gửi lại liên kết mới
-            </Button>
-          }
-        />
-      </Card>
+      <AuthCard
+        icon={Link2Off}
+        tone="warning"
+        title="Liên kết không dùng được"
+        description={linkError ?? 'Liên kết đặt lại mật khẩu không đầy đủ. Hãy mở đúng liên kết trong thư.'}
+      >
+        <Button type="primary" block onClick={() => navigate('/forgot-password')}>
+          Gửi lại liên kết mới
+        </Button>
+      </AuthCard>
     )
   }
 
   return (
-    <Card style={{ maxWidth: 420, margin: '32px auto' }}>
-      <Title level={3} style={{ textAlign: 'center' }}>
-        Đặt mật khẩu mới
-      </Title>
-      <Paragraph type="secondary" style={{ textAlign: 'center' }}>
-        Sau khi đổi, bạn cần đăng nhập lại trên mọi thiết bị.
-      </Paragraph>
-      {error && <Alert type="error" title={error} showIcon style={{ marginBottom: 16 }} />}
+    <AuthCard title="Đặt mật khẩu mới" description="Sau khi đổi, bạn cần đăng nhập lại trên mọi thiết bị.">
+      {error && <Alert type="error" title={error} showIcon role="alert" />}
       <Form form={form} layout="vertical" onFinish={onFinish} requiredMark={false}>
         <Form.Item
           name="password"
           label="Mật khẩu mới"
+          extra={`Ít nhất ${MIN_LENGTH} ký tự.`}
           rules={[
             { required: true, message: 'Vui lòng nhập mật khẩu mới' },
             { min: MIN_LENGTH, message: `Mật khẩu phải có ít nhất ${MIN_LENGTH} ký tự` },
@@ -88,6 +82,6 @@ export default function ResetPasswordPage() {
           Đổi mật khẩu
         </Button>
       </Form>
-    </Card>
+    </AuthCard>
   )
 }

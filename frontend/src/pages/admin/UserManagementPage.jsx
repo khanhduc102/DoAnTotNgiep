@@ -1,19 +1,26 @@
-import { App, Avatar, Button, Flex, Input, Result, Select, Table, Tag, Typography } from 'antd'
+import { App, Avatar, Button, Flex, Input, Select, Typography } from 'antd'
+import { CalendarDays, Lock, LockOpen, Mail, Phone, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import PageState from '../../components/common/PageState'
 import StatusTag from '../../components/common/StatusTag'
+import { CLEARABLE } from '../../components/ui/clearable'
+import EmptyState from '../../components/ui/EmptyState'
+import Icon from '../../components/ui/Icon'
+import ItemCard from '../../components/ui/ItemCard'
+import PageHeader from '../../components/ui/PageHeader'
+import ResponsiveList from '../../components/ui/ResponsiveList'
 import { USER_STATUSES } from '../../config/statuses'
 import { listUsers, lockUser, unlockUser } from '../../services/adminUserService'
 import { useCompactSize } from '../../hooks/useResponsive'
 import { fileUrl } from '../../services/httpClient'
 import { formatDate } from '../../utils/format'
 import { ROLE_LABELS } from '../../utils/roles'
+import '../../components/ui/list.css'
 
-const { Title, Text } = Typography
+const { Text } = Typography
 
 const PAGE_SIZE = 10
-const ROLE_COLORS = { TENANT: 'blue', OWNER: 'purple', ADMIN: 'gold' }
 const ROLE_OPTIONS = Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label }))
 const STATUS_OPTIONS = Object.entries(USER_STATUSES).map(([value, { label }]) => ({ value, label }))
 const FILTER_KEYS = ['role', 'status', 'q']
@@ -82,31 +89,85 @@ export default function UserManagementPage() {
     })
   }
 
+  // Không khóa được quản trị viên (kể cả chính mình)
+  const renderAction = (user) => {
+    if (user.role === 'ADMIN') return null
+    return user.status === 'ACTIVE' ? (
+      <Button danger size={actionSize} icon={<Icon as={Lock} size={16} />} onClick={() => confirmChange(user, true)}>
+        Khóa
+      </Button>
+    ) : (
+      <Button size={actionSize} icon={<Icon as={LockOpen} size={16} />} onClick={() => confirmChange(user, false)}>
+        Mở khóa
+      </Button>
+    )
+  }
+
+  const avatarOf = (user) => (
+    <Avatar className="dh-avatar" src={fileUrl(user.avatar)} style={{ flex: 'none' }}>
+      {user.fullName.trim().charAt(0).toUpperCase()}
+    </Avatar>
+  )
+
+  // Thẻ một tài khoản trên màn hẹp (thay cho dòng bảng)
+  const renderCard = (user) => (
+    <ItemCard
+      data-user-id={user.id}
+      title={
+        <span className="dh-inline">
+          {avatarOf(user)}
+          {user.fullName}
+        </span>
+      }
+      badges={
+        <>
+          <span className="dh-role-chip">{ROLE_LABELS[user.role]}</span>
+          <StatusTag type="user" status={user.status} />
+        </>
+      }
+      actions={renderAction(user)}
+    >
+      <p className="dh-item__meta">
+        <Icon as={Mail} size={16} />
+        <span>{user.email}</span>
+      </p>
+      <p className="dh-item__meta">
+        <Icon as={Phone} size={16} />
+        {user.phone}
+      </p>
+      <p className="dh-item__meta">
+        <Icon as={CalendarDays} size={16} />
+        Tạo ngày {formatDate(user.createdAt)}
+      </p>
+    </ItemCard>
+  )
+
   const columns = [
     {
+      // Số điện thoại gộp vào ô này (bỏ cột riêng) để bảng vừa bề ngang từ 1200px
       title: 'Người dùng',
       key: 'user',
-      // Cố định cột Người dùng khi bảng cuộn ngang trên màn hẹp
-      fixed: 'left',
-      width: 240,
       render: (_, user) => (
         <Flex gap={8} align="center">
-          <Avatar src={fileUrl(user.avatar)} style={{ backgroundColor: '#1677ff', flex: 'none' }}>
-            {user.fullName.trim().charAt(0).toUpperCase()}
-          </Avatar>
-          <Flex vertical style={{ minWidth: 0 }}>
+          {avatarOf(user)}
+          {/* Giới hạn bề ngang để email dài hiện một dòng, cắt bằng "…" (rê chuột để xem đủ), không đẩy bảng tràn */}
+          <Flex vertical style={{ minWidth: 0, maxWidth: 220 }}>
             <Text strong>{user.fullName}</Text>
-            <Text type="secondary">{user.email}</Text>
+            <Text type="secondary" ellipsis={{ tooltip: user.email }}>
+              {user.email}
+            </Text>
+            <Text type="secondary" className="dh-number">
+              {user.phone}
+            </Text>
           </Flex>
         </Flex>
       ),
     },
-    { title: 'Số điện thoại', dataIndex: 'phone', key: 'phone' },
     {
       title: 'Vai trò',
       dataIndex: 'role',
       key: 'role',
-      render: (role) => <Tag color={ROLE_COLORS[role]}>{ROLE_LABELS[role]}</Tag>,
+      render: (role) => <span className="dh-role-chip">{ROLE_LABELS[role]}</span>,
     },
     {
       title: 'Trạng thái',
@@ -119,19 +180,7 @@ export default function UserManagementPage() {
       title: 'Thao tác',
       key: 'action',
       align: 'center',
-      render: (_, user) => {
-        // Không khóa được quản trị viên (kể cả chính mình)
-        if (user.role === 'ADMIN') return <Text type="secondary">—</Text>
-        return user.status === 'ACTIVE' ? (
-          <Button danger size={actionSize} onClick={() => confirmChange(user, true)}>
-            Khóa
-          </Button>
-        ) : (
-          <Button size={actionSize} onClick={() => confirmChange(user, false)}>
-            Mở khóa
-          </Button>
-        )
-      },
+      render: (_, user) => renderAction(user) ?? <Text type="secondary">—</Text>,
     },
   ]
 
@@ -139,11 +188,11 @@ export default function UserManagementPage() {
     if (!result) return <PageState status="loading" />
     if (result.error?.status === 400) {
       return (
-        <Result
-          status="warning"
+        <EmptyState
+          tone="error"
           title={result.error.message}
-          subTitle={Object.values(result.error.errors ?? {}).join('. ')}
-          extra={
+          description={Object.values(result.error.errors ?? {}).join('. ')}
+          action={
             <Button type="primary" onClick={() => setSearchParams({})}>
               Xóa bộ lọc
             </Button>
@@ -153,12 +202,14 @@ export default function UserManagementPage() {
     }
     if (result.error) return <PageState status="error" message={result.error.message} onRetry={reload} />
     return (
-      <Table
+      <ResponsiveList
         rowKey="id"
+        // Bảng 6 cột cần khoảng 900px; dưới 1200px (có menu bên trái) hiện dạng thẻ
+        cardsBelow="xl"
+        renderCard={renderCard}
         columns={columns}
         dataSource={result.items}
         loading={loading}
-        scroll={{ x: 820 }}
         locale={{ emptyText: 'Không có tài khoản phù hợp' }}
         pagination={{
           current: page,
@@ -173,19 +224,19 @@ export default function UserManagementPage() {
   }
 
   return (
-    <Flex vertical gap={12}>
-      <Title level={3} style={{ margin: 0 }}>
-        Quản lý tài khoản
-      </Title>
-      <Flex gap={8} wrap>
+    <>
+      <PageHeader title="Quản lý tài khoản" description="Tìm, lọc tài khoản và khóa / mở khóa khi cần. Không khóa được tài khoản quản trị." />
+      <div className="dh-filter-bar">
         <Input.Search
+          className="dh-filter-bar__wide"
           key={filters.q ?? ''}
           defaultValue={filters.q}
           placeholder="Tìm theo email hoặc họ tên"
-          allowClear
+          allowClear={CLEARABLE}
           maxLength={100}
           onSearch={(value) => goTo({ q: value })}
-          style={{ width: 280, maxWidth: '100%' }}
+          aria-label="Tìm theo email hoặc họ tên"
+          enterButton={<Button aria-label="Tìm" icon={<Icon as={Search} size={18} />} />}
         />
         <Select
           aria-label="Vai trò"
@@ -194,7 +245,6 @@ export default function UserManagementPage() {
           options={ROLE_OPTIONS}
           value={filters.role}
           onChange={(value) => goTo({ role: value })}
-          style={{ width: 170 }}
         />
         <Select
           aria-label="Trạng thái"
@@ -203,10 +253,9 @@ export default function UserManagementPage() {
           options={STATUS_OPTIONS}
           value={filters.status}
           onChange={(value) => goTo({ status: value })}
-          style={{ width: 170 }}
         />
-      </Flex>
+      </div>
       {renderContent()}
-    </Flex>
+    </>
   )
 }

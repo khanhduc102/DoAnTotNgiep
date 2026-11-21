@@ -1,7 +1,7 @@
 import { Flex, Typography } from 'antd'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { formatMoney } from '../../utils/format'
-import { tooltipBoxStyle } from './chartTheme'
+import { MARK_GAP_COLOR, tooltipBoxStyle } from './chartTheme'
 
 const { Text } = Typography
 const percentFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 })
@@ -35,7 +35,7 @@ export default function BreakdownPieChart({ parts, ariaLabel }) {
               outerRadius="90%"
               startAngle={90}
               endAngle={-270}
-              stroke="#fff"
+              stroke={MARK_GAP_COLOR}
               strokeWidth={2}
             >
               {slices.map((part) => (
@@ -51,10 +51,10 @@ export default function BreakdownPieChart({ parts, ariaLabel }) {
           <Flex key={part.key} align="center" gap={8} data-part={part.key}>
             <span style={{ width: 10, height: 10, borderRadius: 2, background: part.color, flex: 'none' }} />
             <Text style={{ flex: 1 }}>{part.label}</Text>
-            <Text strong style={{ fontVariantNumeric: 'tabular-nums' }}>
+            <Text strong className="dh-number">
               {formatMoney(part.value)}
             </Text>
-            <Text type="secondary" style={{ width: 52, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+            <Text type="secondary" className="dh-number" style={{ width: 56, textAlign: 'right' }}>
               {total > 0 ? percent(part.value, total) : '–'}
             </Text>
           </Flex>

@@ -1,10 +1,10 @@
-import { Flex, Pagination, Spin, Tabs, Typography } from 'antd'
+import { Pagination, Spin, Tabs } from 'antd'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { REQUEST_STATUSES } from '../../config/statuses'
 import PageState from '../common/PageState'
-
-const { Title, Text } = Typography
+import PageHeader from '../ui/PageHeader'
+import '../ui/list.css'
 
 const PAGE_SIZE = 10
 const TABS = [{ key: 'ALL', label: 'Tất cả' }, ...Object.entries(REQUEST_STATUSES).map(([key, { label }]) => ({ key, label }))]
@@ -50,11 +50,12 @@ export default function RentalRequestList({ title, description, load, renderItem
       return <PageState status="empty" message={emptyMessages[status]} action={status === 'ALL' ? emptyAction : null} />
     }
     return (
-      <Flex vertical gap={12}>
+      <div className="dh-list">
         {result.items.map((request) => renderItem(request, reload))}
         {result.pagination.total > PAGE_SIZE && (
           <Pagination
             align="center"
+            className="dh-pagination"
             current={page}
             pageSize={PAGE_SIZE}
             total={result.pagination.total}
@@ -62,16 +63,13 @@ export default function RentalRequestList({ title, description, load, renderItem
             onChange={(next) => goTo({ status, page: next })}
           />
         )}
-      </Flex>
+      </div>
     )
   }
 
   return (
     <>
-      <Title level={3} style={{ margin: 0 }}>
-        {title}
-      </Title>
-      {description && <Text type="secondary">{description}</Text>}
+      <PageHeader title={title} description={description} />
       <Tabs activeKey={status} items={TABS} onChange={(key) => goTo({ status: key, page: 1 })} />
       <Spin spinning={loading && Boolean(result)}>{renderContent()}</Spin>
     </>
