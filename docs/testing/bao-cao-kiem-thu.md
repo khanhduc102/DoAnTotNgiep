@@ -1,10 +1,10 @@
 # Báo cáo kiểm thử — DUCHOME
 
-- **Ngày:** 17/11/2026, cập nhật 18/11/2026 (Task #21: thêm UC-17 Quên mật khẩu, sửa lỗi tồn đọng), 21/11/2026 (thêm UC-18 Kết thúc hợp đồng, UC-19 Sửa thông tin nhà trọ).
-- **Phạm vi:** 19 use case (UC-01 → UC-19), 48 endpoint REST.
+- **Ngày:** 17/11/2026, cập nhật 18/11/2026 (Task #21: thêm UC-17 Quên mật khẩu, sửa lỗi tồn đọng), 21/11/2026 (thêm UC-18 Kết thúc hợp đồng, UC-19 Sửa thông tin nhà trọ; địa chỉ nhà trọ chọn theo danh mục địa giới sau sáp nhập 01/07/2025).
+- **Phạm vi:** 19 use case (UC-01 → UC-19), 50 endpoint REST.
 - **Kết quả chung:**
-  - Bộ kiểm thử API tự động **346/346 đạt**, gồm kịch bản xuyên suốt (15/15 bước), ma trận phân quyền (48/48 endpoint), quên mật khẩu, kết thúc hợp đồng, sửa nhà trọ, bảo mật, seed.
-  - Kiểm thử giao diện **60/60 bước đạt**.
+  - Bộ kiểm thử API tự động **354/354 đạt**, gồm kịch bản xuyên suốt (15/15 bước), ma trận phân quyền (50/50 endpoint), quên mật khẩu, kết thúc hợp đồng, sửa nhà trọ, danh mục địa giới, bảo mật, seed.
+  - Kiểm thử giao diện **66/66 bước đạt**.
   - **0 lỗi nghiêm trọng, 0 lỗi trung bình.** Các lỗi nhẹ L-1, U-1, L-2 đã sửa. Còn D-1 (chờ bản vá của thư viện) và T-1 (cần xác nhận trên trình duyệt thường).
 
 ## 1. Cấu hình kiểm thử
@@ -40,8 +40,9 @@ Trước toàn bộ bộ test, `tests/setup/globalSetup.js` lần lượt:
 | `users.test.js` | UC-10 hồ sơ, ảnh đại diện | 12 | 12 |
 | `search.test.js` | UC-11 tìm phòng, lọc, sắp xếp, phân trang, tham số sai | 19 | 19 |
 | `amenities.test.js` | Danh sách tiện ích (UC-11, UC-15) | 2 | 2 |
+| `locations.test.js` | **Danh mục địa giới** sau sáp nhập: 34 tỉnh/thành, 3.321 phường/xã, mã tỉnh sai (UC-15) | 3 | 3 |
 | `roomDetail.test.js` | UC-12 chi tiết phòng, lượt xem | 13 | 13 |
-| `posts.test.js` | UC-15 đăng tin (nhà, phòng, ảnh, tin), UC-16 quản lý tin | 30 | 30 |
+| `posts.test.js` | UC-15 đăng tin (nhà, phòng, ảnh, tin), UC-16 quản lý tin; địa chỉ phải đúng danh mục | 31 | 31 |
 | `adminPosts.test.js` | UC-07 kiểm duyệt tin | 15 | 15 |
 | `adminUsers.test.js` | UC-08 quản lý tài khoản | 13 | 13 |
 | `rentalRequests.test.js` | UC-03 gửi yêu cầu, UC-13 theo dõi, hủy | 22 | 22 |
@@ -50,7 +51,7 @@ Trước toàn bộ bộ test, `tests/setup/globalSetup.js` lần lượt:
 | `invoicePayments.test.js` | UC-06 danh sách hóa đơn, ghi nhận thanh toán | 10 | 10 |
 | `contracts.test.js` | UC-14 hợp đồng, hóa đơn của tôi | 8 | 8 |
 | `contractTermination.test.js` | **UC-18 Kết thúc hợp đồng** | 6 | 6 |
-| `propertyUpdate.test.js` | **UC-19 Sửa thông tin nhà trọ**, chuyển phòng sang nhà trọ khác | 7 | 7 |
+| `propertyUpdate.test.js` | **UC-19 Sửa thông tin nhà trọ**, chuyển phòng sang nhà trọ khác, địa chỉ kiểu cũ | 9 | 9 |
 | `statistics.test.js` | UC-09 thống kê chủ trọ | 12 | 12 |
 | `statisticsAdmin.test.js` | UC-09 thống kê Admin | 14 | 14 |
 | `transactionRetry.test.js` | Thử lại transaction khi deadlock | 4 | 4 |
@@ -58,9 +59,9 @@ Trước toàn bộ bộ test, `tests/setup/globalSetup.js` lần lượt:
 | `security.test.js` | Header bảo mật, giới hạn đăng nhập / đăng ký / quên mật khẩu, kiểm tra `.env` production | 9 | 9 |
 | `seed.test.js` | Seed lấy email từ `.env`, tự đổi email `@duchome.local` cũ | 3 | 3 |
 | `e2e/fullFlow.test.js` | **Kịch bản xuyên suốt** | 15 | 15 |
-| `permissions.test.js` | **Ma trận phân quyền** (48 endpoint + kiểm tra không sót route) | 49 | 49 |
+| `permissions.test.js` | **Ma trận phân quyền** (50 endpoint + kiểm tra không sót route) | 51 | 51 |
 | `testDatabaseGuard.test.js` | Chốt an toàn database kiểm thử | 2 | 2 |
-| **Tổng** | | **346** | **346** |
+| **Tổng** | | **354** | **354** |
 
 Mỗi use case có **ít nhất một ca đúng và một ca ngoại lệ**: dữ liệu sai (400), sai quyền (403), không tồn tại (404), xung đột trạng thái hoặc trùng (409). Danh sách ca ở mục 4.
 
@@ -111,10 +112,10 @@ Chạy bằng API, mọi bước nối tiếp nhau. Số liệu tính tay:
 | UC-12 | Xem chi tiết phòng | `GET /rooms/:id` | `roomDetail` (13): đủ thông tin, lượt xem không tính trùng / id sai, tin chưa duyệt/bị từ chối, chủ trọ bị khóa → 404 | B7 | #4, #5, #26 | Đạt |
 | UC-13 | Theo dõi yêu cầu thuê | `GET /rental-requests/mine`, `DELETE /rental-requests/:id` | `rentalRequests`: danh sách của mình, lọc, hủy / hủy yêu cầu đã duyệt → 409; của người khác → 403 | B8 | #27 | Đạt |
 | UC-14 | Xem hợp đồng, hóa đơn | `GET /contracts/mine`, `GET /contracts/:id`, `GET /invoices/mine`, `GET /invoices/:id` | `contracts` (8) và một phần `invoices`: hợp đồng, công nợ, hóa đơn / người ngoài hợp đồng → 404; sai vai trò → 403 | B10, B12, B13 | #23, #24, #30 | Đạt |
-| UC-15 | Đăng tin | `POST /properties`, `GET /properties`, `POST /rooms`, `POST /posts` | `posts` (30): tạo nhà, phòng có ảnh, tin chờ duyệt / giá 0, thiếu trường, ảnh sai loại hoặc > 5 MB → 400; trùng mã phòng, phòng đã có tin → 409 | B2–B4 | #12–#14 | Đạt |
+| UC-15 | Đăng tin | `POST /properties`, `GET /properties`, `POST /rooms`, `POST /posts`, `GET /locations/provinces[/:id/wards]` | `posts` (31), `locations` (3): tỉnh/phường phải có trong danh mục địa giới mới, phường thuộc đúng tỉnh (sai → 400), quận/huyện không bắt buộc; danh mục 34 tỉnh / 3.321 phường, mã tỉnh sai → 404; tạo nhà, phòng có ảnh, tin chờ duyệt / giá 0, thiếu trường, ảnh sai loại hoặc > 5 MB → 400; trùng mã phòng, phòng đã có tin → 409 | B2–B4 | #12–#14, #61–#62 | Đạt |
 | UC-17 | Quên mật khẩu | `POST /auth/forgot-password`, `POST /auth/reset-password` | `passwordReset` (10), `security` (giới hạn): gửi thư đúng người, liên kết 15 phút, đổi xong đăng nhập bằng mật khẩu mới, phiên cũ bị hủy / email chưa đăng ký → cùng thông báo, không gửi thư; tài khoản bị khóa không nhận thư; email sai → 400; liên kết đã dùng, hết hạn, bị sửa, sai mục đích → 400; mật khẩu < 8 → 400; bấm 2 lần cùng lúc chỉ 1 thành công; quá 5 lần / giờ → 429 | — | #39–#46 | Đạt |
 | UC-18 | Kết thúc hợp đồng (trả phòng) | `PATCH /contracts/:id/terminate` | `contractTermination` (6): người thuê hoặc chủ trọ kết thúc, ghi ai kết thúc và lý do, phòng về còn trống và hiện lại trên trang tìm phòng, hóa đơn còn nợ vẫn giữ / thiếu lý do hoặc quá 160 ký tự → 400; người ngoài hợp đồng → 404; ADMIN → 403; đã kết thúc → 409; không lập được hóa đơn mới → 409; hai bên bấm cùng lúc chỉ 1 thành công | — | #50–#55 | Đạt |
-| UC-19 | Sửa thông tin nhà trọ (đổi vị trí) | `PUT /properties/:id`, `PUT /rooms/:id` kèm `propertyId` | `propertyUpdate` (7): sửa tên, giá điện nước, thay phí dịch vụ (tin giữ nguyên); đổi địa chỉ thì tin đã duyệt của mọi phòng về chờ duyệt và báo số tin; chuyển phòng sang nhà trọ khác của mình thì tin về chờ duyệt / đang có hợp đồng thì không đổi được địa chỉ (409) nhưng vẫn đổi được giá; dữ liệu sai → 400; OWNER khác, TENANT → 403; không tồn tại → 404; chuyển sang nhà trọ người khác → 403; trùng mã phòng ở nhà trọ mới → 409; phòng đang có hợp đồng không chuyển được → 409 | — | #56–#60 | Đạt |
+| UC-19 | Sửa thông tin nhà trọ (đổi vị trí) | `PUT /properties/:id`, `PUT /rooms/:id` kèm `propertyId` | `propertyUpdate` (7): sửa tên, giá điện nước, thay phí dịch vụ (tin giữ nguyên); đổi địa chỉ thì tin đã duyệt của mọi phòng về chờ duyệt và báo số tin; chuyển phòng sang nhà trọ khác của mình thì tin về chờ duyệt / đang có hợp đồng thì không đổi được địa chỉ (409) nhưng vẫn đổi được giá; dữ liệu sai → 400; OWNER khác, TENANT → 403; không tồn tại → 404; chuyển sang nhà trọ người khác → 403; trùng mã phòng ở nhà trọ mới → 409; phòng đang có hợp đồng không chuyển được → 409; nhà trọ lưu địa chỉ kiểu cũ giữ nguyên tỉnh/phường thì vẫn sửa được (kể cả khi có hợp đồng), đổi sang địa chỉ cũ khác → 400 | — | #56–#60, #63–#65 | Đạt |
 | UC-16 | Quản lý tin đăng | `GET /posts/mine`, `PUT/DELETE /posts/:id`, `PUT/DELETE /rooms/:id`, `PATCH /rooms/:id/status` | `posts`: sửa tin quay về chờ duyệt, xóa, đổi trạng thái phòng, phân trang / OWNER khác → 403; phòng có hợp đồng không xóa được → 409 | — | #15 | Đạt |
 
 Ngoài ra, **mọi endpoint của 19 use case đều nằm trong ma trận phân quyền** (mục 5). Kiểm thử tự động đảm bảo ma trận khớp đúng danh sách route trong `src/routes`.
@@ -178,8 +179,10 @@ Cách kiểm thử: mỗi endpoint được gọi với id không tồn tại v�
 | 46 | UC-09 | `GET /api/statistics/admin` | 401 | 401 | 403 | 403 | 403 | ✓ | Đạt |
 | 47 | UC-18 | `PATCH /api/contracts/:id/terminate` | 401 | 401 | 403 | ✓ | ✓ | 403 | Đạt |
 | 48 | UC-19 | `PUT /api/properties/:id` | 401 | 401 | 403 | 403 | ✓ | 403 | Đạt |
+| 49 | UC-15 | `GET /api/locations/provinces` | ✓ | — | — | ✓ | ✓ | ✓ | Đạt |
+| 50 | UC-15 | `GET /api/locations/provinces/:id/wards` | ✓ | — | — | ✓ | ✓ | ✓ | Đạt |
 
-**48/48 endpoint đúng ma trận, không ô nào sai.**
+**50/50 endpoint đúng ma trận, không ô nào sai.**
 
 ## 6. Kiểm thử giao diện
 

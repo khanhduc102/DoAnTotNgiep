@@ -5,6 +5,7 @@ import { formatArea } from '../../utils/format'
 import Icon from '../ui/Icon'
 import MoneyText from '../ui/MoneyText'
 import RoomImagePlaceholder from './RoomImagePlaceholder'
+import { formatAddress } from '../../utils/address'
 import './rooms.css'
 
 const MAX_AMENITY_TAGS = 3
@@ -14,7 +15,7 @@ const MAX_AMENITY_TAGS = 3
 export default function RoomCard({ room }) {
   const { property } = room
   const extraAmenities = room.amenities.length - MAX_AMENITY_TAGS
-  const address = `${property.address}, ${property.ward}, ${property.district}, ${property.province}`
+  const address = formatAddress(property)
 
   return (
     <Link to={`/rooms/${room.id}`} data-room-id={room.id} className="dh-room-card">

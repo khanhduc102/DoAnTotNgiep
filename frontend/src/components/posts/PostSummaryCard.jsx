@@ -5,6 +5,7 @@ import RoomThumb from '../rooms/RoomThumb'
 import Icon from '../ui/Icon'
 import ItemCard from '../ui/ItemCard'
 import MoneyText from '../ui/MoneyText'
+import { formatAddress } from '../../utils/address'
 
 // Phần chung của thẻ tin đăng: ảnh bìa, tiêu đề, trạng thái, phòng, địa chỉ, ngày tạo.
 // children: nội dung thêm dưới thông tin (lý do từ chối, chủ trọ...); actions: hàng nút phía dưới.
@@ -27,7 +28,7 @@ export default function PostSummaryCard({ post, children, actions }) {
       <p className="dh-item__meta">
         <Icon as={MapPin} size={16} />
         <span>
-          {property.name} — {property.address}, {property.ward}, {property.district}, {property.province}
+          {property.name} — {formatAddress(property)}
         </span>
       </p>
       <p className="dh-item__meta">

@@ -5,6 +5,7 @@ import { createProperty, updateProperty } from '../../services/propertyService'
 import { applyServerErrors } from '../../utils/formErrors'
 import { moneyInputProps } from '../../utils/format'
 import Icon from '../ui/Icon'
+import LocationFields from './LocationFields'
 import '../ui/form.css'
 
 const FIELDS = ['name', 'address', 'ward', 'district', 'province', 'electricPrice', 'waterPrice', 'description']
@@ -21,12 +22,11 @@ const notNegative = (label) => ({
 // Giá trị form khi sửa: lấy từ nhà trọ đang có (phí dịch vụ chỉ giữ tên, giá, đơn vị)
 function toFormValues(property) {
   if (!property) return { serviceFees: [] }
-  const { name, address, ward, district, province, description, electricPrice, waterPrice, serviceFees = [] } = property
+  const { name, address, ward, province, description, electricPrice, waterPrice, serviceFees = [] } = property
   return {
     name,
     address,
     ward,
-    district,
     province,
     description: description ?? '',
     electricPrice,
@@ -60,7 +60,14 @@ export default function PropertyFormModal({ open, property, onClose, onCreated, 
   const onFinish = async (values) => {
     setSaving(true)
     setError(null)
-    const payload = { ...values, serviceFees: values.serviceFees ?? [] }
+    // Địa giới mới không có quận/huyện. Nhà trọ lưu địa chỉ cũ mà chủ trọ giữ nguyên tỉnh/phường thì gửi lại
+    // quận/huyện cũ, để không bị tính là đổi địa chỉ (đổi địa chỉ bị chặn khi đang có hợp đồng hiệu lực).
+    const keepsAddress = editing && values.province === property.province && values.ward === property.ward
+    const payload = {
+      ...values,
+      district: keepsAddress ? property.district : null,
+      serviceFees: values.serviceFees ?? [],
+    }
     try {
       if (editing) {
         const saved = await updateProperty(property.id, payload)
@@ -115,23 +122,7 @@ export default function PropertyFormModal({ open, property, onClose, onCreated, 
         <Form.Item name="address" label="Số nhà, đường" rules={[required('Vui lòng nhập địa chỉ'), { max: 191 }]}>
           <Input />
         </Form.Item>
-        <Row gutter={12}>
-          <Col xs={24} sm={8}>
-            <Form.Item name="ward" label="Phường/xã" rules={[required('Vui lòng nhập phường/xã')]}>
-              <Input />
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={8}>
-            <Form.Item name="district" label="Quận/huyện" rules={[required('Vui lòng nhập quận/huyện')]}>
-              <Input />
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={8}>
-            <Form.Item name="province" label="Tỉnh/thành phố" rules={[required('Vui lòng nhập tỉnh/thành phố')]}>
-              <Input />
-            </Form.Item>
-          </Col>
-        </Row>
+        <LocationFields form={form} legacy={property} />
         <Row gutter={12}>
           <Col xs={24} sm={12}>
             <Form.Item

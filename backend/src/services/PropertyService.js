@@ -1,4 +1,5 @@
 const propertyRepository = require('../repositories/PropertyRepository');
+const locationService = require('./LocationService');
 const AppError = require('../utils/AppError');
 const { toRoomView } = require('../utils/roomView');
 const { parseId, assertFound, assertOwner } = require('../utils/ownership');
@@ -34,19 +35,29 @@ class PropertyService {
     return { value: fees };
   }
 
-  // Trả về dữ liệu đã chuẩn hóa; sai thì ném AppError 400 kèm lỗi theo từng trường
-  validateProperty(data) {
+  // Trả về dữ liệu đã chuẩn hóa; sai thì ném AppError 400 kèm lỗi theo từng trường.
+  // current: nhà trọ đang sửa. Địa chỉ lưu theo đơn vị hành chính cũ (trước 07/2025) mà chủ trọ giữ nguyên
+  // tỉnh/phường thì không bắt chọn lại, để vẫn sửa được giá điện nước khi đang có hợp đồng hiệu lực.
+  validateProperty(data, current = null) {
     const { values, errors } = collect({
       name: parseText(data.name, 'Tên nhà trọ'),
       address: parseText(data.address, 'Địa chỉ'),
       province: parseText(data.province, 'Tỉnh/thành phố'),
-      district: parseText(data.district, 'Quận/huyện'),
+      // Địa giới sau sáp nhập 01/07/2025 không còn quận/huyện: bỏ trống (chỉ địa chỉ cũ mới có)
+      district: parseText(data.district, 'Quận/huyện', { required: false, max: 100 }),
       ward: parseText(data.ward, 'Phường/xã'),
       description: parseText(data.description, 'Mô tả', { required: false, max: LONG_TEXT_MAX_LENGTH }),
       electricPrice: parseInteger(data.electricPrice, 'Giá điện', 0),
       waterPrice: parseInteger(data.waterPrice, 'Giá nước', 0),
       serviceFees: this.parseServiceFees(data.serviceFees),
     });
+    // Tỉnh và phường phải có trong danh mục địa giới hiện hành, phường thuộc đúng tỉnh
+    const keepsAddress = current && values.province === current.province && values.ward === current.ward;
+    if (!errors.province && !errors.ward && !keepsAddress) {
+      const address = locationService.checkAddress(values.province, values.ward);
+      if (address.province) errors.province = address.province;
+      if (address.ward) errors.ward = address.ward;
+    }
     if (Object.keys(errors).length > 0) throw new AppError(400, 'Dữ liệu không hợp lệ', errors);
     return values;
   }
@@ -63,7 +74,7 @@ class PropertyService {
   async updateProperty(rawId, ownerId, data) {
     const property = assertFound(await this.propertyRepository.findById(parseId(rawId, NOT_FOUND)), NOT_FOUND);
     assertOwner(property.ownerId, ownerId, 'Bạn không có quyền sửa nhà trọ này');
-    const { serviceFees, ...fields } = this.validateProperty(data || {});
+    const { serviceFees, ...fields } = this.validateProperty(data || {}, property);
 
     const locationChanged = LOCATION_FIELDS.some((field) => fields[field] !== property[field]);
     if (locationChanged && (await this.propertyRepository.countActiveContracts(property.id)) > 0) {

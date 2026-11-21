@@ -82,7 +82,8 @@ model Property {
   name          String
   address       String
   province      String
-  district      String
+  // Quận/huyện: chỉ có ở địa chỉ theo đơn vị hành chính cũ (trước 01/07/2025); địa chỉ mới để trống
+  district      String?
   ward          String
   description   String?  @db.Text
   electricPrice Int
@@ -94,8 +95,8 @@ model Property {
   rooms       Room[]
   serviceFees ServiceFee[]
 
-  // Tìm kiếm phòng theo khu vực (UC-11)
-  @@index([province, district])
+  // Tìm kiếm phòng theo khu vực (UC-11): tỉnh/thành, phường/xã (địa giới sau sáp nhập 07/2025)
+  @@index([province, ward])
   @@map("properties")
 }
 

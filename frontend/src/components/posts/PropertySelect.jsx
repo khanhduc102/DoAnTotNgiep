@@ -3,6 +3,7 @@ import { Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import Icon from '../ui/Icon'
 import PropertyFormModal from './PropertyFormModal'
+import { formatAddress } from '../../utils/address'
 
 // Chọn nhà trọ (control của antd Form.Item) + nút tạo nhà trọ mới + nút sửa nhà trọ đang chọn (UC-19).
 // id: Form.Item truyền vào để nhãn "Nhà trọ" gắn đúng ô chọn.
@@ -34,7 +35,7 @@ export default function PropertySelect({ id, value, onChange, properties, onCrea
         notFoundContent="Chưa có nhà trọ, hãy tạo mới"
         options={properties.map((property) => ({
           value: property.id,
-          label: `${property.name} — ${property.address}, ${property.ward}, ${property.district}, ${property.province}`,
+          label: `${property.name} — ${formatAddress(property)}`,
         }))}
       />
       {onUpdated && selected && (

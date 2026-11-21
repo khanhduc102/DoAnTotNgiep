@@ -3,6 +3,7 @@ import StatusTag from '../common/StatusTag'
 import ItemCard from '../ui/ItemCard'
 import MoneyText from '../ui/MoneyText'
 import { ToneBadge } from '../ui/StatusBadge'
+import { formatAddress } from '../../utils/address'
 
 // UC-14: thẻ hợp đồng. perspective = 'tenant' thì hiện chủ nhà, 'owner' thì hiện người thuê.
 // highlighted: tô nổi (mở từ link "Xem hợp đồng"); actions: nút phía dưới (vd "Xem hóa đơn").
@@ -25,7 +26,7 @@ export default function ContractCard({ contract, perspective, highlighted, actio
     {
       key: 'address',
       label: 'Địa chỉ',
-      value: `${property.address}, ${property.ward}, ${property.district}, ${property.province}`,
+      value: formatAddress(property),
       wide: true,
     },
     { key: 'term', label: 'Thời hạn', value: `${formatDay(contract.startDate)} → ${formatDay(contract.endDate)}` },

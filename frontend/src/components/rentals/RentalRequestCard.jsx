@@ -6,6 +6,7 @@ import RoomThumb from '../rooms/RoomThumb'
 import Icon from '../ui/Icon'
 import ItemCard from '../ui/ItemCard'
 import MoneyText from '../ui/MoneyText'
+import { formatAddress } from '../../utils/address'
 
 // Thẻ yêu cầu thuê: phòng (ảnh, mã, nhà trọ, địa chỉ), trạng thái, ngày vào ở, lời nhắn, phản hồi của chủ trọ.
 // children: nội dung thêm (vd liên hệ người thuê); actions: hàng nút phía dưới.
@@ -33,7 +34,7 @@ export default function RentalRequestCard({ request, children, actions }) {
       <p className="dh-item__meta">
         <Icon as={MapPin} size={16} />
         <span>
-          {property.address}, {property.ward}, {property.district}, {property.province}
+          {formatAddress(property)}
         </span>
       </p>
       <p className="dh-item__meta">

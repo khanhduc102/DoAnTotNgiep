@@ -16,6 +16,7 @@ router.use('/properties', require('./propertyRoutes'));
 router.use('/rooms', require('./roomRoutes'));
 router.use('/posts', require('./postRoutes'));
 router.use('/amenities', require('./amenityRoutes'));
+router.use('/locations', require('./locationRoutes'));
 router.use('/rental-requests', require('./rentalRequestRoutes'));
 router.use('/contracts', require('./contractRoutes'));
 router.use('/invoices', require('./invoiceRoutes'));

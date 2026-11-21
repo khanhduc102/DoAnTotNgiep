@@ -53,9 +53,9 @@ const imageExists = (url) => fs.existsSync(path.join(ROOM_IMAGE_DIR, path.basena
 const PROPERTY = {
   name: 'Nhà trọ Test',
   address: '12 Nguyễn Văn Linh',
-  province: 'Đà Nẵng',
-  district: 'Hải Châu',
-  ward: 'Nam Dương',
+  // Địa giới sau sáp nhập 01/07/2025: tỉnh/thành -> phường/xã, không còn quận/huyện
+  province: 'Thành phố Đà Nẵng',
+  ward: 'Phường Hải Châu',
   electricPrice: 3500,
   waterPrice: 15000,
   serviceFees: [
@@ -166,9 +166,26 @@ describe('Nhà trọ: POST/GET /api/properties', () => {
       json: { name: 'A', electricPrice: -1, waterPrice: 'abc', serviceFees: [{ name: 'Wifi', price: 1 }] },
     });
     assert.equal(res.status, 400);
-    for (const field of ['address', 'province', 'district', 'ward', 'electricPrice', 'waterPrice', 'serviceFees']) {
+    for (const field of ['address', 'province', 'ward', 'electricPrice', 'waterPrice', 'serviceFees']) {
       assert.ok(res.body.errors[field], `thiếu lỗi ở ${field}`);
     }
+    // Quận/huyện không còn bắt buộc (địa giới mới không có cấp này)
+    assert.equal(res.body.errors.district, undefined);
+  });
+
+  it('tỉnh/phường phải có trong danh mục địa giới hiện hành và phường thuộc đúng tỉnh (400); quận/huyện để trống', async () => {
+    const wrongProvince = await api('POST', '/properties', { token: tokens.ownerA, json: { ...PROPERTY, province: 'Đà Nẵng' } });
+    assert.equal(wrongProvince.status, 400);
+    assert.ok(wrongProvince.body.errors.province);
+
+    const wrongWard = await api('POST', '/properties', { token: tokens.ownerA, json: { ...PROPERTY, ward: 'Phường Bến Thành' } });
+    assert.equal(wrongWard.status, 400);
+    assert.match(wrongWard.body.errors.ward, /không thuộc Thành phố Đà Nẵng/);
+
+    const ok = await api('POST', '/properties', { token: tokens.ownerA, json: PROPERTY });
+    assert.equal(ok.status, 201);
+    assert.equal(ok.body.data.district, null);
+    assert.equal(ok.body.data.ward, 'Phường Hải Châu');
   });
 
   it('GET chỉ trả nhà trọ của mình, kèm phòng', async () => {

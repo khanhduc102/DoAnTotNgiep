@@ -1,5 +1,5 @@
 import { Avatar, Button } from 'antd'
-import { ArrowLeft, Building2, CalendarDays, Check, Eye, Hash, MapPin, Phone, Ruler, SearchX, Users } from 'lucide-react'
+import { ArrowLeft, Building2, CalendarDays, Check, ExternalLink, Eye, Hash, MapPin, Phone, Ruler, SearchX, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import PageState from '../components/common/PageState'
@@ -15,6 +15,7 @@ import { useAuth } from '../context/AuthContext'
 import { fileUrl } from '../services/httpClient'
 import { listMyRequests } from '../services/rentalRequestService'
 import { getRoomDetail } from '../services/roomService'
+import { formatAddress, mapSearchUrl } from '../utils/address'
 import { formatArea, formatDate, formatDay, formatMoney } from '../utils/format'
 import '../components/rooms/rooms.css'
 
@@ -151,7 +152,7 @@ export default function RoomDetailPage() {
 
   const { room } = result
   const { property, post, owner } = room
-  const address = `${property.address}, ${property.ward}, ${property.district}, ${property.province}`
+  const address = formatAddress(property)
 
   const priceItems = [
     { key: 'deposit', label: 'Tiền cọc', value: formatMoney(room.deposit) },
@@ -193,6 +194,12 @@ export default function RoomDetailPage() {
             <Icon as={MapPin} size={18} />
             {address}
           </p>
+          {/* Tìm theo địa chỉ trên Google Maps (tab mới), không cần khóa API */}
+          <a className="dh-room-detail__map" href={mapSearchUrl(property)} target="_blank" rel="noopener noreferrer">
+            Xem trên bản đồ
+            <Icon as={ExternalLink} size={16} />
+            <span className="dh-sr-only">(mở Google Maps ở tab mới)</span>
+          </a>
         </div>
 
         <aside className="dh-room-detail__aside" aria-label="Giá thuê và liên hệ">

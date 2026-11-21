@@ -32,9 +32,8 @@ async function register(name, role) {
 const PROPERTY = {
   name: 'Nhà trọ Hoa Sen',
   address: '8 Lê Lợi',
-  province: 'Đà Nẵng',
-  district: 'Hải Châu',
-  ward: 'Thạch Thang',
+  province: 'Thành phố Đà Nẵng',
+  ward: 'Phường Hải Châu',
   electricPrice: 3500,
   waterPrice: 15000,
   serviceFees: [{ name: 'Internet', price: 100000, unit: 'tháng' }],
@@ -132,10 +131,10 @@ describe('UC-19 Sửa thông tin nhà trọ: PUT /api/properties/:id', () => {
     const second = await roomWithApprovedPost(property.id);
     const res = await api('PUT', `/properties/${property.id}`, {
       token: tokens.ownerA,
-      json: { ...PROPERTY, address: '25 Võ Nguyên Giáp', district: 'Sơn Trà', ward: 'Phước Mỹ' },
+      json: { ...PROPERTY, address: '25 Võ Nguyên Giáp', ward: 'Phường Sơn Trà' },
     });
     assert.equal(res.status, 200, JSON.stringify(res.body));
-    assert.equal(res.body.data.district, 'Sơn Trà');
+    assert.equal(res.body.data.ward, 'Phường Sơn Trà');
     assert.equal(res.body.data.resubmittedPosts, 2);
     assert.match(res.body.message, /2 tin đăng đã chuyển về chờ duyệt/);
     assert.equal(await postStatus(first.post.id), 'PENDING');
@@ -157,13 +156,52 @@ describe('UC-19 Sửa thông tin nhà trọ: PUT /api/properties/:id', () => {
         deposit: 2000000,
       },
     });
-    const moved = await api('PUT', `/properties/${property.id}`, { token: tokens.ownerA, json: { ...PROPERTY, province: 'Quảng Nam' } });
+    const moved = await api('PUT', `/properties/${property.id}`, { token: tokens.ownerA, json: { ...PROPERTY, province: 'Tỉnh Quảng Ngãi', ward: 'Phường Cẩm Thành' } });
     assert.equal(moved.status, 409);
-    assert.equal((await prisma.property.findUnique({ where: { id: property.id } })).province, 'Đà Nẵng');
+    assert.equal((await prisma.property.findUnique({ where: { id: property.id } })).province, 'Thành phố Đà Nẵng');
 
     const price = await api('PUT', `/properties/${property.id}`, { token: tokens.ownerA, json: { ...PROPERTY, waterPrice: 18000 } });
     assert.equal(price.status, 200);
     assert.equal(price.body.data.waterPrice, 18000);
+  });
+
+  it('địa chỉ kiểu cũ (trước sáp nhập) phải chọn lại theo danh mục mới: 400', async () => {
+    const property = await createProperty();
+    const old = await api('PUT', `/properties/${property.id}`, {
+      token: tokens.ownerA,
+      json: { ...PROPERTY, province: 'Đà Nẵng', district: 'Cẩm Lệ', ward: 'Hòa Thọ Đông' },
+    });
+    assert.equal(old.status, 400);
+    assert.ok(old.body.errors.province);
+  });
+
+  it('nhà trọ đang lưu địa chỉ kiểu cũ: giữ nguyên tỉnh/phường thì vẫn sửa được (200), kể cả khi có hợp đồng; đổi sang địa chỉ cũ khác thì 400', async () => {
+    const legacy = { province: 'Đà Nẵng', district: 'Cẩm Lệ', ward: 'Hòa Thọ Đông' };
+    const property = await prisma.property.create({
+      data: { ...PROPERTY, ...legacy, ownerId: ids.ownerA, serviceFees: { create: PROPERTY.serviceFees } },
+    });
+    const { room, post } = await roomWithApprovedPost(property.id);
+    await prisma.contract.create({
+      data: {
+        code: `HD-PROPLEGACY-${Date.now()}`,
+        roomId: room.id,
+        tenantId: ids.tenant,
+        ownerId: ids.ownerA,
+        startDate: new Date('2026-01-01'),
+        endDate: new Date('2027-01-01'),
+        price: 2000000,
+        deposit: 2000000,
+      },
+    });
+    const price = await api('PUT', `/properties/${property.id}`, { token: tokens.ownerA, json: { ...PROPERTY, ...legacy, electricPrice: 4000 } });
+    assert.equal(price.status, 200, JSON.stringify(price.body));
+    assert.equal(price.body.data.electricPrice, 4000);
+    assert.equal(price.body.data.district, 'Cẩm Lệ');
+    assert.equal(await postStatus(post.id), 'APPROVED');
+
+    const otherOld = await api('PUT', `/properties/${property.id}`, { token: tokens.ownerA, json: { ...PROPERTY, ...legacy, ward: 'Hòa Xuân' } });
+    assert.equal(otherOld.status, 400);
+    assert.ok(otherOld.body.errors.province);
   });
 
   it('dữ liệu sai (400); OWNER khác (403); TENANT (403); không tồn tại, id sai (404); chưa đăng nhập (401)', async () => {
@@ -189,7 +227,7 @@ describe('UC-19 Sửa thông tin nhà trọ: PUT /api/properties/:id', () => {
 describe('UC-19 Chuyển phòng sang nhà trọ khác: PUT /api/rooms/:id kèm propertyId', () => {
   it('chuyển sang nhà trọ khác của mình: 200, phòng đổi nhà trọ, tin đã duyệt về chờ duyệt', async () => {
     const from = await createProperty();
-    const to = await createProperty('ownerA', { name: 'Căn hộ Biển Xanh', district: 'Sơn Trà', ward: 'Phước Mỹ' });
+    const to = await createProperty('ownerA', { name: 'Căn hộ Biển Xanh', ward: 'Phường Sơn Trà' });
     const { room, post } = await roomWithApprovedPost(from.id);
     const res = await api('PUT', `/rooms/${room.id}`, { token: tokens.ownerA, json: roomBody(room, { propertyId: to.id }) });
     assert.equal(res.status, 200, JSON.stringify(res.body));

@@ -5,7 +5,7 @@ export function listMyProperties() {
   return request('/properties')
 }
 
-// { name, address, province, district, ward, description, electricPrice, waterPrice, serviceFees }
+// { name, address, province, ward, district (chỉ địa chỉ cũ, thường null), description, electricPrice, waterPrice, serviceFees }
 export function createProperty(data) {
   return request('/properties', { method: 'POST', body: data })
 }

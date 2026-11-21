@@ -21,6 +21,9 @@ const ENDPOINTS = [
   // UC-11, UC-12: tìm phòng, xem chi tiết (công khai)
   { uc: 'UC-11', method: 'GET', path: '/rooms', access: 'PUBLIC' },
   { uc: 'UC-11', method: 'GET', path: '/amenities', access: 'PUBLIC' },
+  // UC-15, UC-19: danh mục địa giới (sau sáp nhập 07/2025) cho ô chọn địa chỉ nhà trọ
+  { uc: 'UC-15', method: 'GET', path: '/locations/provinces', access: 'PUBLIC' },
+  { uc: 'UC-15', method: 'GET', path: '/locations/provinces/:id/wards', access: 'PUBLIC' },
   { uc: 'UC-12', method: 'GET', path: '/rooms/:id', access: 'PUBLIC' },
   // UC-15, UC-16: đăng tin, quản lý tin (nhà trọ, phòng, tin)
   { uc: 'UC-15', method: 'POST', path: '/properties', access: ['OWNER'] },

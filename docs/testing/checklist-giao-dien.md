@@ -105,7 +105,20 @@ Chạy trên dev, chưa cấu hình SMTP nên liên kết đặt lại được 
 | 59 | UC-19 | Mở "Tạo nhà trọ mới" ngay sau đó | Form trống, không còn dữ liệu của nhà trọ vừa sửa | ✅ |
 | 60 | UC-19 | Chọn nhà trọ "Căn hộ Biển Xanh" → Lưu thay đổi; xem ở 375px | Thẻ tin HS-01 hiện địa chỉ Căn hộ Biển Xanh, trạng thái Chờ duyệt; ngăn kéo ở 375px không tràn, nút cao 44px | ✅ |
 
-**Tổng: 60/60 bước đạt**, phủ đủ 19 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 21/11/2026 — Địa chỉ theo địa giới sau sáp nhập (01/07/2025)
+
+Chủ trọ E2E có nhà "Nhà trọ Hoa Sen" lưu địa chỉ kiểu cũ (Đà Nẵng / Cẩm Lệ / Hòa Thọ Đông, phòng HS-01 có tin đã duyệt) và nhà "Căn hộ Biển Xanh" theo địa giới mới (phòng BX-01). Ảnh: [docs/screenshots/dia-chi](../screenshots/dia-chi).
+
+| # | UC | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 61 | UC-15 | Đăng tin (1280px) → "Tạo nhà trọ mới"; gõ "da nang" ở ô Tỉnh/thành phố | Chỉ còn "Thành phố Đà Nẵng"; ô Phường/xã bị khóa, ghi "Chọn tỉnh/thành phố trước" cho đến khi chọn tỉnh; không còn ô Quận/huyện | ✅ |
+| 62 | UC-15 | Gõ "hoa khanh" ở ô Phường/xã, chọn → nhập tên, số nhà, giá → Tạo nhà trọ | Gõ không dấu vẫn ra "Phường Hòa Khánh"; "Đã tạo nhà trọ…"; ô chọn nhà trọ hiện "…, Phường Hòa Khánh, Thành phố Đà Nẵng" (không có chữ "null"); DB lưu quận/huyện trống | ✅ |
+| 63 | UC-19 | "Sửa nhà trọ này" ở Nhà trọ Hoa Sen (địa chỉ cũ); xem ở 375px | Cảnh báo vàng "Địa chỉ đang theo đơn vị hành chính cũ…" kèm địa chỉ đang lưu; ô tỉnh/phường giữ giá trị cũ; không tràn ngang | ✅ |
+| 64 | UC-19 | Giữ nguyên địa chỉ → Lưu nhà trọ | "Đã lưu nhà trọ…", không báo tin về chờ duyệt; quận/huyện cũ giữ nguyên | ✅ |
+| 65 | UC-19 | Mở lại, chọn "Thành phố Đà Nẵng" (ô phường tự xóa) → "Phường Cẩm Lệ" → Lưu | Cảnh báo vàng biến mất khi đã chọn lại; "Đã lưu nhà trọ. Địa chỉ thay đổi nên 1 tin đăng đã chuyển về chờ duyệt."; DB: Thành phố Đà Nẵng / Phường Cẩm Lệ, quận trống | ✅ |
+| 66 | UC-12 | Chi tiết phòng BX-01 (375px và 1280px) → "Xem trên bản đồ" | Địa chỉ "25 Võ Nguyên Giáp, Phường Sơn Trà, Thành phố Đà Nẵng"; liên kết cao 44px, mở tab mới (noopener); Google Maps định vị đúng 25 Võ Nguyên Giáp, Sơn Trà, Đà Nẵng | ✅ |
+
+**Tổng: 66/66 bước đạt**, phủ đủ 19 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.

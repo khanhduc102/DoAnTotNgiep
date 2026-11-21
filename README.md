@@ -195,7 +195,7 @@ cd backend
 npm test
 ```
 
-- Chạy khoảng 346 ca: API theo 19 use case, kịch bản xuyên suốt, ma trận phân quyền 48 endpoint, bảo mật, seed. Mất khoảng 30 giây.
+- Chạy khoảng 354 ca: API theo 19 use case, kịch bản xuyên suốt, ma trận phân quyền 50 endpoint, danh mục địa giới, bảo mật, seed. Mất khoảng 30 giây.
 - Tài khoản seed trong database kiểm thử dùng miền `.local` (không nhận được thư), và thư chỉ giữ trong bộ nhớ: **bộ test không bao giờ gửi email thật**.
 - Bộ test **dùng database riêng `<tên database>_test`** (ví dụ `duchome_test`). Mỗi lần chạy, nó tự tạo database, áp migration, xóa sạch dữ liệu và seed lại; **không đụng database thật**. Nếu tên database không kết thúc bằng `_test`, bộ test dừng ngay.
 - Tài khoản MySQL trong `DATABASE_URL` cần quyền tạo database. Muốn dùng database khác thì đặt `TEST_DATABASE_URL`.
@@ -229,6 +229,8 @@ Kiểm tra code frontend: `cd frontend && npm run lint && npm run build`.
 | UC-10 | `PUT` | `/api/users/me` | Sửa họ tên, SĐT, ảnh đại diện (multipart) | Đã đăng nhập |
 | UC-11 | `GET` | `/api/rooms` | Tìm phòng: khu vực, giá, diện tích, tiện ích, sắp xếp, phân trang | Công khai |
 | UC-11 | `GET` | `/api/amenities` | Danh sách tiện ích | Công khai |
+| UC-15 | `GET` | `/api/locations/provinces` | 34 tỉnh/thành theo địa giới sau sáp nhập 01/07/2025 (ô chọn địa chỉ nhà trọ) | Công khai |
+| UC-15 | `GET` | `/api/locations/provinces/:id/wards` | Phường/xã của tỉnh có mã `:id`; mã sai → 404 | Công khai |
 | UC-12 | `GET` | `/api/rooms/:id` | Chi tiết phòng (tăng lượt xem) | Công khai |
 | UC-15 | `POST` | `/api/properties` | Tạo nhà trọ kèm phí dịch vụ | OWNER |
 | UC-15 | `GET` | `/api/properties` | Nhà trọ của tôi | OWNER |
@@ -289,6 +291,7 @@ duchome/
 │   │   ├── controllers/        # nhận request, trả response
 │   │   ├── services/           # nghiệp vụ, kiểm tra dữ liệu
 │   │   ├── repositories/       # truy vấn database (Prisma)
+│   │   ├── data/               # danh mục địa giới hành chính sau 01/07/2025 (34 tỉnh, 3.321 phường/xã)
 │   │   ├── middlewares/        # xác thực JWT, upload, giới hạn tốc độ, lỗi
 │   │   └── utils/              # ngày giờ, lỗi, lưu file, transaction
 │   └── tests/                  # Jest + Supertest (setup/, e2e/, ma trận phân quyền)

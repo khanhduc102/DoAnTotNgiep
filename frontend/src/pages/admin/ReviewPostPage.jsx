@@ -11,6 +11,7 @@ import SectionCard from '../../components/ui/SectionCard'
 import { approvePost, getPostForReview, rejectPost } from '../../services/adminPostService'
 import { fileUrl } from '../../services/httpClient'
 import { applyServerErrors } from '../../utils/formErrors'
+import { formatAddress } from '../../utils/address'
 import { formatArea, formatDate, formatMoney } from '../../utils/format'
 import '../../components/rooms/rooms.css'
 import '../../components/ui/list.css'
@@ -250,7 +251,7 @@ export default function ReviewPostPage() {
       <SectionCard title={`Nhà trọ: ${property.name}`}>
         <InfoList
           items={[
-            { label: 'Địa chỉ', wide: true, value: `${property.address}, ${property.ward}, ${property.district}, ${property.province}` },
+            { label: 'Địa chỉ', wide: true, value: formatAddress(property) },
             { label: 'Giá điện', value: `${formatMoney(property.electricPrice)}/kWh` },
             { label: 'Giá nước', value: `${formatMoney(property.waterPrice)}/m³` },
             {

@@ -73,9 +73,10 @@ describe('Kịch bản xuyên suốt: đăng tin -> thuê -> hóa đơn -> thanh
       .send({
         name: 'Nhà trọ Xuyên Suốt',
         address: '1 Đường Kiểm Thử',
-        province: 'Đà Nẵng',
+        province: 'Thành phố Đà Nẵng',
+        // Quận/huyện không bắt buộc nữa; kịch bản vẫn gửi một giá trị riêng để lọc trang tìm phòng chỉ ra phòng của mình
         district: DISTRICT,
-        ward: 'Phường Một',
+        ward: 'Phường Hải Châu',
         electricPrice: 3500,
         waterPrice: 15000,
         serviceFees: [
