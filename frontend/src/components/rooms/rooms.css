@@ -168,12 +168,33 @@
 }
 
 /* ---- Trang chủ ---- */
+/* Khối đầu trang: ảnh minh họa + tiêu đề + ô tìm nhanh. Điện thoại: ảnh nhỏ phía trên chữ;
+   từ 992px: chữ và ô tìm bên trái, ảnh lớn bên phải */
 .dh-home-search {
+  display: grid;
+  gap: var(--dh-space-lg);
   padding: var(--dh-space-xl) var(--dh-space-lg);
   background: var(--dh-color-surface);
   border: 1px solid var(--dh-color-border);
   border-radius: var(--dh-radius);
   box-shadow: var(--dh-shadow-card);
+}
+
+/* Điện thoại: ảnh nhỏ để nút Tìm phòng vẫn nằm trong màn hình đầu tiên (375x812) */
+.dh-home-search__art {
+  width: 100%;
+  max-width: 150px;
+  margin: 0 auto;
+}
+
+.dh-home-search__main {
+  min-width: 0;
+}
+
+.dh-home-search__eyebrow {
+  margin: 0 0 var(--dh-space-xs);
+  font-weight: 600;
+  color: var(--dh-color-primary);
 }
 
 .dh-home-search__title {
@@ -281,7 +302,185 @@
   }
 
   .dh-home-search .ant-form-item {
-    margin-bottom: 0;
+    margin-bottom: var(--dh-space-md);
+  }
+
+  .dh-home-search__art {
+    max-width: 240px;
+  }
+}
+
+@media (min-width: 992px) {
+  .dh-home-search {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: var(--dh-space-xxl);
+  }
+
+  .dh-home-search__art {
+    order: 2;
+    max-width: 460px;
+  }
+}
+
+/* Khu vực nhiều phòng: thẻ bấm được (cao ≥ 44px), 1 cột điện thoại, 2 cột từ 576px, 3 cột từ 992px */
+.dh-area-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dh-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dh-area-link {
+  display: flex;
+  align-items: center;
+  gap: var(--dh-space-sm);
+  min-height: 56px;
+  padding: var(--dh-space-md) var(--dh-space-lg);
+  color: var(--dh-color-text);
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+  transition: border-color var(--dh-motion), box-shadow var(--dh-motion);
+}
+
+.dh-area-link:hover {
+  color: var(--dh-color-text);
+  border-color: var(--dh-color-primary);
+  box-shadow: var(--dh-shadow-card);
+}
+
+.dh-area-link svg {
+  flex: none;
+  color: var(--dh-color-accent);
+}
+
+.dh-area-link__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.dh-area-link__count {
+  flex: none;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+/* Vì sao chọn DUCHOME: 3 thẻ */
+.dh-reasons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dh-space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dh-reason {
+  padding: var(--dh-space-xl);
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+}
+
+.dh-reason__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--dh-space-md);
+  border-radius: 50%;
+  color: var(--dh-color-primary);
+  background: var(--dh-color-primary-soft);
+}
+
+.dh-reason h3 {
+  margin: 0 0 var(--dh-space-xs);
+  font-size: var(--dh-font-size-large);
+  font-weight: 600;
+  line-height: var(--dh-line-height-heading);
+}
+
+.dh-reason p {
+  margin: 0;
+  color: var(--dh-color-text-secondary);
+}
+
+/* Lời mời chủ trọ: ảnh + chữ + liên kết, nền màu chủ đạo nhạt */
+.dh-owner-invite {
+  display: grid;
+  gap: var(--dh-space-lg);
+  align-items: center;
+  margin-top: var(--dh-space-xxl);
+  padding: var(--dh-space-xl) var(--dh-space-lg);
+  background: var(--dh-color-primary-soft);
+  border-radius: var(--dh-radius);
+}
+
+.dh-owner-invite__art {
+  width: 100%;
+  max-width: 200px;
+  margin: 0 auto;
+}
+
+.dh-owner-invite__body h2 {
+  margin: 0 0 var(--dh-space-sm);
+  font-size: var(--dh-font-size-h2);
+  font-weight: 700;
+  line-height: var(--dh-line-height-heading);
+}
+
+.dh-owner-invite__body p {
+  margin: 0 0 var(--dh-space-lg);
+  max-width: 60ch;
+}
+
+.dh-owner-invite__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dh-space-sm);
+  min-height: var(--dh-control-height);
+  padding: 0 var(--dh-space-xl);
+  font-weight: 600;
+  color: var(--dh-color-text-on-primary);
+  background: var(--dh-color-primary);
+  border-radius: var(--dh-radius);
+}
+
+.dh-owner-invite__link:hover,
+.dh-owner-invite__link:focus-visible {
+  color: var(--dh-color-text-on-primary);
+  background: var(--dh-color-primary-hover);
+}
+
+@media (min-width: 576px) {
+  .dh-area-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .dh-reasons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dh-owner-invite {
+    grid-template-columns: 220px minmax(0, 1fr);
+    padding: var(--dh-space-xxl);
+  }
+
+  .dh-owner-invite__art {
+    max-width: none;
+  }
+}
+
+@media (min-width: 992px) {
+  .dh-area-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

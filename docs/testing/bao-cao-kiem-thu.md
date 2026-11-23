@@ -4,7 +4,7 @@
 - **Phạm vi:** 21 use case (UC-01 → UC-21), 58 endpoint REST.
 - **Kết quả chung:**
   - Bộ kiểm thử API tự động **379/379 đạt**, gồm kịch bản xuyên suốt (15/15 bước), ma trận phân quyền (58/58 endpoint), quên mật khẩu, kết thúc hợp đồng, sửa nhà trọ, danh mục địa giới, bảo mật, seed.
-  - Kiểm thử giao diện **86/86 bước đạt**.
+  - Kiểm thử giao diện **92/92 bước đạt**.
   - **0 lỗi nghiêm trọng, 0 lỗi trung bình.** Các lỗi nhẹ L-1, U-1, L-2 đã sửa. Còn D-1 (chờ bản vá của thư viện) và T-1 (cần xác nhận trên trình duyệt thường).
 
 ## 1. Cấu hình kiểm thử

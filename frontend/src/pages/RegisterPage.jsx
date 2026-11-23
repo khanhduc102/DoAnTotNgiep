@@ -1,7 +1,7 @@
 import { Alert, Button, Form, Input, Radio } from 'antd'
 import { Building2, Search } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import AuthCard from '../components/ui/AuthCard'
 import Icon from '../components/ui/Icon'
 import { useAuth } from '../context/AuthContext'
@@ -15,6 +15,8 @@ const ROLE_OPTIONS = [
 // UC-01: Đăng ký. Quy tắc kiểm tra giống AuthService.validateRegistration bên backend.
 export default function RegisterPage() {
   const { register } = useAuth()
+  // ?role=OWNER (từ khối "Bạn có phòng trọ cho thuê?" ở trang chủ) chọn sẵn vai trò chủ trọ
+  const [searchParams] = useSearchParams()
   const [form] = Form.useForm()
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -44,7 +46,7 @@ export default function RegisterPage() {
       }
     >
       {error && <Alert type="error" title={error} showIcon role="alert" />}
-      <Form form={form} layout="vertical" onFinish={onFinish} initialValues={{ role: 'TENANT' }} requiredMark={false}>
+      <Form form={form} layout="vertical" onFinish={onFinish} initialValues={{ role: searchParams.get('role') === 'OWNER' ? 'OWNER' : 'TENANT' }} requiredMark={false}>
         <Form.Item name="role" label="Bạn là">
           <Radio.Group optionType="button" className="dh-role-choice">
             {ROLE_OPTIONS.map((option) => (

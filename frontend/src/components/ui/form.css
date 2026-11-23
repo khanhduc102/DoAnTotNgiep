@@ -4,8 +4,56 @@
 /* ---- Khung trang đăng nhập / đăng ký / quên mật khẩu ---- */
 .dh-auth {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dh-space-lg);
   padding: var(--dh-space-sm) 0 var(--dh-space-xl);
+}
+
+/* Phần giới thiệu bên cạnh form: điện thoại chỉ còn ảnh nhỏ + một dòng; từ 992px đủ ảnh và danh sách lợi ích */
+.dh-auth__showcase {
+  display: flex;
+  align-items: center;
+  gap: var(--dh-space-md);
+  width: 100%;
+  max-width: 440px;
+}
+
+.dh-auth__art {
+  flex: none;
+  width: 96px;
+}
+
+.dh-auth__tagline {
+  margin: 0;
+  font-size: var(--dh-font-size-large);
+  font-weight: 600;
+  line-height: var(--dh-line-height-heading);
+  color: var(--dh-color-primary);
+}
+
+.dh-auth__benefits {
+  display: none;
+  margin: var(--dh-space-lg) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dh-auth__benefits li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dh-space-sm);
+  margin-top: var(--dh-space-sm);
+}
+
+.dh-auth__benefits svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--dh-color-primary);
+}
+
+.dh-auth--wide .dh-auth__showcase {
+  max-width: 520px;
 }
 
 .dh-auth__card {
@@ -96,6 +144,36 @@
 
   .dh-auth__title {
     font-size: var(--dh-font-size-h1);
+  }
+}
+
+@media (min-width: 992px) {
+  .dh-auth {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: var(--dh-space-xxxl);
+  }
+
+  .dh-auth__showcase,
+  .dh-auth--wide .dh-auth__showcase {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--dh-space-xl);
+    max-width: 400px;
+  }
+
+  .dh-auth__art {
+    width: 100%;
+    max-width: 340px;
+  }
+
+  .dh-auth__tagline {
+    font-size: var(--dh-font-size-h2);
+  }
+
+  .dh-auth__benefits {
+    display: block;
   }
 }
 

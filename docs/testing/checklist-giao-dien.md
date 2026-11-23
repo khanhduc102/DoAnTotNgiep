@@ -162,7 +162,20 @@ Phòng RV-01 (tin đã duyệt) của chủ trọ E2E; người thuê "Lê Đã 
 
 Ghi chú: trang Admin "Bình luận & đánh giá" (ẩn / hiện) đã kiểm bằng test API (`reviews.test.js`), chưa bấm thử trên giao diện vì không đăng nhập Admin được trong phiên kiểm thử này.
 
-**Tổng: 86/86 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 23/11/2026 — Làm mới giao diện trang chủ và trang đăng nhập
+
+Ảnh minh họa SVG tự vẽ (`frontend/src/components/illustrations`), chỉ dùng màu token, không tải ảnh ngoài. Dữ liệu: phòng thật trong DB dev. Ảnh: [docs/screenshots/giao-dien-moi](../screenshots/giao-dien-moi).
+
+| # | Trang | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 87 | Trang chủ | Mở / (1280px) | Khối đầu: dòng nhỏ "Phòng trọ, căn hộ cho thuê", tiêu đề h1, ô tìm 2×2 bên trái, ảnh minh họa dãy nhà bên phải; không tràn ngang | ✅ |
+| 88 | Trang chủ | Cuộn xuống | Thứ tự: Khu vực nhiều phòng (thẻ bấm được kèm số phòng) → Phòng mới đăng → Vì sao chọn DUCHOME (3 thẻ) → khối "Bạn có phòng trọ cho thuê?"; tiêu đề h1 → h2 → h3 đúng cấp | ✅ |
+| 89 | Trang chủ | Điện thoại 375px | Ảnh thu nhỏ phía trên tiêu đề; nút "Tìm phòng" vẫn nằm trong màn hình đầu (đáy nút 779/812px); không tràn ngang | ✅ |
+| 90 | Đăng ký | Bấm "Đăng ký tài khoản chủ trọ" ở trang chủ (/register?role=OWNER) | Ô "Người cho thuê" được chọn sẵn | ✅ |
+| 91 | Đăng nhập | 1280px | Hai cột: bên trái ảnh minh họa, câu giới thiệu và 3 lợi ích; bên phải thẻ đăng nhập. Đăng ký, quên mật khẩu dùng cùng khung | ✅ |
+| 92 | Đăng nhập | 375px | Ảnh thu thành dải nhỏ kèm một dòng giới thiệu phía trên thẻ; nút Đăng nhập ở 582/812px; console không lỗi (tab mới) | ✅ |
+
+**Tổng: 92/92 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.
