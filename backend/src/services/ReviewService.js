@@ -74,8 +74,21 @@ class ReviewService {
     return { renterIds: await this.reviewRepository.findRenterIds(room.id), ownerId: room.property.ownerId };
   }
 
-  // GET /rooms/:id/reviews: tổng hợp sao (trung bình, số đánh giá, phân bố 1-5) và trang bình luận gốc kèm trả lời
-  async listForRoom(rawRoomId, query = {}) {
+  // Quyền của người đang xem với phòng (để giao diện hiện đúng ô viết bình luận); khách -> null.
+  // ratedReviewId: đánh giá chấm sao đã có (kể cả đang bị ẩn hoặc nằm ở trang sau) -> không cho chấm sao lần nữa.
+  async viewerOf(user, room, context) {
+    if (!user) return null;
+    return {
+      canComment: user.role === 'TENANT',
+      isRenter: context.renterIds.includes(user.id),
+      isRoomOwner: user.id === context.ownerId,
+      ratedReviewId: user.role === 'TENANT' ? await this.reviewRepository.findRatedReviewId(room.id, user.id) : null,
+    };
+  }
+
+  // GET /rooms/:id/reviews: tổng hợp sao (trung bình, số đánh giá, phân bố 1-5) và trang bình luận gốc kèm trả lời.
+  // user (không bắt buộc): người đang xem, để trả thêm viewer.
+  async listForRoom(rawRoomId, query = {}, user = null) {
     const room = await this.getVisibleRoom(rawRoomId);
     const { page, limit } = parsePaging(query);
     const [threads, total, ratingGroups, context] = await Promise.all([
@@ -91,6 +104,7 @@ class ReviewService {
     const ratingSum = Object.entries(distribution).reduce((sum, [stars, count]) => sum + Number(stars) * count, 0);
 
     return {
+      viewer: await this.viewerOf(user, room, context),
       summary: {
         average: ratingCount === 0 ? null : Math.round((ratingSum / ratingCount) * 10) / 10,
         ratingCount,

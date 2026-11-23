@@ -1,7 +1,7 @@
 const express = require('express');
 const roomController = require('../controllers/RoomController');
 const reviewController = require('../controllers/ReviewController');
-const { authenticate, authorize } = require('../middlewares/authMiddleware');
+const { authenticate, authorize, optionalAuthenticate } = require('../middlewares/authMiddleware');
 const { uploadRoomImages, uploadReviewPhotos } = require('../middlewares/uploadMiddleware');
 const { reviewLimiter } = require('../middlewares/rateLimit');
 
@@ -16,7 +16,8 @@ router.get('/locations', (req, res) => roomController.listLocations(req, res));
 router.get('/mine', ownerOnly, (req, res) => roomController.listMyRooms(req, res));
 router.get('/:id', (req, res) => roomController.getDetail(req, res));
 // UC-21: bình luận, đánh giá phòng - ai cũng xem được; người thuê bình luận / đánh giá, chủ của phòng trả lời
-router.get('/:id/reviews', (req, res) => reviewController.listForRoom(req, res));
+// Đăng nhập không bắt buộc: có token thì trả thêm quyền của người đang xem (đã thuê, chủ phòng, đã chấm sao)
+router.get('/:id/reviews', optionalAuthenticate, (req, res) => reviewController.listForRoom(req, res));
 router.post('/:id/reviews', authenticate, authorize('TENANT', 'OWNER'), reviewLimiter, uploadReviewPhotos, (req, res) =>
   reviewController.createReview(req, res),
 );

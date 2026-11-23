@@ -196,7 +196,7 @@ cd backend
 npm test
 ```
 
-- Chạy khoảng 379 ca: API theo 21 use case, kịch bản xuyên suốt, ma trận phân quyền 58 endpoint, danh mục địa giới, bảo mật, seed. Mất khoảng 30 giây.
+- Chạy khoảng 380 ca: API theo 21 use case, kịch bản xuyên suốt, ma trận phân quyền 58 endpoint, danh mục địa giới, bảo mật, seed. Mất khoảng 30 giây.
 - Tài khoản seed trong database kiểm thử dùng miền `.local` (không nhận được thư), và thư chỉ giữ trong bộ nhớ: **bộ test không bao giờ gửi email thật**.
 - Bộ test **dùng database riêng `<tên database>_test`** (ví dụ `duchome_test`). Mỗi lần chạy, nó tự tạo database, áp migration, xóa sạch dữ liệu và seed lại; **không đụng database thật**. Nếu tên database không kết thúc bằng `_test`, bộ test dừng ngay.
 - Tài khoản MySQL trong `DATABASE_URL` cần quyền tạo database. Muốn dùng database khác thì đặt `TEST_DATABASE_URL`.
@@ -236,7 +236,7 @@ Kiểm tra code frontend: `cd frontend && npm run lint && npm run build`.
 | UC-12 | `GET` | `/api/rooms/:id` | Chi tiết phòng (tăng lượt xem) | Công khai |
 | UC-15 | `POST` | `/api/properties` | Tạo nhà trọ kèm phí dịch vụ | OWNER |
 | UC-15 | `GET` | `/api/properties` | Nhà trọ của tôi | OWNER |
-| UC-21 | `GET` | `/api/rooms/:id/reviews` | Bình luận, đánh giá của phòng: điểm trung bình, phân bố sao, trang bình luận kèm trả lời | Công khai |
+| UC-21 | `GET` | `/api/rooms/:id/reviews` | Bình luận, đánh giá của phòng: điểm trung bình, phân bố sao, trang bình luận kèm trả lời; gửi kèm token thì có thêm `viewer` (quyền của người đang xem) | Công khai |
 | UC-21 | `POST` | `/api/rooms/:id/reviews` | Bình luận (người thuê); chấm sao + tối đa 5 ảnh ở trường `photos` (chỉ người đã thuê phòng); trả lời (`parentId`, kể cả chủ của phòng) | TENANT, OWNER |
 | UC-21 | `PUT` / `DELETE` | `/api/reviews/:id` | Người viết sửa / xóa bình luận của mình | TENANT, OWNER |
 | UC-21 | `GET` | `/api/admin/reviews` | Danh sách bình luận để kiểm duyệt (`status=VISIBLE\|HIDDEN`) | ADMIN |

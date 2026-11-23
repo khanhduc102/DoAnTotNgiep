@@ -157,3 +157,24 @@
     padding: var(--dh-space-xxl);
   }
 }
+
+/* Header khách trên điện thoại: nút gọn (vẫn cao 44px) để đủ chỗ cho chữ DUCHOME; dưới 360px chỉ còn hình logo */
+@media (max-width: 575px) {
+  .dh-header--guest .dh-header__nav {
+    gap: var(--dh-space-xs);
+  }
+
+  .dh-header--guest .dh-header__nav .ant-btn {
+    padding-inline: var(--dh-space-md);
+  }
+
+  .dh-header--guest .dh-logo {
+    font-size: var(--dh-font-size-body);
+  }
+}
+
+@media (max-width: 359px) {
+  .dh-header--guest .dh-logo__text {
+    display: none;
+  }
+}

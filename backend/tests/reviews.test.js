@@ -207,6 +207,23 @@ describe('UC-21 Bình luận và đánh giá phòng', () => {
     assert.equal((await api('GET', `/rooms/${ids.room}/reviews?page=0`)).status, 400);
   });
 
+  it('có token: trả quyền người đang xem (đã thuê, chủ phòng, đánh giá đã có dù ở trang sau); khách / token sai: viewer null', async () => {
+    const list = (token, query = '') => api('GET', `/rooms/${ids.room}/reviews${query}`, { token });
+    assert.equal((await list()).body.data.viewer, null);
+    const badToken = await list('token-sai');
+    assert.equal(badToken.status, 200);
+    assert.equal(badToken.body.data.viewer, null);
+
+    // Đánh giá của renter là mục thứ 2 (mới nhất trước); trang 1 chỉ 1 mục vẫn biết đã chấm sao
+    const renter = (await list(tokens.renter, '?limit=1')).body.data;
+    assert.equal(renter.items.some((item) => item.id === ids.review), false);
+    assert.deepEqual(renter.viewer, { canComment: true, isRenter: true, isRoomOwner: false, ratedReviewId: ids.review });
+
+    assert.deepEqual((await list(tokens.guest)).body.data.viewer, { canComment: true, isRenter: false, isRoomOwner: false, ratedReviewId: null });
+    assert.deepEqual((await list(tokens.ownerA)).body.data.viewer, { canComment: false, isRenter: false, isRoomOwner: true, ratedReviewId: null });
+    assert.equal((await list(tokens.ownerB)).body.data.viewer.isRoomOwner, false);
+  });
+
   it('phòng chưa có tin đã duyệt hoặc không tồn tại: 404', async () => {
     assert.equal((await api('GET', `/rooms/${ids.hiddenRoom}/reviews`)).status, 404);
     assert.equal((await post(ids.hiddenRoom, tokens.guest, { content: 'Xin chào' })).status, 404);

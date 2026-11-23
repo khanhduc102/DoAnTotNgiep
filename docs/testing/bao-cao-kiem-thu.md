@@ -3,8 +3,8 @@
 - **Ngày:** 17/11/2026, cập nhật 18/11/2026 (Task #21: thêm UC-17 Quên mật khẩu, sửa lỗi tồn đọng), 21/11/2026 (thêm UC-18 Kết thúc hợp đồng, UC-19 Sửa thông tin nhà trọ; địa chỉ nhà trọ chọn theo danh mục địa giới sau sáp nhập 01/07/2025; bộ lọc tìm phòng chọn khu vực và mốc giá/diện tích), 23/11/2026 (thêm UC-20 Phòng của tôi, UC-21 Bình luận và đánh giá phòng).
 - **Phạm vi:** 21 use case (UC-01 → UC-21), 58 endpoint REST.
 - **Kết quả chung:**
-  - Bộ kiểm thử API tự động **379/379 đạt**, gồm kịch bản xuyên suốt (15/15 bước), ma trận phân quyền (58/58 endpoint), quên mật khẩu, kết thúc hợp đồng, sửa nhà trọ, danh mục địa giới, bảo mật, seed.
-  - Kiểm thử giao diện **92/92 bước đạt**.
+  - Bộ kiểm thử API tự động **380/380 đạt**, gồm kịch bản xuyên suốt (15/15 bước), ma trận phân quyền (58/58 endpoint), quên mật khẩu, kết thúc hợp đồng, sửa nhà trọ, danh mục địa giới, bảo mật, seed.
+  - Kiểm thử giao diện **94/94 bước đạt**.
   - **0 lỗi nghiêm trọng, 0 lỗi trung bình.** Các lỗi nhẹ L-1, U-1, L-2 đã sửa. Còn D-1 (chờ bản vá của thư viện) và T-1 (cần xác nhận trên trình duyệt thường).
 
 ## 1. Cấu hình kiểm thử
@@ -53,7 +53,7 @@ Trước toàn bộ bộ test, `tests/setup/globalSetup.js` lần lượt:
 | `contractTermination.test.js` | **UC-18 Kết thúc hợp đồng** | 6 | 6 |
 | `propertyUpdate.test.js` | **UC-19 Sửa thông tin nhà trọ**, chuyển phòng sang nhà trọ khác, địa chỉ kiểu cũ | 9 | 9 |
 | `myRooms.test.js` | **UC-20 Phòng của tôi**: số phòng trống/đã thuê/chưa hiển thị, tin mới nhất, hợp đồng hiệu lực, phân quyền | 3 | 3 |
-| `reviews.test.js` | **UC-21 Bình luận và đánh giá phòng**: quyền theo vai trò, chấm sao + ảnh chỉ người đã thuê, trả lời, sửa, xóa, Admin ẩn/hiện, sao ở trang tìm phòng, xóa phòng kéo theo bình luận | 11 | 11 |
+| `reviews.test.js` | **UC-21 Bình luận và đánh giá phòng**: quyền theo vai trò, chấm sao + ảnh chỉ người đã thuê, trả lời, sửa, xóa, Admin ẩn/hiện, sao ở trang tìm phòng, xóa phòng kéo theo bình luận, quyền người đang xem | 12 | 12 |
 | `statistics.test.js` | UC-09 thống kê chủ trọ | 12 | 12 |
 | `statisticsAdmin.test.js` | UC-09 thống kê Admin | 14 | 14 |
 | `transactionRetry.test.js` | Thử lại transaction khi deadlock | 4 | 4 |
@@ -63,7 +63,7 @@ Trước toàn bộ bộ test, `tests/setup/globalSetup.js` lần lượt:
 | `e2e/fullFlow.test.js` | **Kịch bản xuyên suốt** | 15 | 15 |
 | `permissions.test.js` | **Ma trận phân quyền** (58 endpoint + kiểm tra không sót route) | 59 | 59 |
 | `testDatabaseGuard.test.js` | Chốt an toàn database kiểm thử | 2 | 2 |
-| **Tổng** | | **379** | **379** |
+| **Tổng** | | **380** | **380** |
 
 Mỗi use case có **ít nhất một ca đúng và một ca ngoại lệ**: dữ liệu sai (400), sai quyền (403), không tồn tại (404), xung đột trạng thái hoặc trùng (409). Danh sách ca ở mục 4.
 
@@ -119,7 +119,7 @@ Chạy bằng API, mọi bước nối tiếp nhau. Số liệu tính tay:
 | UC-18 | Kết thúc hợp đồng (trả phòng) | `PATCH /contracts/:id/terminate` | `contractTermination` (6): người thuê hoặc chủ trọ kết thúc, ghi ai kết thúc và lý do, phòng về còn trống và hiện lại trên trang tìm phòng, hóa đơn còn nợ vẫn giữ / thiếu lý do hoặc quá 160 ký tự → 400; người ngoài hợp đồng → 404; ADMIN → 403; đã kết thúc → 409; không lập được hóa đơn mới → 409; hai bên bấm cùng lúc chỉ 1 thành công | — | #50–#55 | Đạt |
 | UC-19 | Sửa thông tin nhà trọ (đổi vị trí) | `PUT /properties/:id`, `PUT /rooms/:id` kèm `propertyId` | `propertyUpdate` (7): sửa tên, giá điện nước, thay phí dịch vụ (tin giữ nguyên); đổi địa chỉ thì tin đã duyệt của mọi phòng về chờ duyệt và báo số tin; chuyển phòng sang nhà trọ khác của mình thì tin về chờ duyệt / đang có hợp đồng thì không đổi được địa chỉ (409) nhưng vẫn đổi được giá; dữ liệu sai → 400; OWNER khác, TENANT → 403; không tồn tại → 404; chuyển sang nhà trọ người khác → 403; trùng mã phòng ở nhà trọ mới → 409; phòng đang có hợp đồng không chuyển được → 409; nhà trọ lưu địa chỉ kiểu cũ giữ nguyên tỉnh/phường thì vẫn sửa được (kể cả khi có hợp đồng), đổi sang địa chỉ cũ khác → 400 | — | #56–#60, #63–#65 | Đạt |
 | UC-20 | Phòng của tôi (chủ trọ) | `GET /rooms/mine` | `myRooms` (3): đếm tổng / còn trống / đã thuê / trống mà chưa có tin đã duyệt; mỗi phòng có nhà trọ, ảnh bìa, tin mới nhất (tin bị từ chối rồi gửi lại thì lấy tin mới), hợp đồng hiệu lực kèm người thuê (không lấy hợp đồng đã kết thúc, không lộ email) / chủ trọ khác chỉ thấy phòng của mình; TENANT → 403; chưa đăng nhập → 401 | — | #73–#77 | Đạt |
-| UC-21 | Bình luận và đánh giá phòng | `GET/POST /rooms/:id/reviews`, `PUT/DELETE /reviews/:id`, `GET /admin/reviews`, `PATCH /admin/reviews/:id/status` | `reviews` (11): công khai xem tổng hợp (trung bình, phân bố 1–5, số bình luận); người chưa thuê bình luận được nhưng chấm sao / gửi ảnh → 403 (ảnh vừa tải bị xóa); người đã thuê (hợp đồng kết thúc hoặc đang hiệu lực) chấm sao + tối đa 5 ảnh, lần 2 → 409, nội dung trống / quá 1000 ký tự / sao ngoài 1–5 / quá 5 ảnh → 400; chủ của phòng chỉ trả lời (bình luận gốc → 403), chủ trọ khác → 403, trả lời kèm sao → 400, trả lời câu trả lời → 404; phòng chưa có tin đã duyệt → 404; sửa (chỉ người viết, bỏ ảnh thì xóa file); Admin ẩn → không còn công khai, lọc được, hiện lại, trạng thái sai → 400; xóa bình luận gốc xóa cả trả lời và file; sao trung bình hiện ở trang tìm phòng; xóa phòng xóa luôn bình luận | — | #78–#86 | Đạt |
+| UC-21 | Bình luận và đánh giá phòng | `GET/POST /rooms/:id/reviews`, `PUT/DELETE /reviews/:id`, `GET /admin/reviews`, `PATCH /admin/reviews/:id/status` | `reviews` (11): công khai xem tổng hợp (trung bình, phân bố 1–5, số bình luận); người chưa thuê bình luận được nhưng chấm sao / gửi ảnh → 403 (ảnh vừa tải bị xóa); người đã thuê (hợp đồng kết thúc hoặc đang hiệu lực) chấm sao + tối đa 5 ảnh, lần 2 → 409, nội dung trống / quá 1000 ký tự / sao ngoài 1–5 / quá 5 ảnh → 400; chủ của phòng chỉ trả lời (bình luận gốc → 403), chủ trọ khác → 403, trả lời kèm sao → 400, trả lời câu trả lời → 404; phòng chưa có tin đã duyệt → 404; sửa (chỉ người viết, bỏ ảnh thì xóa file); Admin ẩn → không còn công khai, lọc được, hiện lại, trạng thái sai → 400; xóa bình luận gốc xóa cả trả lời và file; sao trung bình hiện ở trang tìm phòng; xóa phòng xóa luôn bình luận; có token thì trả quyền người đang xem (đã thuê, chủ phòng, đánh giá đã có kể cả ở trang sau), token sai coi như khách | — | #78–#86, #93 | Đạt |
 | UC-16 | Quản lý tin đăng | `GET /posts/mine`, `PUT/DELETE /posts/:id`, `PUT/DELETE /rooms/:id`, `PATCH /rooms/:id/status` | `posts`: sửa tin quay về chờ duyệt, xóa, đổi trạng thái phòng, phân trang / OWNER khác → 403; phòng có hợp đồng không xóa được → 409 | — | #15 | Đạt |
 
 Ngoài ra, **mọi endpoint của 21 use case đều nằm trong ma trận phân quyền** (mục 5). Kiểm thử tự động đảm bảo ma trận khớp đúng danh sách route trong `src/routes`.

@@ -9,7 +9,7 @@ export default function Logo({ to = '/', compact = false }) {
         <rect width="28" height="28" rx="8" fill="currentColor" />
         <path d="M7 13.5 14 8l7 5.5V20a1 1 0 0 1-1 1h-3.5v-4.5h-5V21H8a1 1 0 0 1-1-1v-6.5Z" style={{ stroke: 'var(--dh-color-surface)' }} strokeWidth="1.75" strokeLinejoin="round" />
       </svg>
-      {!compact && <span>DUCHOME</span>}
+      {!compact && <span className="dh-logo__text">DUCHOME</span>}
     </Link>
   )
 }

@@ -39,4 +39,17 @@ function authorize(...roles) {
   };
 }
 
-module.exports = { authenticate, authorize };
+// Đăng nhập không bắt buộc (trang công khai biết thêm ai đang xem): không có token, token sai / hết hạn,
+// tài khoản bị khóa -> coi như khách (req.user để trống), không báo lỗi.
+async function optionalAuthenticate(req, res, next) {
+  if (req.headers.authorization) {
+    try {
+      await authenticate(req, res, () => {});
+    } catch {
+      req.user = undefined;
+    }
+  }
+  next();
+}
+
+module.exports = { authenticate, authorize, optionalAuthenticate };

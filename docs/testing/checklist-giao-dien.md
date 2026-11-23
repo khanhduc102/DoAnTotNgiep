@@ -175,7 +175,10 @@ Ghi chú: trang Admin "Bình luận & đánh giá" (ẩn / hiện) đã kiểm b
 | 91 | Đăng nhập | 1280px | Hai cột: bên trái ảnh minh họa, câu giới thiệu và 3 lợi ích; bên phải thẻ đăng nhập. Đăng ký, quên mật khẩu dùng cùng khung | ✅ |
 | 92 | Đăng nhập | 375px | Ảnh thu thành dải nhỏ kèm một dòng giới thiệu phía trên thẻ; nút Đăng nhập ở 582/812px; console không lỗi (tab mới) | ✅ |
 
-**Tổng: 92/92 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
+| 93 | UC-21 | (Sau khi vá) Người đã thuê có đánh giá 5 sao cũ nằm ở trang bình luận thứ 2 (11 bình luận mới hơn) mở chi tiết phòng | Câu nhắc "Bạn đã chấm sao cho phòng này…", không còn ô chấm sao và ô ảnh (trước khi vá: vẫn hiện, gửi thì bị 409); trang không còn gọi thêm /contracts/mine hay /rooms/mine | ✅ |
+| 94 | Header | (Sau khi vá) Khách chưa đăng nhập, 375px và 360px | Header hiện đủ biểu tượng + chữ DUCHOME, nút Đăng nhập (dạng chữ) và Đăng ký vẫn cao 44px, không tràn ngang; dưới 360px chỉ còn hình logo | ✅ |
+
+**Tổng: 94/94 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.

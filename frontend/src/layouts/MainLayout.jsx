@@ -43,9 +43,9 @@ function GuestLayout() {
   return (
     <Layout className="dh-app">
       {skipLink}
-      <Header className="dh-header">
-        {/* Màn rất hẹp: logo chỉ còn hình để đủ chỗ cho Đăng nhập / Đăng ký */}
-        <Logo compact={screens.sm === false} />
+      <Header className="dh-header dh-header--guest">
+        {/* Điện thoại: giữ chữ DUCHOME (nút Đăng nhập thành nút chữ, nút gọn hơn); chỉ dưới 360px logo mới còn hình */}
+        <Logo />
         <div className="dh-header__spacer" />
         <nav className="dh-header__nav" aria-label="Điều hướng chính">
           {screens.sm && (
@@ -54,7 +54,9 @@ function GuestLayout() {
               Tìm phòng
             </Link>
           )}
-          <Button onClick={() => navigate('/login')}>Đăng nhập</Button>
+          <Button type={screens.sm ? 'default' : 'text'} onClick={() => navigate('/login')}>
+            Đăng nhập
+          </Button>
           <Button type="primary" onClick={() => navigate('/register')}>
             Đăng ký
           </Button>

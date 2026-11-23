@@ -2,9 +2,7 @@ import { App, Button, Pagination } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '../../context/AuthContext'
-import { listMyContracts } from '../../services/contractService'
 import { createReview, deleteReview, listRoomReviews, updateReview } from '../../services/reviewService'
-import { listMyRooms } from '../../services/roomService'
 import PageState from '../common/PageState'
 import SectionCard from '../ui/SectionCard'
 import RatingSummary from './RatingSummary'
@@ -15,30 +13,6 @@ import './reviews.css'
 const PAGE_SIZE = 10
 const ANCHOR = 'danh-gia'
 
-// Quyền của người đang xem với phòng này: đã/đang thuê (chấm sao, ảnh) hoặc là chủ của phòng (trả lời).
-// Lấy từ hợp đồng của người thuê / danh sách phòng của chủ trọ; server vẫn kiểm tra lại khi gửi.
-function useViewerRights(user, roomId) {
-  const [rights, setRights] = useState({ key: null, isRenter: false, isRoomOwner: false })
-  const key = user ? `${user.id}|${roomId}` : null
-
-  useEffect(() => {
-    if (!user || (user.role !== 'TENANT' && user.role !== 'OWNER')) return undefined
-    let active = true
-    const load =
-      user.role === 'TENANT'
-        ? listMyContracts().then((contracts) => ({ isRenter: contracts.some((contract) => contract.room.id === roomId), isRoomOwner: false }))
-        : listMyRooms().then((data) => ({ isRenter: false, isRoomOwner: data.items.some((room) => room.id === roomId) }))
-    load
-      .then((value) => active && setRights({ key: `${user.id}|${roomId}`, ...value }))
-      .catch(() => active && setRights({ key: `${user.id}|${roomId}`, isRenter: false, isRoomOwner: false }))
-    return () => {
-      active = false
-    }
-  }, [user, roomId])
-
-  return rights.key === key ? rights : { isRenter: false, isRoomOwner: false }
-}
-
 // UC-21: mục "Đánh giá & bình luận" ở trang chi tiết phòng.
 // onSummary(summary): báo điểm trung bình, số đánh giá cho phần đầu trang.
 export default function RoomReviews({ roomId, onSummary }) {
@@ -48,8 +22,8 @@ export default function RoomReviews({ roomId, onSummary }) {
   const [page, setPage] = useState(1)
   const [reloadKey, setReloadKey] = useState(0)
   const [result, setResult] = useState(null)
-  const { isRenter, isRoomOwner } = useViewerRights(user, roomId)
-  const requestKey = `${roomId}|${page}|${reloadKey}`
+  // Kèm người đang đăng nhập: đăng nhập / đăng xuất thì tải lại để API trả đúng quyền của người xem
+  const requestKey = `${roomId}|${page}|${reloadKey}|${user?.id ?? 'khach'}`
 
   useEffect(() => {
     let active = true
@@ -76,10 +50,15 @@ export default function RoomReviews({ roomId, onSummary }) {
   }, [loaded, location.hash])
 
   const reload = () => setReloadKey((key) => key + 1)
-  const isTenant = user?.role === 'TENANT'
-  const viewer = user ? { id: user.id, canReply: isTenant || isRoomOwner, canRate: isRenter } : null
   const data = result?.key === requestKey ? result.data : result?.data
-  const alreadyRated = Boolean(data?.items.some((item) => item.author.id === user?.id && item.rating))
+  // Quyền do server tính (GET /rooms/:id/reviews kèm token): đã/đang thuê, chủ của phòng, đã có đánh giá chấm sao
+  // (kể cả khi đánh giá đó ở trang sau). Server vẫn kiểm tra lại khi gửi.
+  const rights = (user && data?.viewer) || {}
+  const isTenant = Boolean(rights.canComment)
+  const isRenter = Boolean(rights.isRenter)
+  const isRoomOwner = Boolean(rights.isRoomOwner)
+  const alreadyRated = Boolean(rights.ratedReviewId)
+  const viewer = user ? { id: user.id, canReply: isTenant || isRoomOwner, canRate: isRenter } : null
 
   const handlers = {
     onReply: async (parent, values) => {

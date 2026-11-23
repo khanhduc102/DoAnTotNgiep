@@ -74,6 +74,15 @@ class ReviewRepository {
     return (await this.prisma.contract.count({ where: { roomId, tenantId: userId } })) > 0;
   }
 
+  // id đánh giá chấm sao (bình luận gốc) của người dùng ở phòng này, chưa có thì null
+  async findRatedReviewId(roomId, userId) {
+    const review = await this.prisma.roomReview.findFirst({
+      where: { roomId, userId, parentId: null, rating: { not: null } },
+      select: { id: true },
+    });
+    return review?.id ?? null;
+  }
+
   // Người dùng đã có đánh giá chấm sao cho phòng chưa (mỗi người một đánh giá mỗi phòng); bỏ qua bình luận exceptId
   async hasRatedReview(roomId, userId, exceptId = null) {
     const count = await this.prisma.roomReview.count({

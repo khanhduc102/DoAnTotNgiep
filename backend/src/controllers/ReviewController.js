@@ -6,9 +6,9 @@ class ReviewController {
     this.reviewService = service;
   }
 
-  // GET /api/rooms/:id/reviews?page=&limit= (công khai)
+  // GET /api/rooms/:id/reviews?page=&limit= (công khai; có token thì kèm quyền của người đang xem)
   async listForRoom(req, res) {
-    res.json({ data: await this.reviewService.listForRoom(req.params.id, req.query) });
+    res.json({ data: await this.reviewService.listForRoom(req.params.id, req.query, req.user) });
   }
 
   // POST /api/rooms/:id/reviews  body: content, rating?, parentId?, photos[]?
