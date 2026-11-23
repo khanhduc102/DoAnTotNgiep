@@ -90,6 +90,6 @@ describe('Ma trận phân quyền (vai trò x endpoint)', () => {
     const inMatrix = ENDPOINTS.map((e) => `${e.method} ${e.path}`);
     assert.deepEqual(declared.filter((route) => !inMatrix.includes(route)), [], 'route chưa có trong ma trận');
     assert.deepEqual(inMatrix.filter((route) => !declared.includes(route)), [], 'ma trận có route không tồn tại');
-    assert.equal(ENDPOINTS.length, 51);
+    assert.equal(ENDPOINTS.length, 52);
   });
 });

@@ -1,6 +1,7 @@
 import {
   ChartColumn,
   ClipboardCheck,
+  DoorOpen,
   FileSignature,
   FileText,
   Inbox,
@@ -26,6 +27,7 @@ export const ROLE_MENUS = {
   ],
   OWNER: [
     { path: '/owner', label: 'Tổng quan', icon: LayoutDashboard },
+    { path: '/owner/rooms', label: 'Phòng của tôi', icon: DoorOpen },
     { path: '/owner/posts', label: 'Tin đăng của tôi', icon: Newspaper },
     { path: '/owner/posts/new', label: 'Đăng tin cho thuê', icon: SquarePlus },
     { path: '/owner/requests', label: 'Yêu cầu thuê', icon: Inbox },

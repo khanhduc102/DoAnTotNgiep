@@ -132,7 +132,19 @@ Dữ liệu: 1 chủ trọ có phòng ở Thành phố Đà Nẵng (Phường H�
 
 | 72 | UC-11 | (Sau khi vá) Mở /rooms?province=Đà Nẵng khi danh sách khu vực ghi "Đà Nẵng 3 phòng", "Thành phố Đà Nẵng 1 phòng" | Ra đúng 3 phòng (trước khi vá lọc kiểu "chứa" nên ra cả phòng của Thành phố Đà Nẵng); console không có lỗi ở trang chủ, tìm phòng, đăng tin (mở form sửa nhà trọ địa chỉ cũ, form tạo mới), hợp đồng, tin đăng | ✅ |
 
-**Tổng: 72/72 bước đạt**, phủ đủ 19 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 23/11/2026 — UC-20 Phòng của tôi
+
+Chủ trọ E2E có 2 nhà trọ, 5 phòng: HS-01 trống + tin đã duyệt, HS-02 trống + tin bị từ chối, HS-03 trống chưa có tin, BX-01 đã thuê (hợp đồng hiệu lực), BX-02 trống + tin chờ duyệt. Chạy trên bản riêng ở cổng 5001/5174 vì cổng 5000/5173 đang được dùng. Ảnh: [docs/screenshots/uc20](../screenshots/uc20).
+
+| # | UC | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 73 | UC-20 | Tổng quan chủ trọ → thẻ "Tỷ lệ lấp đầy" → "Xem phòng trống, phòng đã thuê" | Sang /owner/rooms; menu có mục "Phòng của tôi" | ✅ |
+| 74 | UC-20 | Trang Phòng của tôi (1280px) | 4 thẻ số: 5 phòng (2 nhà trọ), 4 còn trống, 1 đã cho thuê (lấp đầy 20%), 3 trống nhưng chưa hiển thị; phòng nhóm theo nhà trọ (h2 tên nhà, h3 tên phòng); BX-01 hiện người thuê, số điện thoại, mã hợp đồng, hạn 31/08/2027 | ✅ |
+| 75 | UC-20 | Tab "Chưa hiển thị (3)" | Chỉ còn BX-02, HS-02, HS-03; HS-02 hiện lý do từ chối; URL ?status=UNLISTED | ✅ |
+| 76 | UC-20 | Tab "Còn trống", ô "Lọc theo nhà trọ" → Nhà trọ Hoa Sen | Chỉ còn HS-01, HS-02, HS-03; URL giữ cả status và property; ô chọn có tên đọc "Lọc theo nhà trọ" | ✅ |
+| 77 | UC-20 | Điện thoại 375px | Không tràn ngang (sau khi rút gọn huy hiệu thành "Đang hiển thị"); nút cao 44px; console không lỗi | ✅ |
+
+**Tổng: 77/77 bước đạt**, phủ đủ 20 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.

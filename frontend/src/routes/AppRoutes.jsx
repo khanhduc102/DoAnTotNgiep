@@ -12,6 +12,7 @@ import NotFoundPage from '../pages/NotFoundPage'
 import CreatePostPage from '../pages/owner/CreatePostPage'
 import InvoicesPage from '../pages/owner/InvoicesPage'
 import MyPostsPage from '../pages/owner/MyPostsPage'
+import MyRoomsPage from '../pages/owner/MyRoomsPage'
 import OwnerContractsPage from '../pages/owner/OwnerContractsPage'
 import ReceivedRequestsPage from '../pages/owner/ReceivedRequestsPage'
 import PlaceholderPage from '../pages/PlaceholderPage'
@@ -38,6 +39,7 @@ const DASHBOARDS = { TENANT: TenantDashboard, OWNER: OwnerDashboard, ADMIN: Admi
 
 // Trang đã làm xong, theo đường dẫn của mục menu
 const PAGES = {
+  '/owner/rooms': MyRoomsPage,
   '/owner/posts': MyPostsPage,
   '/owner/posts/new': CreatePostPage,
   '/owner/requests': ReceivedRequestsPage,

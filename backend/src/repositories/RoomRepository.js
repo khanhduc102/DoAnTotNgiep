@@ -173,6 +173,29 @@ class RoomRepository {
     return this.prisma.post.count({ where: searchWhere(filter) });
   }
 
+  // UC-20: mọi phòng của chủ trọ kèm ảnh bìa, nhà trọ, tin đăng mới nhất và hợp đồng đang hiệu lực
+  findByOwnerWithOccupancy(ownerId) {
+    return this.prisma.room.findMany({
+      where: { property: { ownerId } },
+      orderBy: [{ propertyId: 'desc' }, { code: 'asc' }],
+      include: {
+        images: { orderBy: { sortOrder: 'asc' }, take: 1 },
+        property: { select: { id: true, name: true, address: true, ward: true, district: true, province: true } },
+        posts: {
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          take: 1,
+          select: { id: true, title: true, status: true, rejectReason: true, publishedAt: true },
+        },
+        contracts: {
+          where: { status: 'ACTIVE' },
+          orderBy: { startDate: 'desc' },
+          take: 1,
+          select: { id: true, code: true, startDate: true, endDate: true, tenant: { select: { fullName: true, phone: true } } },
+        },
+      },
+    });
+  }
+
   // Khu vực đang có phòng tìm được (cùng điều kiện cố định của tìm kiếm): mỗi nhà trọ kèm số phòng
   // còn trống có tin đã duyệt. Dùng cho ô chọn tỉnh/phường ở bộ lọc tìm phòng.
   findSearchLocations() {

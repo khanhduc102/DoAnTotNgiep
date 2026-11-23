@@ -301,6 +301,40 @@ class RoomService {
     return toRoomDetail(room, post, viewCount);
   }
 
+  // UC-20: danh sách phòng của chủ trọ để biết phòng nào còn trống, phòng nào đã có người thuê.
+  // summary: tổng phòng, còn trống, đã thuê, còn trống nhưng chưa hiện trên trang tìm phòng (chưa có tin đã duyệt).
+  async listMyRooms(ownerId) {
+    const rooms = await this.roomRepository.findByOwnerWithOccupancy(ownerId);
+    const items = rooms.map((room) => {
+      const post = room.posts[0] ?? null;
+      const contract = room.contracts[0] ?? null;
+      return {
+        id: room.id,
+        code: room.code,
+        area: room.area,
+        price: room.price,
+        maxOccupants: room.maxOccupants,
+        status: room.status,
+        coverImage: room.images[0]?.url ?? null,
+        property: room.property,
+        post,
+        contract,
+        // Hiện trên trang tìm phòng (UC-11) khi còn trống và có tin đã duyệt
+        listed: room.status === 'AVAILABLE' && post?.status === 'APPROVED',
+      };
+    });
+    const count = (test) => items.filter(test).length;
+    return {
+      summary: {
+        total: items.length,
+        available: count((room) => room.status === 'AVAILABLE'),
+        rented: count((room) => room.status === 'RENTED'),
+        unlisted: count((room) => room.status === 'AVAILABLE' && !room.listed),
+      },
+      items,
+    };
+  }
+
   // UC-11: tỉnh/thành và phường/xã đang có phòng tìm được, kèm số phòng, để người tìm chọn thay vì gõ tay.
   // Trả [{ name, roomCount, wards: [{ name, roomCount }] }], xếp theo tên (bỏ chữ "Thành phố", "Tỉnh",
   // "Phường", "Xã" ở đầu khi so). Nhà trọ còn lưu địa chỉ kiểu cũ (trước 07/2025) hiện đúng tên đang lưu.

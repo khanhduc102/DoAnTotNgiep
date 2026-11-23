@@ -57,6 +57,7 @@ export default function OwnerDashboard() {
             title="Tỷ lệ lấp đầy"
             value={`${formatNumber(occupancy.rate)}%`}
             description={`${occupancy.rentedRooms}/${occupancy.totalRooms} phòng đang cho thuê`}
+            action={occupancy.totalRooms > 0 && <Link to="/owner/rooms">Xem phòng trống, phòng đã thuê</Link>}
           >
             <Progress percent={occupancy.rate} showInfo={false} size="small" aria-label="Tỷ lệ lấp đầy" />
           </KpiCard>

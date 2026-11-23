@@ -193,6 +193,41 @@
   margin-bottom: var(--dh-space-lg);
 }
 
+/* UC-20 Phòng của tôi: thanh lọc (tab trạng thái + chọn nhà trọ) và nhóm phòng theo nhà trọ */
+.dh-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dh-space-sm) var(--dh-space-lg);
+  margin-top: var(--dh-space-xl);
+}
+
+.dh-toolbar .ant-tabs {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dh-room-group {
+  margin-top: var(--dh-space-xl);
+}
+
+.dh-room-group__head {
+  margin-bottom: var(--dh-space-md);
+}
+
+.dh-room-group__head h2 {
+  margin: 0;
+  font-size: var(--dh-font-size-h3);
+  font-weight: 700;
+  line-height: var(--dh-line-height-heading);
+}
+
+.dh-room-group__head p {
+  margin: var(--dh-space-xs) 0 0;
+  color: var(--dh-color-text-secondary);
+}
+
 /* Dòng trong ô chọn khu vực (bộ lọc tìm phòng): tên bên trái, số phòng bên phải */
 .dh-area-option {
   display: flex;

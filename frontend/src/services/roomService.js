@@ -1,5 +1,10 @@
 import { request } from './httpClient'
 
+// UC-20: { summary: { total, available, rented, unlisted }, items: [phòng kèm nhà trọ, tin mới nhất, hợp đồng hiệu lực] }
+export function listMyRooms() {
+  return request('/rooms/mine')
+}
+
 // [{ name, roomCount, wards: [{ name, roomCount }] }] - tỉnh/thành, phường/xã đang có phòng cho thuê
 // (công khai), cho ô chọn khu vực ở bộ lọc tìm phòng và trang chủ
 export function listRoomLocations() {

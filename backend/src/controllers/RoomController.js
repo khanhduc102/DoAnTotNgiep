@@ -12,6 +12,11 @@ class RoomController {
     res.json({ data: result });
   }
 
+  // GET /api/rooms/mine - phòng của chủ trọ đang đăng nhập (UC-20)
+  async listMyRooms(req, res) {
+    res.json({ data: await this.roomService.listMyRooms(req.user.id) });
+  }
+
   // GET /api/rooms/locations - khu vực đang có phòng (bộ lọc tìm phòng)
   async listLocations(req, res) {
     res.json({ data: await this.roomService.listSearchLocations() });
