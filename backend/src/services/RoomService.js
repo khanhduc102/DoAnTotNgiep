@@ -236,8 +236,9 @@ class RoomService {
     if (await this.roomRepository.hasHistory(room.id)) {
       throw new AppError(409, 'Phòng đã có lịch sử thuê (hợp đồng hoặc yêu cầu thuê), không thể xóa');
     }
+    const reviewImageUrls = await this.roomRepository.findReviewImageUrls(room.id);
     await this.roomRepository.deleteWithPosts(room.id);
-    await removeFiles(room.images.map((image) => image.url));
+    await removeFiles([...room.images.map((image) => image.url), ...reviewImageUrls]);
   }
 
   // Đọc tiêu chí tìm kiếm từ query string. Ô bỏ trống = không lọc theo tiêu chí đó;
@@ -364,8 +365,13 @@ class RoomService {
       this.roomRepository.findByFilter(filter, { sort, skip: (page - 1) * limit, take: limit }),
       this.roomRepository.countByFilter(filter),
     ]);
+    // UC-21: kèm điểm sao trung bình và số đánh giá của từng phòng (chưa có đánh giá -> null)
+    const ratings = posts.length > 0 ? await this.roomRepository.ratingSummaryByRooms(posts.map((post) => post.room.id)) : [];
+    const ratingOf = new Map(
+      ratings.map((row) => [row.roomId, { average: Math.round(row._avg.rating * 10) / 10, count: row._count.rating }]),
+    );
     return {
-      items: posts.map(toSearchResult),
+      items: posts.map((post) => ({ ...toSearchResult(post), rating: ratingOf.get(post.room.id) ?? null })),
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
     };
   }

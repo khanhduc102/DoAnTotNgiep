@@ -51,6 +51,12 @@ enum PostStatus {
   REJECTED
 }
 
+// Bình luận, đánh giá phòng (UC-21): Admin ẩn bình luận vi phạm
+enum ReviewStatus {
+  VISIBLE
+  HIDDEN
+}
+
 // ===================== NGƯỜI DÙNG =====================
 
 model User {
@@ -70,6 +76,7 @@ model User {
   tenantContracts Contract[]      @relation("ContractTenant")
   ownerContracts  Contract[]      @relation("ContractOwner")
   reviewedPosts   Post[]          @relation("PostReviewer")
+  roomReviews     RoomReview[]    @relation("ReviewAuthor")
 
   @@map("users")
 }
@@ -133,6 +140,7 @@ model Room {
   rentalRequests RentalRequest[]
   contracts      Contract[]
   posts          Post[]
+  reviews        RoomReview[]
 
   @@unique([propertyId, code])
   // Tìm kiếm phòng còn trống theo giá, diện tích (UC-11)
@@ -287,4 +295,42 @@ model Post {
   // Lọc tin đã duyệt, sắp xếp theo ngày duyệt (UC-11); hàng đợi kiểm duyệt (UC-07)
   @@index([status, publishedAt])
   @@map("posts")
+}
+
+// UC-21: bình luận và đánh giá phòng. parentId: trả lời một bình luận gốc (chỉ 1 cấp, xóa gốc thì xóa trả lời).
+// rating (1-5) và ảnh thực tế chỉ có ở bình luận gốc của người đang/đã thuê phòng (có hợp đồng với phòng).
+model RoomReview {
+  id        Int          @id @default(autoincrement())
+  roomId    Int
+  userId    Int
+  parentId  Int?
+  rating    Int?
+  content   String       @db.VarChar(1000)
+  status    ReviewStatus @default(VISIBLE)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  room    Room              @relation(fields: [roomId], references: [id])
+  user    User              @relation("ReviewAuthor", fields: [userId], references: [id])
+  parent  RoomReview?       @relation("ReviewReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies RoomReview[]      @relation("ReviewReplies")
+  images  RoomReviewImage[]
+
+  // Danh sách bình luận của một phòng (UC-21), mới nhất trước; hàng đợi kiểm duyệt của Admin
+  @@index([roomId, parentId, status, createdAt])
+  @@index([status, createdAt])
+  @@map("room_reviews")
+}
+
+// Ảnh thực tế kèm đánh giá (tối đa 5 ảnh mỗi đánh giá)
+model RoomReviewImage {
+  id        Int      @id @default(autoincrement())
+  reviewId  Int
+  url       String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  review RoomReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@map("room_review_images")
 }

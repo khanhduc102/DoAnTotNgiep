@@ -150,12 +150,31 @@ class RoomRepository {
     return contracts + requests > 0;
   }
 
-  // Xóa phòng cùng các tin đăng của phòng; ảnh và tiện ích tự xóa theo (onDelete: Cascade)
+  // Ảnh thực tế trong bình luận của phòng (để xóa file khi xóa phòng)
+  async findReviewImageUrls(roomId) {
+    const images = await this.prisma.roomReviewImage.findMany({ where: { review: { roomId } }, select: { url: true } });
+    return images.map((image) => image.url);
+  }
+
+  // Xóa phòng cùng các tin đăng và bình luận của phòng (trả lời trước, bình luận gốc sau);
+  // ảnh phòng, tiện ích, ảnh bình luận tự xóa theo (onDelete: Cascade)
   deleteWithPosts(id) {
     return this.prisma.$transaction([
       this.prisma.post.deleteMany({ where: { roomId: id } }),
+      this.prisma.roomReview.deleteMany({ where: { roomId: id, parentId: { not: null } } }),
+      this.prisma.roomReview.deleteMany({ where: { roomId: id } }),
       this.prisma.room.delete({ where: { id } }),
     ]);
+  }
+
+  // UC-21: điểm sao trung bình và số đánh giá của các phòng (thẻ phòng ở trang tìm kiếm)
+  ratingSummaryByRooms(roomIds) {
+    return this.prisma.roomReview.groupBy({
+      by: ['roomId'],
+      where: { roomId: { in: roomIds }, parentId: null, status: 'VISIBLE', rating: { not: null } },
+      _avg: { rating: true },
+      _count: { rating: true },
+    });
   }
 
   // UC-11: tìm phòng còn trống có tin đã duyệt. sort: newest | price_asc | price_desc

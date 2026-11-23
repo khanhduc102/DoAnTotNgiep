@@ -7,7 +7,7 @@ DUCHOME là đồ án tốt nghiệp: một website cho thuê phòng trọ dùng
 - **Người cho thuê (OWNER):** tạo nhà trọ, phòng, đăng tin; duyệt yêu cầu thuê (hệ thống tự tạo hợp đồng); nhập chỉ số điện nước, lập hóa đơn, ghi nhận thanh toán; xem thống kê doanh thu, công nợ, tỷ lệ lấp đầy.
 - **Quản trị viên (ADMIN):** kiểm duyệt tin đăng, khóa/mở khóa tài khoản, xem thống kê toàn hệ thống.
 
-Hệ thống có 20 use case (UC-01 → UC-20; bổ sung sau: UC-17 Quên mật khẩu, UC-18 Kết thúc hợp đồng, UC-19 Sửa thông tin nhà trọ, UC-20 Phòng của tôi). Báo cáo kiểm thử và bảng truy vết nằm trong [docs/testing](docs/testing).
+Hệ thống có 21 use case (UC-01 → UC-21; bổ sung sau: UC-17 Quên mật khẩu, UC-18 Kết thúc hợp đồng, UC-19 Sửa thông tin nhà trọ, UC-20 Phòng của tôi, UC-21 Bình luận và đánh giá phòng). Báo cáo kiểm thử và bảng truy vết nằm trong [docs/testing](docs/testing).
 
 ## Mục lục
 1. [Công nghệ](#1-công-nghệ)
@@ -173,6 +173,7 @@ Trên trang **Đăng nhập** hoặc **Đăng ký**, bấm **"Quên mật khẩu
 | `LOGIN_RATE_LIMIT` | | Số lần đăng nhập **sai** / 15 phút / (IP + email), mặc định 10 |
 | `REGISTER_RATE_LIMIT` | | Số lần đăng ký / giờ / IP, mặc định 20 |
 | `FORGOT_PASSWORD_RATE_LIMIT` | | Số lần yêu cầu quên mật khẩu / giờ / (IP + email), mặc định 5 |
+| `REVIEW_RATE_LIMIT` | | Số lần gửi / sửa bình luận / giờ / tài khoản (UC-21), mặc định 30 |
 | `TRUST_PROXY` | | Số reverse proxy đứng trước server (nginx: `1`), để lấy đúng IP |
 | `UPLOAD_DIR` | | Thư mục lưu ảnh (mặc định `backend/uploads`) |
 | `SEED_RESET_PASSWORDS` | | `true`: seed đặt lại mật khẩu admin/demo theo `.env` |
@@ -195,7 +196,7 @@ cd backend
 npm test
 ```
 
-- Chạy khoảng 362 ca: API theo 20 use case, kịch bản xuyên suốt, ma trận phân quyền 52 endpoint, danh mục địa giới, bảo mật, seed. Mất khoảng 30 giây.
+- Chạy khoảng 379 ca: API theo 21 use case, kịch bản xuyên suốt, ma trận phân quyền 58 endpoint, danh mục địa giới, bảo mật, seed. Mất khoảng 30 giây.
 - Tài khoản seed trong database kiểm thử dùng miền `.local` (không nhận được thư), và thư chỉ giữ trong bộ nhớ: **bộ test không bao giờ gửi email thật**.
 - Bộ test **dùng database riêng `<tên database>_test`** (ví dụ `duchome_test`). Mỗi lần chạy, nó tự tạo database, áp migration, xóa sạch dữ liệu và seed lại; **không đụng database thật**. Nếu tên database không kết thúc bằng `_test`, bộ test dừng ngay.
 - Tài khoản MySQL trong `DATABASE_URL` cần quyền tạo database. Muốn dùng database khác thì đặt `TEST_DATABASE_URL`.
@@ -235,6 +236,11 @@ Kiểm tra code frontend: `cd frontend && npm run lint && npm run build`.
 | UC-12 | `GET` | `/api/rooms/:id` | Chi tiết phòng (tăng lượt xem) | Công khai |
 | UC-15 | `POST` | `/api/properties` | Tạo nhà trọ kèm phí dịch vụ | OWNER |
 | UC-15 | `GET` | `/api/properties` | Nhà trọ của tôi | OWNER |
+| UC-21 | `GET` | `/api/rooms/:id/reviews` | Bình luận, đánh giá của phòng: điểm trung bình, phân bố sao, trang bình luận kèm trả lời | Công khai |
+| UC-21 | `POST` | `/api/rooms/:id/reviews` | Bình luận (người thuê); chấm sao + tối đa 5 ảnh ở trường `photos` (chỉ người đã thuê phòng); trả lời (`parentId`, kể cả chủ của phòng) | TENANT, OWNER |
+| UC-21 | `PUT` / `DELETE` | `/api/reviews/:id` | Người viết sửa / xóa bình luận của mình | TENANT, OWNER |
+| UC-21 | `GET` | `/api/admin/reviews` | Danh sách bình luận để kiểm duyệt (`status=VISIBLE\|HIDDEN`) | ADMIN |
+| UC-21 | `PATCH` | `/api/admin/reviews/:id/status` | Ẩn / hiện bình luận vi phạm | ADMIN |
 | UC-20 | `GET` | `/api/rooms/mine` | Phòng của tôi: số phòng trống / đã thuê, tin đăng và người thuê của từng phòng | OWNER |
 | UC-19 | `PUT` | `/api/properties/:id` | Sửa nhà trọ (địa chỉ, giá điện nước, phí dịch vụ); đổi địa chỉ thì tin đã duyệt về chờ duyệt | OWNER |
 | UC-15 | `POST` | `/api/rooms` | Tạo phòng kèm ảnh (multipart) | OWNER |

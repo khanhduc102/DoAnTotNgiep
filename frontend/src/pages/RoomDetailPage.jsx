@@ -5,6 +5,9 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import PageState from '../components/common/PageState'
 import StatusTag from '../components/common/StatusTag'
 import RentRequestModal from '../components/rentals/RentRequestModal'
+import RoomReviews from '../components/reviews/RoomReviews'
+import { formatStars } from '../components/reviews/reviewFormat'
+import StarRating from '../components/reviews/StarRating'
 import RoomGallery from '../components/rooms/RoomGallery'
 import CtaButton from '../components/ui/CtaButton'
 import EmptyState from '../components/ui/EmptyState'
@@ -115,6 +118,8 @@ export default function RoomDetailPage() {
   const location = useLocation()
   const [reloadKey, setReloadKey] = useState(0)
   const [result, setResult] = useState(null)
+  // UC-21: điểm sao trung bình (do mục Đánh giá & bình luận báo lên) để hiện cạnh tiêu đề
+  const [ratingSummary, setRatingSummary] = useState(null)
   const requestKey = `${id}|${reloadKey}`
 
   useEffect(() => {
@@ -194,6 +199,20 @@ export default function RoomDetailPage() {
             <Icon as={MapPin} size={18} />
             {address}
           </p>
+          {ratingSummary && (
+            <a className="dh-room-detail__rating" href="#danh-gia">
+              {ratingSummary.ratingCount > 0 ? (
+                <>
+                  <StarRating value={ratingSummary.average} count={ratingSummary.ratingCount} />
+                  <span aria-hidden="true">
+                    <strong>{formatStars(ratingSummary.average)}</strong> · {ratingSummary.ratingCount} đánh giá
+                  </span>
+                </>
+              ) : (
+                <span>{ratingSummary.commentCount > 0 ? `${ratingSummary.commentCount} bình luận` : 'Chưa có đánh giá'}</span>
+              )}
+            </a>
+          )}
           {/* Tìm theo địa chỉ trên Google Maps (tab mới), không cần khóa API */}
           <a className="dh-room-detail__map" href={mapSearchUrl(property)} target="_blank" rel="noopener noreferrer">
             Xem trên bản đồ
@@ -286,6 +305,8 @@ export default function RoomDetailPage() {
               </div>
             </SectionCard>
           )}
+
+          <RoomReviews roomId={room.id} onSummary={setRatingSummary} />
         </div>
       </div>
     </>

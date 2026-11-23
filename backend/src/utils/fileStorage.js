@@ -10,11 +10,16 @@ const ROOM_IMAGE_DIR = path.join(UPLOAD_ROOT, 'rooms');
 const ROOM_IMAGE_URL_PREFIX = '/uploads/rooms/';
 // Số ảnh tối đa của một phòng (uploadMiddleware và RoomService cùng dùng)
 const ROOM_IMAGE_MAX_COUNT = 10;
+// UC-21: ảnh thực tế kèm đánh giá phòng
+const REVIEW_IMAGE_DIR = path.join(UPLOAD_ROOT, 'reviews');
+const REVIEW_IMAGE_URL_PREFIX = '/uploads/reviews/';
+const REVIEW_IMAGE_MAX_COUNT = 5;
 
 // Đường dẫn lưu trong DB -> thư mục chứa file
 const FOLDERS = [
   [AVATAR_URL_PREFIX, AVATAR_DIR],
   [ROOM_IMAGE_URL_PREFIX, ROOM_IMAGE_DIR],
+  [REVIEW_IMAGE_URL_PREFIX, REVIEW_IMAGE_DIR],
 ];
 
 for (const [, dir] of FOLDERS) fs.mkdirSync(dir, { recursive: true });
@@ -34,6 +39,9 @@ module.exports = {
   ROOM_IMAGE_DIR,
   ROOM_IMAGE_URL_PREFIX,
   ROOM_IMAGE_MAX_COUNT,
+  REVIEW_IMAGE_DIR,
+  REVIEW_IMAGE_URL_PREFIX,
+  REVIEW_IMAGE_MAX_COUNT,
   removeUploadedFile,
   // Tên cũ, UserService (UC-10) đang dùng
   removeAvatarFile: removeUploadedFile,

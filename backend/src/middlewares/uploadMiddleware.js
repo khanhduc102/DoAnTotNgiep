@@ -1,6 +1,6 @@
 const multer = require('multer');
 const AppError = require('../utils/AppError');
-const { AVATAR_DIR, ROOM_IMAGE_DIR, ROOM_IMAGE_MAX_COUNT } = require('../utils/fileStorage');
+const { AVATAR_DIR, ROOM_IMAGE_DIR, ROOM_IMAGE_MAX_COUNT, REVIEW_IMAGE_DIR, REVIEW_IMAGE_MAX_COUNT } = require('../utils/fileStorage');
 
 // Kiểu file được nhận -> đuôi file khi lưu
 const IMAGE_TYPES = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
@@ -39,10 +39,24 @@ const uploadRoomImages = multer({
   fileFilter: imageFilter('images', 'Ảnh phòng chỉ nhận JPG, PNG hoặc WEBP'),
 }).array('images', ROOM_IMAGE_MAX_COUNT);
 
+// UC-21: tối đa 5 ảnh thực tế ở trường "photos" khi đánh giá phòng (khác tên trường với ảnh phòng để báo lỗi đúng)
+const uploadReviewPhotos = multer({
+  storage: multer.diskStorage({
+    destination: REVIEW_IMAGE_DIR,
+    filename: (req, file, cb) => {
+      const random = Math.floor(Math.random() * 1e6);
+      cb(null, `review-${req.user.id}-${Date.now()}-${random}${IMAGE_TYPES[file.mimetype]}`);
+    },
+  }),
+  limits: { fileSize: ROOM_IMAGE_MAX_SIZE, files: REVIEW_IMAGE_MAX_COUNT },
+  fileFilter: imageFilter('photos', 'Ảnh thực tế chỉ nhận JPG, PNG hoặc WEBP'),
+}).array('photos', REVIEW_IMAGE_MAX_COUNT);
+
 // Thông báo cho lỗi của multer theo từng trường upload (errorHandler dùng)
 const UPLOAD_LIMIT_MESSAGES = {
   avatar: { size: 'Ảnh đại diện tối đa 2 MB', count: 'Chỉ được tải lên 1 ảnh đại diện' },
   images: { size: 'Mỗi ảnh phòng tối đa 5 MB', count: `Tối đa ${ROOM_IMAGE_MAX_COUNT} ảnh mỗi phòng` },
+  photos: { size: 'Mỗi ảnh thực tế tối đa 5 MB', count: `Tối đa ${REVIEW_IMAGE_MAX_COUNT} ảnh mỗi đánh giá` },
 };
 
-module.exports = { uploadAvatar, uploadRoomImages, UPLOAD_LIMIT_MESSAGES };
+module.exports = { uploadAvatar, uploadRoomImages, uploadReviewPhotos, UPLOAD_LIMIT_MESSAGES };

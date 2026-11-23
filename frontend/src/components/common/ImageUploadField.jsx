@@ -12,7 +12,16 @@ const EMPTY = { existing: [], files: [] }
 
 // Ô chọn nhiều ảnh, dùng làm control của antd Form.Item.
 // value = { existing: [{ id, url }] (ảnh đã lưu), files: [File] (ảnh mới chọn) }
-export default function ImageUploadField({ id, value = EMPTY, onChange, maxCount = 10, disabled = false }) {
+// unit: chữ sau "Tối đa N ảnh" (mặc định "mỗi phòng"); hint: câu hướng dẫn thêm sau dung lượng ảnh.
+export default function ImageUploadField({
+  id,
+  value = EMPTY,
+  onChange,
+  maxCount = 10,
+  disabled = false,
+  unit = 'mỗi phòng',
+  hint = 'Ảnh đầu tiên làm ảnh bìa.',
+}) {
   const { existing = [], files = [] } = value
   const inputRef = useRef(null)
   const [pickError, setPickError] = useState(null)
@@ -34,7 +43,7 @@ export default function ImageUploadField({ id, value = EMPTY, onChange, maxCount
     }
     const remaining = maxCount - total
     if (accepted.length > remaining) {
-      errors.push(`Tối đa ${maxCount} ảnh mỗi phòng`)
+      errors.push(`Tối đa ${maxCount} ảnh ${unit}`)
       accepted.splice(remaining)
     }
     setPickError(errors.length > 0 ? errors.join('. ') : null)
@@ -82,7 +91,7 @@ export default function ImageUploadField({ id, value = EMPTY, onChange, maxCount
         data-testid="image-input"
       />
       <p className="dh-upload-hint">
-        {total}/{maxCount} ảnh · JPG, PNG hoặc WEBP, mỗi ảnh tối đa 5 MB. Ảnh đầu tiên làm ảnh bìa.
+        {total}/{maxCount} ảnh · JPG, PNG hoặc WEBP, mỗi ảnh tối đa 5 MB. {hint}
       </p>
       {pickError && (
         <p className="dh-field-error" role="alert" data-field-error="images-pick">

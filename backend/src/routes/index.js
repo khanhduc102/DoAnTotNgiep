@@ -23,5 +23,7 @@ router.use('/invoices', require('./invoiceRoutes'));
 router.use('/statistics', require('./statisticsRoutes'));
 router.use('/admin/posts', require('./adminPostRoutes'));
 router.use('/admin/users', require('./adminUserRoutes'));
+router.use('/reviews', require('./reviewRoutes'));
+router.use('/admin/reviews', require('./adminReviewRoutes'));
 
 module.exports = router;

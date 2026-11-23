@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router'
 import { ROLE_MENUS } from '../config/menu'
 import MainLayout from '../layouts/MainLayout'
 import ReviewPostPage from '../pages/admin/ReviewPostPage'
+import ReviewModerationPage from '../pages/admin/ReviewModerationPage'
 import ReviewQueuePage from '../pages/admin/ReviewQueuePage'
 import UserManagementPage from '../pages/admin/UserManagementPage'
 import ForgotPasswordPage from '../pages/ForgotPasswordPage'
@@ -50,6 +51,7 @@ const PAGES = {
   '/tenant/requests': MyRequestsPage,
   '/admin/posts': ReviewQueuePage,
   '/admin/users': UserManagementPage,
+  '/admin/reviews': ReviewModerationPage,
   '/admin/statistics': AdminStatisticsPage,
 }
 

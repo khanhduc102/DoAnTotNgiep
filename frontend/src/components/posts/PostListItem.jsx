@@ -1,6 +1,5 @@
 import { Alert, Button, Select } from 'antd'
 import { Pencil, Trash2 } from 'lucide-react'
-import { useId } from 'react'
 import { ROOM_STATUSES } from '../../config/statuses'
 import { useCompactSize } from '../../hooks/useResponsive'
 import Icon from '../ui/Icon'
@@ -12,7 +11,6 @@ const ROOM_STATUS_OPTIONS = Object.entries(ROOM_STATUSES).map(([value, { label }
 export default function PostListItem({ post, onEdit, onDelete, onRoomStatusChange, roomStatusLoading }) {
   const rejected = post.status === 'REJECTED'
   const selectSize = useCompactSize()
-  const labelId = useId()
 
   return (
     <PostSummaryCard
@@ -20,7 +18,7 @@ export default function PostListItem({ post, onEdit, onDelete, onRoomStatusChang
       actions={
         <>
           <span className="dh-inline-field">
-            <span id={labelId}>Trạng thái phòng</span>
+            <span aria-hidden="true">Trạng thái phòng</span>
             <Select
               size={selectSize}
               style={{ minWidth: 140 }}
@@ -29,7 +27,8 @@ export default function PostListItem({ post, onEdit, onDelete, onRoomStatusChang
               loading={roomStatusLoading}
               disabled={roomStatusLoading}
               onChange={(status) => onRoomStatusChange(post, status)}
-              aria-labelledby={labelId}
+              // antd Select không chuyển aria-labelledby xuống ô nhập; tên đọc chứa đúng chữ đang hiện
+              aria-label={`Trạng thái phòng ${post.room.code}`}
             />
           </span>
           <Button type={rejected ? 'primary' : 'default'} icon={<Icon as={Pencil} size={16} />} onClick={() => onEdit(post)}>

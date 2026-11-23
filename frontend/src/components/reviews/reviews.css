@@ -1,0 +1,256 @@
+/* UC-21 Bình luận và đánh giá phòng */
+
+.dh-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.dh-stars__icon {
+  display: block;
+  color: var(--dh-color-border-strong);
+  fill: none;
+}
+
+/* Mỗi ô sao: sao rỗng bên dưới, sao tô đè lên và cắt theo phần trăm (nửa sao) */
+.dh-stars__slot {
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+
+.dh-stars__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+}
+
+/* Sao đã tô: màu vàng nghệ (tương phản ≥ 3:1 với nền trắng), luôn kèm chữ số điểm cho người đọc */
+.dh-stars__icon--on {
+  color: var(--dh-color-star);
+  fill: var(--dh-color-star);
+}
+
+.dh-stars__value {
+  margin-left: var(--dh-space-xs);
+  font-weight: 600;
+  color: var(--dh-color-text);
+}
+
+.dh-stars__count {
+  font-weight: 400;
+  color: var(--dh-color-text-secondary);
+}
+
+/* Tổng hợp: điểm lớn bên trái, thanh phân bố bên phải (xếp dọc trên điện thoại) */
+.dh-rating-summary {
+  display: grid;
+  gap: var(--dh-space-lg);
+  padding-bottom: var(--dh-space-lg);
+  margin-bottom: var(--dh-space-lg);
+  border-bottom: 1px solid var(--dh-color-border);
+}
+
+.dh-rating-summary__score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--dh-space-xs);
+}
+
+.dh-rating-summary__value {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dh-rating-bars {
+  display: grid;
+  gap: var(--dh-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dh-rating-bars li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: var(--dh-space-sm);
+  font-size: var(--dh-font-size-small);
+  color: var(--dh-color-text-secondary);
+}
+
+.dh-rating-bars__track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--dh-color-surface-muted);
+  overflow: hidden;
+}
+
+.dh-rating-bars__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--dh-color-star);
+}
+
+.dh-rating-bars__count {
+  text-align: right;
+}
+
+@media (min-width: 576px) {
+  .dh-rating-summary {
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.dh-review-hint {
+  margin: 0 0 var(--dh-space-md);
+  color: var(--dh-color-text-secondary);
+}
+
+.dh-review-composer {
+  padding-bottom: var(--dh-space-lg);
+  margin-bottom: var(--dh-space-lg);
+  border-bottom: 1px solid var(--dh-color-border);
+}
+
+.dh-review-form .ant-form-item {
+  margin-bottom: var(--dh-space-md);
+}
+
+.dh-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-xl);
+}
+
+.dh-review {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dh-space-md);
+}
+
+.dh-review__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.dh-review__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dh-space-xs) var(--dh-space-sm);
+  margin-bottom: var(--dh-space-xs);
+}
+
+.dh-review__name {
+  font-weight: 600;
+}
+
+.dh-review__date {
+  font-size: var(--dh-font-size-small);
+  color: var(--dh-color-text-secondary);
+}
+
+.dh-review__content {
+  margin: var(--dh-space-xs) 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.dh-review__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dh-space-sm);
+  margin-top: var(--dh-space-sm);
+}
+
+.dh-review__photos .ant-image-img {
+  object-fit: cover;
+  border-radius: var(--dh-radius);
+}
+
+/* Nút chữ Trả lời / Sửa / Xóa: vùng bấm cao 44px trên điện thoại, không thêm khung */
+.dh-review__actions {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: calc(-1 * var(--dh-space-sm));
+}
+
+.dh-review__actions .ant-btn {
+  min-height: 44px;
+  padding-inline: var(--dh-space-sm);
+}
+
+.dh-review__replies {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-lg);
+  margin-top: var(--dh-space-sm);
+  padding-left: var(--dh-space-md);
+  border-left: 2px solid var(--dh-color-border);
+}
+
+/* Liên kết "#danh-gia" cuộn tới mà không bị header dính che mất tiêu đề */
+.dh-anchor-target {
+  scroll-margin-top: calc(var(--dh-header-height) + var(--dh-space-md));
+}
+
+/* Số sao trên thẻ phòng (trang chủ, tìm kiếm) */
+.dh-room-card__rating {
+  display: flex;
+  align-items: center;
+  gap: var(--dh-space-xs);
+  font-size: var(--dh-font-size-small);
+}
+
+/* Ô chấm sao (StarInput): mỗi sao là nhãn của một radio ẩn, vùng bấm 44x44px, viền khi được chọn bằng bàn phím */
+.dh-star-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dh-space-xs) var(--dh-space-md);
+}
+
+.dh-star-input__stars {
+  display: flex;
+}
+
+.dh-star-input__star {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--dh-radius);
+  cursor: pointer;
+}
+
+.dh-star-input__star:hover .dh-stars__icon {
+  color: var(--dh-color-star);
+}
+
+.dh-star-input__star:has(input:focus-visible) {
+  outline: 2px solid var(--dh-color-primary);
+  outline-offset: -2px;
+}
+
+.dh-star-input__label {
+  color: var(--dh-color-text-secondary);
+}
+
+.dh-star-input__clear {
+  min-height: 44px;
+  padding: 0 var(--dh-space-sm);
+  border: 0;
+  background: none;
+  color: var(--dh-color-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

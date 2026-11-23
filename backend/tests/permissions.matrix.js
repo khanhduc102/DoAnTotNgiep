@@ -24,6 +24,13 @@ const ENDPOINTS = [
   { uc: 'UC-11', method: 'GET', path: '/rooms/locations', access: 'PUBLIC' },
   // UC-20: phòng của tôi
   { uc: 'UC-20', method: 'GET', path: '/rooms/mine', access: ['OWNER'] },
+  // UC-21: bình luận, đánh giá phòng
+  { uc: 'UC-21', method: 'GET', path: '/rooms/:id/reviews', access: 'PUBLIC' },
+  { uc: 'UC-21', method: 'POST', path: '/rooms/:id/reviews', access: ['TENANT', 'OWNER'] },
+  { uc: 'UC-21', method: 'PUT', path: '/reviews/:id', access: ['TENANT', 'OWNER'] },
+  { uc: 'UC-21', method: 'DELETE', path: '/reviews/:id', access: ['TENANT', 'OWNER'] },
+  { uc: 'UC-21', method: 'GET', path: '/admin/reviews', access: ['ADMIN'] },
+  { uc: 'UC-21', method: 'PATCH', path: '/admin/reviews/:id/status', access: ['ADMIN'] },
   // UC-15, UC-19: danh mục địa giới (sau sáp nhập 07/2025) cho ô chọn địa chỉ nhà trọ
   { uc: 'UC-15', method: 'GET', path: '/locations/provinces', access: 'PUBLIC' },
   { uc: 'UC-15', method: 'GET', path: '/locations/provinces/:id/wards', access: 'PUBLIC' },

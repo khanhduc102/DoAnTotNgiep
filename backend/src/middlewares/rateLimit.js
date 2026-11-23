@@ -41,4 +41,15 @@ const forgotPasswordLimiter = rateLimit({
   message: { message: 'Bạn đã yêu cầu đặt lại mật khẩu quá nhiều lần, vui lòng thử lại sau 1 giờ' },
 });
 
-module.exports = { loginLimiter, registerLimiter, forgotPasswordLimiter };
+// Bình luận, đánh giá phòng (UC-21): tối đa REVIEW_RATE_LIMIT lần gửi trong 1 giờ cho mỗi tài khoản (mặc định 30),
+// chống spam. Đặt sau authenticate để tính theo người dùng.
+const reviewLimiter = rateLimit({
+  windowMs: ONE_HOUR,
+  limit: limitFromEnv('REVIEW_RATE_LIMIT', 30),
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => `user-${req.user.id}`,
+  message: { message: 'Bạn gửi bình luận quá nhiều, vui lòng thử lại sau' },
+});
+
+module.exports = { loginLimiter, registerLimiter, forgotPasswordLimiter, reviewLimiter };

@@ -1,7 +1,9 @@
 const express = require('express');
 const roomController = require('../controllers/RoomController');
+const reviewController = require('../controllers/ReviewController');
 const { authenticate, authorize } = require('../middlewares/authMiddleware');
-const { uploadRoomImages } = require('../middlewares/uploadMiddleware');
+const { uploadRoomImages, uploadReviewPhotos } = require('../middlewares/uploadMiddleware');
+const { reviewLimiter } = require('../middlewares/rateLimit');
 
 const router = express.Router();
 const ownerOnly = [authenticate, authorize('OWNER')];
@@ -13,6 +15,11 @@ router.get('/locations', (req, res) => roomController.listLocations(req, res));
 // UC-20: phòng của tôi (chủ trọ) - trạng thái trống/đã thuê, tin đăng, người thuê (đặt trước /:id)
 router.get('/mine', ownerOnly, (req, res) => roomController.listMyRooms(req, res));
 router.get('/:id', (req, res) => roomController.getDetail(req, res));
+// UC-21: bình luận, đánh giá phòng - ai cũng xem được; người thuê bình luận / đánh giá, chủ của phòng trả lời
+router.get('/:id/reviews', (req, res) => reviewController.listForRoom(req, res));
+router.post('/:id/reviews', authenticate, authorize('TENANT', 'OWNER'), reviewLimiter, uploadReviewPhotos, (req, res) =>
+  reviewController.createReview(req, res),
+);
 router.post('/', ownerOnly, uploadRoomImages, (req, res) => roomController.createRoom(req, res));
 router.put('/:id', ownerOnly, uploadRoomImages, (req, res) => roomController.updateRoom(req, res));
 router.patch('/:id/status', ownerOnly, (req, res) => roomController.updateStatus(req, res));

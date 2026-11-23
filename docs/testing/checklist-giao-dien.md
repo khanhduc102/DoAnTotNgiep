@@ -144,7 +144,25 @@ Chủ trọ E2E có 2 nhà trọ, 5 phòng: HS-01 trống + tin đã duyệt, HS
 | 76 | UC-20 | Tab "Còn trống", ô "Lọc theo nhà trọ" → Nhà trọ Hoa Sen | Chỉ còn HS-01, HS-02, HS-03; URL giữ cả status và property; ô chọn có tên đọc "Lọc theo nhà trọ" | ✅ |
 | 77 | UC-20 | Điện thoại 375px | Không tràn ngang (sau khi rút gọn huy hiệu thành "Đang hiển thị"); nút cao 44px; console không lỗi | ✅ |
 
-**Tổng: 77/77 bước đạt**, phủ đủ 20 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 23/11/2026 — UC-21 Bình luận và đánh giá phòng
+
+Phòng RV-01 (tin đã duyệt) của chủ trọ E2E; người thuê "Lê Đã Thuê" (hợp đồng đã kết thúc), "Phạm Đang Thuê" (hợp đồng hiệu lực, có sẵn đánh giá 4 sao), "Ngô Chưa Thuê" (có sẵn 1 câu hỏi). Chạy ở cổng 5001/5174. Ảnh: [docs/screenshots/uc21](../screenshots/uc21).
+
+| # | UC | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 78 | UC-21 | Khách (chưa đăng nhập) mở chi tiết RV-01 | Cạnh địa chỉ có số sao dẫn tới mục "Đánh giá & bình luận"; mục này có điểm 4, 1 đánh giá, thanh phân bố 5→1 sao; lời mời đăng nhập; 2 bình luận, đánh giá có nhãn "Đã thuê phòng này" | ✅ |
+| 79 | UC-21 | Đăng nhập "Lê Đã Thuê" → chi tiết RV-01 (1280px) | Câu nhắc "Bạn đã thuê phòng này…", ô chấm sao (mỗi sao có tên đọc "5 sao - Rất tốt", cao 44px), ô nội dung đếm 0/1000, ô ảnh thực tế 0/5 | ✅ |
+| 80 | UC-21 | Chọn 5 sao, nhập nội dung, đính 1 ảnh → Gửi bình luận | "Cảm ơn bạn đã đánh giá phòng"; bình luận mới đứng đầu có 5 sao và ảnh (bấm phóng to); điểm trung bình thành 4,5 (2 đánh giá); ô chấm sao ẩn và đổi câu nhắc "Bạn đã chấm sao…" | ✅ |
+| 81 | UC-21 | Đăng nhập chủ trọ → chi tiết RV-01 | Câu nhắc "Bạn là chủ phòng này…", không có ô viết bình luận gốc; mỗi bình luận có nút "Trả lời" | ✅ |
+| 82 | UC-21 | "Trả lời" dưới câu hỏi của Ngô Chưa Thuê → nhập → Gửi trả lời | "Đã gửi trả lời"; câu trả lời thụt lề, nhãn "Chủ trọ", có nút Sửa / Xóa | ✅ |
+| 83 | UC-21 | Trang tìm phòng (lọc Thành phố Đà Nẵng, Phường Cẩm Lệ), 375px | Thẻ RV-01 có 4 sao rưỡi và "4,5 (2)"; tên đọc "4,5 trên 5 sao, 2 đánh giá" | ✅ |
+| 84 | UC-21 | Chi tiết RV-01 ở 375px | Không tràn ngang; nút Trả lời / Sửa / Xóa cao 44px; ảnh thực tế 88×88 | ✅ |
+| 85 | UC-16 | Tin đăng của tôi: ô "Trạng thái phòng" | Có tên đọc "Trạng thái phòng <mã phòng>" (trước đây trống) | ✅ |
+| 86 | UC-21 | Mở /rooms/:id#danh-gia (liên kết từ trang Admin); khách bấm "Đăng nhập" trong mục bình luận rồi đăng nhập | Trang tự cuộn tới mục Đánh giá & bình luận (nằm ngay dưới header) khi bình luận tải xong; đăng nhập xong quay lại đúng /rooms/:id#danh-gia và cuộn tới mục đó (trước khi vá: đứng ở đầu trang) | ✅ |
+
+Ghi chú: trang Admin "Bình luận & đánh giá" (ẩn / hiện) đã kiểm bằng test API (`reviews.test.js`), chưa bấm thử trên giao diện vì không đăng nhập Admin được trong phiên kiểm thử này.
+
+**Tổng: 86/86 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.

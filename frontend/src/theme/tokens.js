@@ -25,6 +25,8 @@ export const colors = {
   border: '#E3E0D8', // đường kẻ, viền thẻ
   borderStrong: '#8C958F', // viền ô nhập (thành phần giao diện, ≥ 3:1)
   overlay: 'rgba(31, 42, 36, 0.72)', // nền nhãn đè lên ảnh (bộ đếm ảnh), chữ trắng trên nền này ≥ 7:1
+  // Sao đánh giá (UC-21): vàng nghệ, tương phản 3,3:1 với nền trắng (thành phần đồ họa ≥ 3:1), luôn kèm số điểm
+  star: '#B8860F',
 }
 
 // Màu trạng thái cố định: luôn đi kèm chữ, không chỉ dựa vào màu. border: viền khung thông báo (Alert)
@@ -96,6 +98,7 @@ export function cssVariables() {
     '--dh-color-border-strong': colors.borderStrong,
     '--dh-color-text-on-primary': colors.textOnPrimary,
     '--dh-color-overlay': colors.overlay,
+    '--dh-color-star': colors.star,
     '--dh-color-text-placeholder': colors.textPlaceholder,
     '--dh-font-family': font.family,
     '--dh-font-size-small': `${font.size.small}px`,

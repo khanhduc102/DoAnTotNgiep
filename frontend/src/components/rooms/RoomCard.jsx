@@ -5,6 +5,7 @@ import { formatArea } from '../../utils/format'
 import Icon from '../ui/Icon'
 import MoneyText from '../ui/MoneyText'
 import RoomImagePlaceholder from './RoomImagePlaceholder'
+import StarRating from '../reviews/StarRating'
 import { formatAddress } from '../../utils/address'
 import './rooms.css'
 
@@ -34,6 +35,11 @@ export default function RoomCard({ room }) {
         <h3 className="dh-room-card__title" title={room.post.title}>
           {room.post.title}
         </h3>
+        {room.rating && (
+          <p className="dh-room-card__rating">
+            <StarRating value={room.rating.average} size={14} showValue count={room.rating.count} />
+          </p>
+        )}
         <p className="dh-room-card__meta">
           <Icon as={Ruler} size={16} />
           {formatArea(room.area)}

@@ -24,8 +24,9 @@ function errorHandler(err, req, res, next) {
     return res.status(err.statusCode).json(body);
   }
   if (err instanceof multer.MulterError) {
-    // Lỗi đếm số file không có err.field, khi đó lấy theo route (ảnh phòng hay ảnh đại diện)
-    const field = err.field || (req.originalUrl.startsWith('/api/rooms') ? 'images' : 'avatar');
+    // Lỗi đếm số file không có err.field, khi đó lấy theo route (ảnh đánh giá, ảnh phòng hay ảnh đại diện)
+    const routeField = req.originalUrl.includes('/reviews') ? 'photos' : req.originalUrl.startsWith('/api/rooms') ? 'images' : 'avatar';
+    const field = err.field || routeField;
     const message = uploadErrorMessage(err, field);
     return res.status(400).json({ message, errors: { [field]: message } });
   }
