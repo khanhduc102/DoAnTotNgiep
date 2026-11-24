@@ -1,15 +1,14 @@
 /* Thẻ số liệu (KPI), khung biểu đồ trống, ghi chú dưới bảng. Chỉ dùng biến --dh-* (src/theme/tokens.js). */
 
+/* Dải số liệu: các chỉ số nằm chung một khối, ngăn bằng đường kẻ mảnh (nền khối là màu đường kẻ, khe 1px),
+   không thẻ riêng, không ô icon. Nhãn nhỏ trên, số to dưới, một dòng giải thích, liên kết đi tiếp. */
 .dh-kpi {
   display: flex;
   flex-direction: column;
   gap: var(--dh-space-xs);
-  height: 100%;
+  min-width: 0;
   padding: var(--dh-space-lg);
   background: var(--dh-color-surface);
-  border: 1px solid var(--dh-color-border);
-  border-radius: var(--dh-radius);
-  box-shadow: var(--dh-shadow-card);
 }
 
 .dh-kpi__head {
@@ -22,32 +21,22 @@
 .dh-kpi__title {
   margin: 0;
   color: var(--dh-color-text-secondary);
-  font-size: var(--dh-font-size-body);
-  font-weight: 500;
+  font-size: var(--dh-font-size-small);
+  font-weight: 600;
+  line-height: var(--dh-line-height-heading);
 }
-
-.dh-kpi__icon {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--dh-radius);
-  color: var(--dh-color-primary);
-  background: var(--dh-color-primary-soft);
-}
-
-.dh-kpi__icon--unpaid { color: var(--dh-status-unpaid-fg); background: var(--dh-status-unpaid-bg); }
-.dh-kpi__icon--pending { color: var(--dh-status-pending-fg); background: var(--dh-status-pending-bg); }
 
 .dh-kpi__value {
-  font-size: var(--dh-font-size-price);
+  font-size: var(--dh-font-size-h2);
   font-weight: 700;
-  line-height: var(--dh-line-height-heading);
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+
+/* số cần chú ý (còn nợ, yêu cầu đang chờ): màu trạng thái */
+.dh-kpi--unpaid .dh-kpi__value { color: var(--dh-status-unpaid-fg); }
+.dh-kpi--pending .dh-kpi__value { color: var(--dh-status-pending-fg); }
 
 .dh-kpi__description {
   margin: 0;
@@ -57,7 +46,6 @@
 
 .dh-kpi .kpi-card-action {
   margin-top: auto;
-  padding-top: var(--dh-space-xs);
 }
 
 .dh-kpi .kpi-card-action a {
@@ -66,6 +54,11 @@
   gap: var(--dh-space-xs);
   min-height: var(--dh-control-height);
   font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+.dh-kpi .kpi-card-action a:hover {
+  text-decoration: underline;
 }
 
 .dh-chart-empty {
@@ -134,13 +127,18 @@
 /* Lưới thẻ số liệu: 1 cột điện thoại, 2 cột từ 576px, 3-4 cột từ 1200px */
 .dh-kpi-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--dh-space-lg);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  background: var(--dh-color-border);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+  box-shadow: var(--dh-shadow-card);
 }
 
-@media (min-width: 576px) {
+@media (max-width: 399px) {
   .dh-kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -148,8 +146,25 @@
   .dh-kpi-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
 
-  .dh-kpi-grid[data-count="3"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+/* khung chờ: ô chờ nằm trong dải, không viền riêng */
+.dh-kpi-grid > .dh-skeleton-card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Tổng quan chủ trọ: biểu đồ bên trái (rộng), khối "Cần làm" bên phải; dưới 1200px xếp chồng */
+.dh-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dh-space-lg);
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .dh-overview {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
   }
 }

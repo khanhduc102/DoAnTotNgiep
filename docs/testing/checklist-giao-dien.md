@@ -250,7 +250,16 @@ Kiểm bằng tài khoản người thuê và chủ trọ có sẵn (chỉ xem, 
 | 125 | Trang chủ trọ dùng chung thành phần | Hợp đồng, Yêu cầu thuê, Tin đăng của tôi, Điện nước & hóa đơn | Hiển thị đúng với thẻ hợp đồng và thẻ danh sách mới | ✅ |
 | 126 | 6 trang người thuê | 1440px và 390px | Không tràn ngang, không ảnh lỗi, mọi nút và liên kết ngoài đoạn văn cao ≥ 44px | ✅ |
 
-**Tổng: 126/126 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 25/11/2026 — Ảnh phòng trong hợp đồng; dải số liệu, Tổng quan chủ trọ
+
+| # | Trang | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 127 | API hợp đồng | `npm test` (backend) | GET /contracts/mine trả thêm `room.coverImage` (phòng chưa có ảnh: null); toàn bộ 380/380 test đạt | ✅ |
+| 128 | Tổng quan người thuê, Hợp đồng | 1440px, 390px | Khối "Phòng đang thuê" có ảnh phòng (máy tính bên trái, điện thoại trên cùng); thẻ hợp đồng có ảnh nhỏ bên trái (người thuê và chủ trọ) | ✅ |
+| 129 | Tổng quan, Thống kê, Phòng của tôi (chủ trọ); Tổng quan, Thống kê (quản trị) | 1440px, 390px | 4 số liệu nằm chung một dải, ngăn bằng đường kẻ mảnh, không còn ô icon; số còn nợ / đang chờ tô màu trạng thái; không tràn ngang | ✅ |
+| 130 | Tổng quan chủ trọ | 1440px | Biểu đồ doanh thu bên trái, khối "Cần làm" bên phải: yêu cầu thuê đang chờ (nút "Duyệt yêu cầu" sang Yêu cầu thuê, tab Chờ duyệt) và hóa đơn chưa thu (nút "Ghi nhận đã thu" sang danh sách hóa đơn chưa thu); không có việc thì ghi rõ | ✅ |
+
+**Tổng: 130/130 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.
