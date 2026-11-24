@@ -38,7 +38,7 @@
 
 .dh-auth__description {
   margin: var(--dh-space-sm) 0 0;
-  color: var(--dh-color-text-secondary);
+  color: var(--dh-color-text);
 }
 
 .dh-auth__body {
@@ -204,6 +204,75 @@ body .auth-hero .ant-input-affix-wrapper > input.ant-input:focus-visible {
   color: var(--dh-color-text-secondary);
   font-size: var(--dh-font-size-small);
   font-weight: 400;
+}
+
+/* Ô chọn vai trò: ô radio thật của antd vốn ẩn hẳn, nên khi chọn bằng bàn phím không thấy gì. Cho ô radio phủ kín
+   cả thẻ (trong suốt, vẫn bấm được) và vẽ viền 2px quanh thẻ khi được focus bằng bàn phím. */
+.dh-role-choice .ant-radio-button-wrapper {
+  position: relative;
+}
+
+body .dh-role-choice .ant-radio-button {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+body .dh-role-choice .ant-radio-button-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: var(--dh-radius);
+  background: transparent;
+  opacity: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+body .dh-role-choice .ant-radio-button-input:focus-visible {
+  outline: 2px solid var(--dh-color-primary);
+  outline-offset: 2px;
+}
+
+/* Form đăng ký gọn để nút "Tạo tài khoản" nằm trong màn hình đầu: hai ô mật khẩu chung một hàng;
+   từ 1024px thêm Họ tên | Số điện thoại chung một hàng (Email ở hàng riêng) */
+.dh-register-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--dh-space-md);
+}
+
+.dh-register-form > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.dh-register-form > .dh-register-form__half {
+  grid-column: auto;
+}
+
+@media (max-width: 1023px) {
+  .dh-register-form .ant-form-item {
+    margin-bottom: var(--dh-space-md);
+  }
+}
+
+@media (min-width: 1024px) {
+  .dh-register-form > .dh-register-form__name {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .dh-register-form > .dh-register-form__phone {
+    grid-column: 2;
+    grid-row: 2;
+  }
 }
 
 /* ---- Trang form dài (đăng tin, hồ sơ) ---- */

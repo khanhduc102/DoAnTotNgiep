@@ -2,7 +2,7 @@ import { Button, Col, Form, Row, Select } from 'antd'
 import { ArrowRight, BadgeCheck, ReceiptText, RefreshCw, Search, Star } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { creditsFor, imgProps } from '../components/auth/authPhotos'
+import { creditsFor, imgProps, photosFor } from '../components/auth/authPhotos'
 import useRoomTotal from '../components/auth/useRoomTotal'
 import AreaFields from '../components/rooms/AreaFields'
 import RoomCard from '../components/rooms/RoomCard'
@@ -128,7 +128,7 @@ function HomeHero() {
           {/* điện thoại (< 640px) ẩn ảnh này (CSS): nguồn 1x1 trong suốt để trình duyệt không tải ảnh 1280px */}
           <picture>
             <source media="(max-width: 639px)" srcSet={BLANK_PIXEL} />
-            <img className="home-hero__img" {...imgProps('pillow', '1280px')} fetchPriority="high" decoding="async" />
+            <img className="home-hero__img" {...imgProps(photosFor('/').hero, '1280px')} fetchPriority="high" decoding="async" />
           </picture>
           <div className="hero__over home-hero__over">
             <div className="home-hero__box">
@@ -295,7 +295,7 @@ function Reasons() {
           </ul>
         </div>
         <figure className="home-why__photo">
-          <img {...imgProps('blankets', '(max-width: 639px) 720px, (max-width: 1023px) 100vw, 66vw')} loading="lazy" decoding="async" />
+          <img {...imgProps(photosFor('/').moment, '(max-width: 639px) 720px, (max-width: 1023px) 100vw, 66vw')} loading="lazy" decoding="async" />
         </figure>
         <div className="home-why__marquee" ref={marqueeRef} data-edge-free data-moment="marquee-row" data-moment-opts='{"speed": 36}'>
           <ul className="mo-mq__track">

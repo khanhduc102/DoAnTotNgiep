@@ -1,48 +1,123 @@
 {
- "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "note": "Nguồn ảnh trong thư mục này (lấy từ docs/thu-vien-anh, Wikimedia Commons). Dòng ghi nguồn ở chân trang: authPhotos.js creditsFor().",
  "photos": [
   {
-   "file": "photo-m61880133-960.jpg",
+   "file": "photo-f195282459-1280.jpg",
    "files": [
-    "photo-m61880133-500.jpg",
-    "photo-m61880133-960.jpg"
+    "photo-f195282459-500.jpg",
+    "photo-f195282459-960.jpg",
+    "photo-f195282459-1280.jpg"
    ],
-   "id": "m61880133",
-   "alt": "Cushions on a window seat under a white blind, a small lamp on the sill",
-   "by": "Irene van der Poel",
-   "licence": "CC0",
-   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "page": "https://commons.wikimedia.org/wiki/File:Cozy_bed_by_a_windowsill_(Unsplash).jpg",
+   "id": "f195282459",
+   "alt": "Giường đôi dưới cửa sổ mái, tranh treo tường và chậu cây xanh",
+   "by": "Kotivalo",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bed_under_skylight.jpg",
    "source": "Wikimedia Commons"
   },
   {
-   "file": "photo-m61777177-1280.jpg",
+   "file": "photo-f147942740-1280.jpg",
    "files": [
-    "photo-m61777177-500.jpg",
-    "photo-m61777177-960.jpg",
-    "photo-m61777177-1280.jpg"
+    "photo-f147942740-500.jpg",
+    "photo-f147942740-960.jpg",
+    "photo-f147942740-1280.jpg"
    ],
-   "id": "m61777177",
-   "alt": "Stack of folded wool blankets, grey, lime and pale knit, on a dark wooden table in warm light",
-   "by": "Kelly Sikkema",
-   "licence": "CC0",
-   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "page": "https://commons.wikimedia.org/wiki/File:Kelly_Sikkema_2016-03-09_(Unsplash).jpg",
+   "id": "f147942740",
+   "alt": "Căn studio nhiều cây xanh, cửa sổ lớn và đèn treo",
+   "by": "Aaaatu",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Studio_apartment_in_Finland.jpg",
    "source": "Wikimedia Commons"
   },
   {
-   "file": "photo-m61856012-1280.jpg",
+   "file": "photo-f180516447-1280.jpg",
    "files": [
-    "photo-m61856012-500.jpg",
-    "photo-m61856012-960.jpg",
-    "photo-m61856012-1280.jpg"
+    "photo-f180516447-500.jpg",
+    "photo-f180516447-960.jpg",
+    "photo-f180516447-1280.jpg"
    ],
-   "id": "m61856012",
-   "alt": "A striped linen pillow on a white bed, a wall lamp and window light behind",
-   "by": "Nik Lanús",
+   "id": "f180516447",
+   "alt": "Phòng ngủ tối giản nội thất trắng, bàn học và đèn bàn",
+   "by": "Category:Government of the United States Virgin Islands",
+   "licence": "Public domain",
+   "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:USVI_IMG_5188_-_Minimalist_bedroom_with_white_furniture_a_bed_desk_and_lamp_in_soft_light.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f165047557-1280.jpg",
+   "files": [
+    "photo-f165047557-500.jpg",
+    "photo-f165047557-960.jpg",
+    "photo-f165047557-1280.jpg"
+   ],
+   "id": "f165047557",
+   "alt": "Phòng khách cửa kính sáng, kệ sách và bàn ăn nhỏ",
+   "by": "Lo",
    "licence": "CC0",
-   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "page": "https://commons.wikimedia.org/wiki/File:Buenos_Aires,_Argentina_(Unsplash_YMOHw3F1Hdk).jpg",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:The_living_room_that_needs_houseplants.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f47428632-1280.jpg",
+   "files": [
+    "photo-f47428632-500.jpg",
+    "photo-f47428632-960.jpg",
+    "photo-f47428632-1280.jpg"
+   ],
+   "id": "f47428632",
+   "alt": "Phòng ngủ có bàn làm việc, cửa sổ nhìn ra thành phố",
+   "by": "SeaportBostonHotel",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Guest_room_at_the_Seaport_Boston_Hotel.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f195256265-1280.jpg",
+   "files": [
+    "photo-f195256265-500.jpg",
+    "photo-f195256265-960.jpg",
+    "photo-f195256265-1280.jpg"
+   ],
+   "id": "f195256265",
+   "alt": "Bếp tủ trắng hiện đại và bàn ăn bốn ghế",
+   "by": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Modern_kitchen_and_dining_area_in_a_bright_apartment_on_a_sunny_day_with_simple_decor_and_furniture.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f196043410-960.jpg",
+   "files": [
+    "photo-f196043410-500.jpg",
+    "photo-f196043410-960.jpg"
+   ],
+   "id": "f196043410",
+   "alt": "Phòng ngủ nhỏ cửa sổ sáng, vali đặt cạnh giường",
+   "by": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cozy_bedroom_with_suitcase_and_natural_light_from_the_window_in_a_modern_apartment_setting.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f56703210-1280.jpg",
+   "files": [
+    "photo-f56703210-500.jpg",
+    "photo-f56703210-960.jpg",
+    "photo-f56703210-1280.jpg"
+   ],
+   "id": "f56703210",
+   "alt": "Căn hộ dịch vụ: sofa, bàn ăn, máy lạnh và ti vi",
+   "by": "Arpitset",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:PAJASA_Service_Apartment_Mumbai.jpg",
    "source": "Wikimedia Commons"
   }
  ]

@@ -46,7 +46,7 @@ export default function RegisterPage() {
       }
     >
       {error && <Alert type="error" title={error} showIcon role="alert" />}
-      <Form form={form} layout="vertical" onFinish={onFinish} initialValues={{ role: searchParams.get('role') === 'OWNER' ? 'OWNER' : 'TENANT' }} requiredMark={false}>
+      <Form form={form} layout="vertical" className="dh-register-form" onFinish={onFinish} initialValues={{ role: searchParams.get('role') === 'OWNER' ? 'OWNER' : 'TENANT' }} requiredMark={false}>
         <Form.Item name="role" label="Bạn là">
           <Radio.Group optionType="button" className="dh-role-choice">
             {ROLE_OPTIONS.map((option) => (
@@ -63,6 +63,7 @@ export default function RegisterPage() {
           </Radio.Group>
         </Form.Item>
         <Form.Item
+          className="dh-register-form__name"
           name="fullName"
           label="Họ tên"
           rules={[
@@ -83,6 +84,7 @@ export default function RegisterPage() {
           <Input autoComplete="email" inputMode="email" placeholder="ten-ban@gmail.com" />
         </Form.Item>
         <Form.Item
+          className="dh-register-form__phone"
           name="phone"
           label="Số điện thoại"
           rules={[
@@ -93,6 +95,7 @@ export default function RegisterPage() {
           <Input autoComplete="tel" inputMode="tel" placeholder="0905123456" />
         </Form.Item>
         <Form.Item
+          className="dh-register-form__half"
           name="password"
           label="Mật khẩu"
           extra="Ít nhất 8 ký tự."
@@ -104,6 +107,7 @@ export default function RegisterPage() {
           <Input.Password autoComplete="new-password" />
         </Form.Item>
         <Form.Item
+          className="dh-register-form__half"
           name="confirmPassword"
           label="Nhập lại mật khẩu"
           dependencies={['password']}

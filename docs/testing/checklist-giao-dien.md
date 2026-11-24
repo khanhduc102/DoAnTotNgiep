@@ -216,7 +216,25 @@ Ghi chú: trang Admin "Bình luận & đánh giá" (ẩn / hiện) đã kiểm b
 | 110 | Font | Mở trang chủ, đếm file font | 4 file Be Vietnam Pro, 139 KB (trước: 12 file, 189 KB); đủ 4 độ đậm 400–700, chữ có dấu tiếng Việt hiển thị đúng ở 1440 và 390 | ✅ |
 | 111 | Ảnh đầu trang | Trang chủ 390px | Không tải ảnh 1280px đang ẩn trên điện thoại; khung đầu trang cùng màu khối tìm phòng, không còn dải xám | ✅ |
 
-**Tổng: 111/111 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 25/11/2026 — Thư viện ảnh, thay ảnh lặp trên trang chủ và trang xác thực
+
+Thư viện: [docs/thu-vien-anh](../thu-vien-anh/nguon-anh.md) (43 ảnh có giấy phép tự do, Wikimedia Commons).
+
+| # | Trang | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 112 | Trang chủ, đăng nhập, đăng ký, quên mật khẩu | Mở từng trang ở 1440px và 390px | Mỗi trang một cặp ảnh riêng (đầu trang và mục giới thiệu), không ảnh nào lặp giữa các trang; chân trang ghi đúng tác giả và giấy phép của hai ảnh trang đó | ✅ |
+| 113 | Cả bốn trang | Bộ kiểm tra của skill taste-skill | Không có lỗi ảnh bị phóng mờ (photo-upscale) hay ảnh quá nặng; ảnh đầu trang ≤ 191 KB, ảnh khác ≤ 270 KB | ✅ |
+
+## Bổ sung 25/11/2026 — Vá bố cục trang đăng ký, quên mật khẩu
+
+| # | Trang | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 114 | Đăng ký | 1440px | Họ tên, Số điện thoại chung một hàng; Mật khẩu, Nhập lại mật khẩu chung một hàng; khối đầu vừa một màn hình (trước: dài hơn 164px), nút "Tạo tài khoản" ở 769/900px; bấm "Tạo tài khoản" khi để trống: báo lỗi đủ 5 ô | ✅ |
+| 115 | Đăng ký | 390px | Hai ô mật khẩu chung một hàng, nút "Tạo tài khoản" ở 792–836/844px (trước: dưới mép màn hình 72px); không tràn ngang | ✅ |
+| 116 | Đăng ký | Bấm Tab tới ô chọn vai trò; bấm thẻ "Người cho thuê" | Thẻ đang chọn có viền 2px màu chủ đạo; bấm thẻ thì chọn đúng vai trò | ✅ |
+| 117 | Đăng nhập, đăng ký, quên mật khẩu | Dòng mô tả dưới tiêu đề | Màu chữ chính, đủ tương phản 7:1 (trước 5,65:1); bộ kiểm tra của skill không còn lỗi ở cả 3 trang ngoài 2 mục đã có lý do bỏ qua | ✅ |
+
+**Tổng: 117/117 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.
