@@ -70,7 +70,7 @@ export const radius = 8 // một kiểu bo góc cho mọi thứ
 
 // Một mức bóng nhẹ cho thẻ; một mức cho lớp nổi (menu thả, modal)
 export const shadow = {
-  card: '0 1px 2px rgba(31, 42, 36, 0.06), 0 2px 8px rgba(31, 42, 36, 0.06)',
+  card: '0 1px 2px rgba(31, 42, 36, 0.05)',
   raised: '0 4px 16px rgba(31, 42, 36, 0.12)',
 }
 

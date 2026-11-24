@@ -88,7 +88,7 @@ export default function MyContractsPage() {
 
   return (
     <>
-      <PageHeader title="Hợp đồng & hóa đơn" description="Xem lại hợp đồng thuê phòng và hóa đơn từng tháng, biết khoản nào chưa trả." />
+      <PageHeader title="Hợp đồng & hóa đơn" description="Hợp đồng thuê phòng và hóa đơn từng tháng, khoản nào chưa trả hiện ngay đầu danh sách." />
       {terminating && (
         <TerminateContractModal
           contract={terminating}

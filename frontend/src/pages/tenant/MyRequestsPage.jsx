@@ -41,7 +41,7 @@ export default function MyRequestsPage() {
   return (
     <RentalRequestList
       title="Yêu cầu thuê của tôi"
-      description="Theo dõi phản hồi của chủ trọ cho các phòng bạn đã gửi yêu cầu."
+      description="Xem chủ trọ đã trả lời yêu cầu thuê của bạn chưa."
       load={listMyRequests}
       emptyMessages={EMPTY_MESSAGES}
       emptyAction={

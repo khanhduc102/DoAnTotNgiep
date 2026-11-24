@@ -518,3 +518,30 @@ body .dh-role-choice .ant-radio-button-input:focus-visible {
   }
 }
 
+/* Hồ sơ cá nhân: điện thoại một cột; từ 992px ảnh đại diện bên trái (hẹp), thông tin tài khoản bên phải,
+   nút lưu dưới cột phải */
+.dh-profile__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dh-space-lg);
+  align-items: start;
+}
+
+@media (min-width: 992px) {
+  .dh-profile {
+    max-width: 960px;
+  }
+
+  .dh-profile__grid {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  }
+
+  .dh-profile__grid > :first-child {
+    grid-row: 1 / span 2;
+  }
+
+  .dh-profile__grid .dh-avatar-field {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

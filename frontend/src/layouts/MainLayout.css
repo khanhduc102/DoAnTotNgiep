@@ -90,12 +90,24 @@
   color: var(--dh-color-text);
 }
 
+.dh-header__who {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
 .dh-header__name {
-  max-width: 180px;
+  max-width: 200px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 500;
+  font-weight: 600;
+}
+
+/* vai trò: chữ nhỏ dưới tên, không đóng khung */
+.dh-header__role {
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
 }
 
 .dh-sider.ant-layout-sider {
@@ -116,8 +128,49 @@
   background: transparent;
 }
 
+/* Menu trái: mục cao 44px; mục đang mở có vạch xanh bên trái, chữ đậm trên nền xanh nhạt; rê chuột: nền kem */
 .dh-nav .ant-menu-item {
+  position: relative;
+  height: var(--dh-control-height);
+  margin-block: 2px;
+  line-height: var(--dh-control-height);
+  color: var(--dh-color-text);
   font-weight: 500;
+}
+
+.dh-nav .ant-menu-item .ant-menu-item-icon {
+  color: var(--dh-color-text-secondary);
+}
+
+.dh-nav .ant-menu-light .ant-menu-item:not(.ant-menu-item-selected):hover,
+.dh-nav .ant-menu-item:not(.ant-menu-item-selected):hover {
+  background: var(--dh-color-surface-muted);
+}
+
+.dh-nav .ant-menu-item-selected {
+  font-weight: 600;
+}
+
+.dh-nav .ant-menu-item-selected .ant-menu-item-icon {
+  color: var(--dh-color-primary);
+}
+
+.dh-nav .ant-menu-item-selected::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--dh-color-primary);
+}
+
+/* Điện thoại: ngăn menu phủ cả màn hình */
+@media (max-width: 575px) {
+  .dh-drawer .ant-drawer-content-wrapper {
+    width: 100% !important;
+  }
 }
 
 .dh-content {

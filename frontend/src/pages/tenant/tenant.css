@@ -1,0 +1,249 @@
+/* Các trang người thuê. Màu, chữ, khoảng cách: biến --dh-* (src/theme/tokens.js).
+   Nguyên tắc: một kiểu khối (nền trắng, viền 1px, bo 8px, bóng rất nhẹ), không lồng khối trong khối, tiêu đề căn trái,
+   số tiền và ngày tháng to rõ, nhãn phụ nhỏ hơn; danh sách là các hàng có đường kẻ mảnh. */
+
+/* Liên kết đi tiếp: chữ đậm màu chủ đạo, gạch chân hiện khi rê chuột, mũi tên nhích sang phải */
+.dh-arrow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dh-space-xs);
+  min-height: var(--dh-control-height);
+  color: var(--dh-color-primary);
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+.dh-arrow-link:hover {
+  color: var(--dh-color-primary-hover);
+  text-decoration: underline;
+}
+
+.dh-arrow-link svg {
+  transition: transform var(--dh-motion);
+}
+
+.dh-arrow-link:hover svg {
+  transform: translateX(2px);
+}
+
+.dh-arrow-link:focus-visible {
+  outline: 2px solid var(--dh-color-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Tiêu đề khối (h2) trong trang: nhỏ hơn tiêu đề trang, căn trái */
+.dh-block-title {
+  display: flex;
+  align-items: center;
+  gap: var(--dh-space-sm);
+  margin: 0 0 var(--dh-space-md);
+  font-size: var(--dh-font-size-large);
+  font-weight: 700;
+  line-height: var(--dh-line-height-heading);
+}
+
+.dh-block-title__count {
+  min-width: 24px;
+  padding: 0 var(--dh-space-xs);
+  border-radius: var(--dh-radius);
+  color: var(--dh-color-text-secondary);
+  background: var(--dh-color-surface-muted);
+  font-size: var(--dh-font-size-small);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ---- Tổng quan: phòng đang thuê (trái, rộng) và việc cần làm (phải, hẹp); điện thoại xếp chồng */
+.dh-tenant-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dh-space-xl);
+  align-items: start;
+}
+
+/* hai cột chỉ khi đủ rộng (menu trái chiếm 248px): dưới 1200px xếp chồng để số tiền, ngày không bị ngắt */
+@media (min-width: 1200px) {
+  .dh-tenant-home {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  }
+}
+
+.dh-tenant-home__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-md);
+}
+
+.dh-rented,
+.dh-todo,
+.dh-blank {
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+  box-shadow: var(--dh-shadow-card);
+}
+
+.dh-rented {
+  padding: var(--dh-space-xl);
+}
+
+.dh-rented__title {
+  margin: 0;
+  font-size: var(--dh-font-size-h3);
+  font-weight: 700;
+  line-height: var(--dh-line-height-heading);
+}
+
+.dh-rented__title a {
+  display: inline-block;
+  padding-block: 10px;
+  margin-block: -10px;
+  color: var(--dh-color-text);
+  text-decoration: none;
+}
+
+.dh-rented__title a:hover {
+  color: var(--dh-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.dh-rented__address {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dh-space-xs);
+  margin: var(--dh-space-xs) 0 0;
+  color: var(--dh-color-text-secondary);
+}
+
+.dh-rented__address svg {
+  flex: none;
+  margin-top: 4px;
+}
+
+.dh-rented__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dh-space-xs) var(--dh-space-lg);
+  margin-top: var(--dh-space-md);
+}
+
+.dh-rented__owner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dh-space-xs) var(--dh-space-sm);
+  margin: 0;
+  color: var(--dh-color-text-secondary);
+}
+
+.dh-rented__owner strong {
+  color: var(--dh-color-text);
+  font-weight: 600;
+}
+
+.dh-rented__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dh-space-xs);
+  min-height: var(--dh-control-height);
+  color: var(--dh-color-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dh-rented__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--dh-space-lg);
+}
+
+.dh-blank {
+  padding: var(--dh-space-xl);
+}
+
+.dh-blank p {
+  margin: 0;
+  max-width: 52ch;
+}
+
+/* Việc cần làm: hai nhóm ngăn bằng đường kẻ, mỗi nhóm một nhãn, một con số hoặc vài dòng */
+.dh-todo {
+  padding: var(--dh-space-xl);
+}
+
+.dh-todo .dh-block-title {
+  margin-bottom: var(--dh-space-sm);
+}
+
+.dh-todo__group {
+  padding-block: var(--dh-space-md);
+}
+
+.dh-todo__group + .dh-todo__group {
+  border-top: 1px solid var(--dh-color-border);
+}
+
+.dh-todo__group:last-child {
+  padding-bottom: 0;
+}
+
+.dh-todo__label {
+  margin: 0;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+  font-weight: 600;
+}
+
+.dh-todo__amount {
+  margin: 2px 0 0;
+  font-size: var(--dh-font-size-h2);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.dh-todo__amount--debt {
+  color: var(--dh-status-unpaid-fg);
+}
+
+.dh-todo__note {
+  margin: var(--dh-space-xs) 0 0;
+  color: var(--dh-color-text-secondary);
+}
+
+.dh-todo__list {
+  margin: var(--dh-space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dh-todo__list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--dh-space-md);
+  padding-block: var(--dh-space-sm);
+  border-bottom: 1px solid var(--dh-color-border);
+}
+
+.dh-todo__list li:last-child {
+  border-bottom: 0;
+}
+
+.dh-todo__date {
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+@media (max-width: 575px) {
+  .dh-rented,
+  .dh-todo,
+  .dh-blank {
+    padding: var(--dh-space-lg);
+  }
+}

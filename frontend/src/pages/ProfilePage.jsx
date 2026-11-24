@@ -83,8 +83,8 @@ export default function ProfilePage() {
   if (!profile) return <PageState status="loading" />
 
   return (
-    <div className="dh-form-page dh-form-page--narrow">
-      <PageHeader title="Hồ sơ cá nhân" description="Họ tên và số điện thoại được hiển thị để người thuê, chủ trọ liên hệ với bạn." />
+    <div className="dh-form-page dh-profile">
+      <PageHeader title="Hồ sơ cá nhân" description="Chủ trọ và người thuê thấy họ tên, số điện thoại này để liên hệ với bạn." />
       {result && <Alert type={result.type} title={result.text} showIcon role={result.type === 'error' ? 'alert' : 'status'} style={{ marginBottom: 16 }} />}
 
       <Form
@@ -94,7 +94,7 @@ export default function ProfilePage() {
         initialValues={{ fullName: profile.fullName, phone: profile.phone }}
         requiredMark={false}
       >
-        <div className="dh-form-stack">
+        <div className="dh-profile__grid">
           <SectionCard title="Ảnh đại diện">
             <div className="dh-avatar-field">
               <Avatar size={80} className="dh-avatar dh-avatar--lg" src={preview || fileUrl(profile.avatar)}>
@@ -151,7 +151,7 @@ export default function ProfilePage() {
             </Form.Item>
           </SectionCard>
 
-          <div className="dh-form-actions">
+          <div className="dh-form-actions dh-profile__actions">
             <Button type="primary" htmlType="submit" loading={saving}>
               Lưu thay đổi
             </Button>

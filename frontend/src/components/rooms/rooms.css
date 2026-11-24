@@ -43,6 +43,9 @@
 
 .dh-room-card__media {
   aspect-ratio: 4 / 3;
+  /* min-height 0: ảnh dọc không kéo khung cao quá tỉ lệ 4:3 (khung là phần tử flex) */
+  min-height: 0;
+  overflow: hidden;
   background: var(--dh-color-surface-muted);
 }
 

@@ -234,7 +234,23 @@ Thư viện: [docs/thu-vien-anh](../thu-vien-anh/nguon-anh.md) (43 ảnh có gi�
 | 116 | Đăng ký | Bấm Tab tới ô chọn vai trò; bấm thẻ "Người cho thuê" | Thẻ đang chọn có viền 2px màu chủ đạo; bấm thẻ thì chọn đúng vai trò | ✅ |
 | 117 | Đăng nhập, đăng ký, quên mật khẩu | Dòng mô tả dưới tiêu đề | Màu chữ chính, đủ tương phản 7:1 (trước 5,65:1); bộ kiểm tra của skill không còn lỗi ở cả 3 trang ngoài 2 mục đã có lý do bỏ qua | ✅ |
 
-**Tổng: 117/117 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 25/11/2026 — Làm lại giao diện các trang người thuê
+
+Kiểm bằng tài khoản người thuê và chủ trọ có sẵn (chỉ xem, không lưu, không trả phòng), ở 1440, 1024, 768, 390px.
+
+| # | Trang | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 118 | Khung app | Menu trái, header | Mục đang mở có vạch xanh bên trái và chữ đậm; header ghi tên và vai trò (chữ nhỏ, không đóng khung); điện thoại: menu mở phủ cả màn hình, mỗi mục cao 44px | ✅ |
+| 119 | Tổng quan người thuê | 1440px | Không còn 3 thẻ số liệu; khối "Phòng đang thuê" (phòng, địa chỉ, giá thuê, hợp đồng đến ngày, còn nợ, chủ nhà kèm số điện thoại) và khối "Cần làm" (còn phải trả, yêu cầu đang chờ) | ✅ |
+| 120 | Tổng quan người thuê | Bấm "Xem hóa đơn" của một phòng | Sang tab Hóa đơn, bộ lọc hợp đồng chọn đúng hợp đồng đó | ✅ |
+| 121 | Hợp đồng & hóa đơn | Tab Hợp đồng | Mỗi hợp đồng: phòng, địa chỉ, dải số Thời hạn / Giá thuê / Tiền cọc, rồi chủ nhà, điện nước, phí dịch vụ; nút Trả phòng, Xem hóa đơn giữ nguyên | ✅ |
+| 122 | Hợp đồng & hóa đơn | Tab Hóa đơn, bấm "Xem chi tiết" | Đầu danh sách "Còn phải trả"; mỗi tháng một hàng (tháng, phòng, số tiền, trạng thái, ngày trả); mở đúng hộp chi tiết hóa đơn tháng đó | ✅ |
+| 123 | Yêu cầu thuê của tôi, Hồ sơ cá nhân | 1440px, 390px | Phản hồi chủ trọ dạng trích dẫn có vạch màu; tab "Chờ duyệt" mở đúng từ đường dẫn ?status=PENDING; hồ sơ hai cột từ 992px | ✅ |
+| 124 | Tìm phòng | Thẻ phòng có ảnh dọc | Mọi thẻ giữ khung ảnh 4:3 (trước: ảnh dọc làm thẻ đầu cao 310px so với 186px) | ✅ |
+| 125 | Trang chủ trọ dùng chung thành phần | Hợp đồng, Yêu cầu thuê, Tin đăng của tôi, Điện nước & hóa đơn | Hiển thị đúng với thẻ hợp đồng và thẻ danh sách mới | ✅ |
+| 126 | 6 trang người thuê | 1440px và 390px | Không tràn ngang, không ảnh lỗi, mọi nút và liên kết ngoài đoạn văn cao ≥ 44px | ✅ |
+
+**Tổng: 126/126 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.

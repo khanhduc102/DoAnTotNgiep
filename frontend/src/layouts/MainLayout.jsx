@@ -111,9 +111,14 @@ function UserLayout({ user, logout }) {
           <Avatar className="dh-avatar" src={fileUrl(user.avatar)}>
             {user.fullName.trim().charAt(0).toUpperCase()}
           </Avatar>
-          {screens.md && <span className="dh-header__name">{user.fullName}</span>}
+          {screens.md && (
+            <span className="dh-header__who">
+              <span className="dh-header__name">{user.fullName}</span>
+              <span className="dh-header__role">{ROLE_LABELS[user.role]}</span>
+            </span>
+          )}
         </Link>
-        {screens.sm && <span className="dh-role-chip">{ROLE_LABELS[user.role]}</span>}
+        {screens.sm && !screens.md && <span className="dh-header__role">{ROLE_LABELS[user.role]}</span>}
         {screens.sm && (
           <Button type="text" icon={<Icon as={LogOut} size={18} />} onClick={handleLogout}>
             Đăng xuất
@@ -137,7 +142,8 @@ function UserLayout({ user, logout }) {
           placement="left"
           open={drawerOpen}
           onClose={() => setDrawerOpen(false)}
-          size={280}
+          size={screens.sm ? 280 : '100%'}
+          rootClassName="dh-drawer"
           styles={{ body: { padding: 0 } }}
           footer={
             !screens.sm && (

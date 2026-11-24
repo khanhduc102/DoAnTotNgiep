@@ -103,6 +103,10 @@
 }
 
 .dh-item__title a {
+  /* vùng bấm cao 44px mà không đẩy bố cục: đệm trên dưới, bù bằng lề âm */
+  display: inline-block;
+  padding-block: 12px;
+  margin-block: -12px;
   color: var(--dh-color-text);
   text-decoration: none;
 }
@@ -160,6 +164,14 @@
   border-top: 1px solid var(--dh-color-border);
 }
 
+/* từ 576px: nút ngay dưới nội dung, không kẻ ngăn (gần chữ nó tác động) */
+@media (min-width: 576px) {
+  .dh-item__actions {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
 .dh-item__actions-label {
   margin-right: auto;
   color: var(--dh-color-text-secondary);
@@ -201,21 +213,27 @@
   }
 }
 
-/* Hộp phản hồi (lời nhắn của chủ trọ) */
+/* Hộp phản hồi (lời nhắn của chủ trọ): trích dẫn có vạch màu trạng thái bên trái, chữ nội dung màu chữ chính */
 .dh-reply {
   margin: var(--dh-space-xs) 0 0;
   padding: var(--dh-space-sm) var(--dh-space-md);
-  border-radius: var(--dh-radius);
+  border-left: 3px solid;
+  border-radius: 0 var(--dh-radius) var(--dh-radius) 0;
+  color: var(--dh-color-text);
+  white-space: pre-line;
 }
 
-.dh-reply--success { color: var(--dh-status-success-fg); background: var(--dh-status-success-bg); }
-.dh-reply--danger { color: var(--dh-status-danger-fg); background: var(--dh-status-danger-bg); }
+.dh-reply--success { border-left-color: var(--dh-status-success-fg); background: var(--dh-status-success-bg); }
+.dh-reply--danger { border-left-color: var(--dh-status-danger-fg); background: var(--dh-status-danger-bg); }
 
 .dh-reply__label {
   display: block;
   font-size: var(--dh-font-size-small);
   font-weight: 600;
 }
+
+.dh-reply--success .dh-reply__label { color: var(--dh-status-success-fg); }
+.dh-reply--danger .dh-reply__label { color: var(--dh-status-danger-fg); }
 
 /* Lưới cặp nhãn - giá trị (thông tin hợp đồng, hóa đơn) */
 .dh-kv {
@@ -370,4 +388,184 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--dh-space-xs) var(--dh-space-sm);
+}
+
+/* Dải con số chính (giá thuê, thời hạn, tiền cọc, còn nợ) trong thẻ hợp đồng và trang tổng quan người thuê */
+.dh-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: var(--dh-space-lg) 0 0;
+  padding: var(--dh-space-md) 0;
+  border-block: 1px solid var(--dh-color-border);
+}
+
+.dh-figures > div {
+  min-width: 0;
+  padding-inline: var(--dh-space-md);
+}
+
+.dh-figures > div:first-child {
+  padding-left: 0;
+}
+
+.dh-figures > div + div {
+  border-left: 1px solid var(--dh-color-border);
+}
+
+.dh-figures dt {
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-figures dd {
+  margin: 2px 0 0;
+  font-size: var(--dh-font-size-large);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+
+.dh-figures dd .dh-money {
+  font-size: inherit;
+}
+
+.dh-figures__unit {
+  white-space: nowrap;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+  font-weight: 400;
+}
+
+.dh-figures__debt {
+  color: var(--dh-status-unpaid-fg);
+}
+
+@media (max-width: 575px) {
+  .dh-figures {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: var(--dh-space-md);
+  }
+
+  .dh-figures > div:nth-child(3) {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    padding-top: var(--dh-space-md);
+    border-left: 0;
+    border-top: 1px solid var(--dh-color-border);
+  }
+
+  .dh-figures dd {
+    font-size: var(--dh-font-size-body);
+  }
+}
+
+/* Thẻ hợp đồng: phòng đậm, dải con số chính, các dòng phụ nhỏ gọn */
+.dh-contract__room {
+  font-weight: 600;
+}
+
+.dh-contract__figures {
+  margin-top: var(--dh-space-sm);
+}
+
+.dh-contract__details {
+  margin-top: var(--dh-space-sm);
+  gap: var(--dh-space-sm) var(--dh-space-xl);
+}
+
+/* Hàng hóa đơn của người thuê: máy tính một hàng bốn cột (tháng và phòng, số tiền, trạng thái, nút);
+   điện thoại hai dòng */
+.dh-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+  box-shadow: var(--dh-shadow-card);
+}
+
+.dh-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'what amount'
+    'status action';
+  align-items: center;
+  gap: var(--dh-space-xs) var(--dh-space-md);
+  padding: var(--dh-space-md) var(--dh-space-lg);
+}
+
+.dh-row + .dh-row {
+  border-top: 1px solid var(--dh-color-border);
+}
+
+.dh-row__what { grid-area: what; min-width: 0; }
+.dh-row__amount { grid-area: amount; text-align: right; font-variant-numeric: tabular-nums; }
+.dh-row__status { grid-area: status; display: flex; flex-wrap: wrap; align-items: center; gap: var(--dh-space-xs) var(--dh-space-sm); }
+.dh-row__action { grid-area: action; justify-self: end; }
+
+.dh-row__title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.dh-row__sub {
+  margin: 0;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .dh-row {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    grid-template-areas: 'what amount status action';
+  }
+
+  .dh-row__amount {
+    text-align: right;
+    padding-right: var(--dh-space-lg);
+  }
+}
+
+/* Tổng nợ trên danh sách hóa đơn: nhãn, con số to, một dòng giải thích */
+.dh-debt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--dh-space-xs) var(--dh-space-lg);
+  padding: var(--dh-space-lg);
+  border: 1px solid var(--dh-color-border);
+  border-left: 4px solid var(--dh-status-success-fg);
+  border-radius: var(--dh-radius);
+  background: var(--dh-color-surface);
+}
+
+.dh-debt--unpaid {
+  border-left-color: var(--dh-status-unpaid-fg);
+}
+
+.dh-debt__label {
+  margin: 0;
+  color: var(--dh-color-text-secondary);
+  font-weight: 600;
+}
+
+.dh-debt__amount {
+  margin: 0;
+  font-size: var(--dh-font-size-h2);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.dh-debt--unpaid .dh-debt__amount {
+  color: var(--dh-status-unpaid-fg);
+}
+
+.dh-debt__note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--dh-color-text-secondary);
 }

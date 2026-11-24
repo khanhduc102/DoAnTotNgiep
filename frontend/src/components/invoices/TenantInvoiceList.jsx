@@ -1,15 +1,13 @@
-import { Alert, App, Button, Modal, Pagination, Select, Spin } from 'antd'
+import { App, Button, Modal, Pagination, Select, Spin } from 'antd'
 import { Eye } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { INVOICE_STATUSES } from '../../config/statuses'
 import { getInvoice, listMyInvoices } from '../../services/invoiceService'
-import { useCompactSize } from '../../hooks/useResponsive'
 import { formatDate, formatMoney } from '../../utils/format'
 import PageState from '../common/PageState'
 import StatusTag from '../common/StatusTag'
 import Icon from '../ui/Icon'
-import ItemCard from '../ui/ItemCard'
 import MoneyText from '../ui/MoneyText'
 import InvoiceDetail from './InvoiceDetail'
 import '../ui/list.css'
@@ -20,12 +18,11 @@ const STATUS_OPTIONS = Object.entries(INVOICE_STATUSES).map(([value, { label }])
 const CURRENT_YEAR = new Date().getFullYear()
 const YEAR_OPTIONS = Array.from({ length: 5 }, (_, i) => String(CURRENT_YEAR + 1 - i)).map((year) => ({ value: year, label: `Năm ${year}` }))
 
-// UC-14: hóa đơn của người thuê theo tháng, dạng thẻ (dễ đọc trên điện thoại).
-// Đầu trang là tổng nợ còn lại; bộ lọc trạng thái / năm / hợp đồng lưu trên URL (?tab=invoices&...).
+// UC-14: hóa đơn của người thuê theo tháng, mỗi tháng một hàng (máy tính một dòng, điện thoại hai dòng).
+// Đầu danh sách là số tiền còn phải trả; bộ lọc trạng thái / năm / hợp đồng lưu trên URL (?tab=invoices&...).
 export default function TenantInvoiceList({ contracts }) {
   const { message } = App.useApp()
   const [searchParams, setSearchParams] = useSearchParams()
-  const actionSize = useCompactSize()
   const filters = Object.fromEntries(FILTER_KEYS.map((key) => [key, searchParams.get(key) || undefined]))
   const page = Math.max(Number.parseInt(searchParams.get('page'), 10) || 1, 1)
 
@@ -86,55 +83,56 @@ export default function TenantInvoiceList({ contracts }) {
     const { summary, items, pagination } = result
     return (
       <div className="dh-list">
-        {summary.unpaidAmount > 0 ? (
-          <Alert
-            type="warning"
-            showIcon
-            data-testid="debt-summary"
-            title={`Tổng nợ còn lại: ${formatMoney(summary.unpaidAmount)} (${summary.unpaidCount} hóa đơn chưa thanh toán)`}
-            description={`Đã thanh toán ${formatMoney(summary.paidAmount)} trên tổng ${formatMoney(summary.totalAmount)}`}
-          />
-        ) : (
-          <Alert
-            type="success"
-            showIcon
-            data-testid="debt-summary"
-            title="Bạn không còn nợ hóa đơn nào"
-            description={summary.count > 0 ? `Đã thanh toán ${formatMoney(summary.paidAmount)}` : undefined}
-          />
-        )}
+        <section
+          className={`dh-debt${summary.unpaidAmount > 0 ? ' dh-debt--unpaid' : ''}`}
+          data-testid="debt-summary"
+          aria-label="Tổng nợ hóa đơn"
+        >
+          <p className="dh-debt__label">Còn phải trả</p>
+          <p className="dh-debt__amount">{formatMoney(summary.unpaidAmount)}</p>
+          <p className="dh-debt__note">
+            {summary.unpaidAmount > 0
+              ? `${summary.unpaidCount} hóa đơn chưa trả · đã trả ${formatMoney(summary.paidAmount)} trên tổng ${formatMoney(summary.totalAmount)}`
+              : summary.count > 0
+                ? `Bạn không còn nợ hóa đơn nào · đã trả ${formatMoney(summary.paidAmount)}`
+                : 'Chưa có hóa đơn nào.'}
+          </p>
+        </section>
         {items.length === 0 ? (
           <PageState status="empty" message="Chưa có hóa đơn" />
         ) : (
           <Spin spinning={loading}>
-            <div className="dh-card-grid">
+            <ul className="dh-rows" aria-label="Hóa đơn theo tháng">
               {items.map((invoice) => (
-                <ItemCard
-                  key={invoice.id}
-                  data-invoice-id={invoice.id}
-                  title={`Tháng ${invoice.month}/${invoice.year}`}
-                  badges={<StatusTag type="invoice" status={invoice.status} />}
-                  actions={
+                <li key={invoice.id} className="dh-row" data-invoice-id={invoice.id}>
+                  <div className="dh-row__what">
+                    <h3 className="dh-row__title">
+                      Tháng {invoice.month}/{invoice.year}
+                    </h3>
+                    <p className="dh-row__sub">
+                      Phòng {invoice.room.code} — {invoice.property.name}
+                    </p>
+                  </div>
+                  <div className="dh-row__amount">
+                    <MoneyText value={invoice.totalAmount} variant={invoice.status === 'UNPAID' ? 'debt' : 'strong'} />
+                  </div>
+                  <div className="dh-row__status">
+                    <StatusTag type="invoice" status={invoice.status} />
+                    {invoice.paidAt && <span className="dh-row__sub">trả ngày {formatDate(invoice.paidAt)}</span>}
+                  </div>
+                  <div className="dh-row__action">
                     <Button
-                      size={actionSize}
                       icon={<Icon as={Eye} size={16} />}
                       loading={loadingDetail === invoice.id}
                       onClick={() => openDetail(invoice)}
+                      aria-label={`Xem chi tiết hóa đơn tháng ${invoice.month}/${invoice.year}`}
                     >
                       Xem chi tiết
                     </Button>
-                  }
-                >
-                  <p className="dh-item__meta">
-                    Phòng {invoice.room.code} — {invoice.property.name}
-                  </p>
-                  <p className="dh-item__text">
-                    <MoneyText value={invoice.totalAmount} variant={invoice.status === 'UNPAID' ? 'debt' : 'total'} />
-                  </p>
-                  {invoice.paidAt && <p className="dh-item__meta">Đã trả ngày {formatDate(invoice.paidAt)}</p>}
-                </ItemCard>
+                  </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </Spin>
         )}
         {pagination.total > PAGE_SIZE && (

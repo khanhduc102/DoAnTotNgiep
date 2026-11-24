@@ -1,5 +1,7 @@
+import { MapPin } from 'lucide-react'
 import { formatDate, formatDay, formatMoney } from '../../utils/format'
 import StatusTag from '../common/StatusTag'
+import Icon from '../ui/Icon'
 import ItemCard from '../ui/ItemCard'
 import MoneyText from '../ui/MoneyText'
 import { ToneBadge } from '../ui/StatusBadge'
@@ -7,13 +9,14 @@ import { formatAddress } from '../../utils/address'
 
 // UC-14: thẻ hợp đồng. perspective = 'tenant' thì hiện chủ nhà, 'owner' thì hiện người thuê.
 // highlighted: tô nổi (mở từ link "Xem hợp đồng"); actions: nút phía dưới (vd "Xem hóa đơn").
+// Bố cục: phòng và địa chỉ; dải ba con số chính (thời hạn, giá thuê, tiền cọc); rồi các dòng phụ
+// (bên kia của hợp đồng, giá điện nước, phí dịch vụ, ngày kết thúc nếu đã kết thúc).
 export default function ContractCard({ contract, perspective, highlighted, actions }) {
   const { property } = contract
   const party = perspective === 'tenant' ? contract.owner : contract.tenant
   const partyLabel = perspective === 'tenant' ? 'Chủ nhà' : 'Người thuê'
 
-  const items = [
-    { key: 'room', label: 'Phòng', value: `${contract.room.code} — ${property.name}` },
+  const details = [
     {
       key: 'party',
       label: partyLabel,
@@ -23,24 +26,6 @@ export default function ContractCard({ contract, perspective, highlighted, actio
         </>
       ),
     },
-    {
-      key: 'address',
-      label: 'Địa chỉ',
-      value: formatAddress(property),
-      wide: true,
-    },
-    { key: 'term', label: 'Thời hạn', value: `${formatDay(contract.startDate)} → ${formatDay(contract.endDate)}` },
-    {
-      key: 'price',
-      label: 'Giá thuê',
-      value: (
-        <>
-          <MoneyText value={contract.price} variant="strong" />
-          /tháng
-        </>
-      ),
-    },
-    { key: 'deposit', label: 'Tiền cọc', value: <MoneyText value={contract.deposit} /> },
     {
       key: 'utility',
       label: 'Điện, nước',
@@ -86,8 +71,36 @@ export default function ContractCard({ contract, perspective, highlighted, actio
       }
       actions={actions}
     >
-      <dl className="dh-kv" style={{ marginTop: 8 }}>
-        {items.map((item) => (
+      <p className="dh-item__text dh-contract__room">
+        Phòng {contract.room.code} — {property.name}
+      </p>
+      <p className="dh-item__meta">
+        <Icon as={MapPin} size={16} />
+        <span>{formatAddress(property)}</span>
+      </p>
+      <dl className="dh-figures dh-contract__figures">
+        <div>
+          <dt>Thời hạn</dt>
+          <dd>
+            {formatDay(contract.startDate)} → {formatDay(contract.endDate)}
+          </dd>
+        </div>
+        <div>
+          <dt>Giá thuê</dt>
+          <dd>
+            <MoneyText value={contract.price} variant="strong" />
+            <span className="dh-figures__unit">/tháng</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Tiền cọc</dt>
+          <dd>
+            <MoneyText value={contract.deposit} />
+          </dd>
+        </div>
+      </dl>
+      <dl className="dh-kv dh-contract__details">
+        {details.map((item) => (
           <div key={item.key} className={item.wide ? 'dh-kv__wide' : undefined}>
             <dt>{item.label}</dt>
             <dd>{item.value}</dd>
