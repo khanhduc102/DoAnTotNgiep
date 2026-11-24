@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import { Route, Routes } from 'react-router'
 import { ROLE_MENUS } from '../config/menu'
+import AuthLayout from '../layouts/AuthLayout'
 import MainLayout from '../layouts/MainLayout'
 import ReviewPostPage from '../pages/admin/ReviewPostPage'
 import ReviewModerationPage from '../pages/admin/ReviewModerationPage'
@@ -80,12 +81,8 @@ function placeholderRoutes(role) {
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route element={<MainLayout />}>
-        <Route index element={<HomePage />} />
-        {/* UC-11, UC-12: công khai */}
-        <Route path="rooms" element={<SearchRoomsPage />} />
-        <Route path="rooms/:id" element={<RoomDetailPage />} />
-
+      {/* Đăng nhập, đăng ký, quên / đặt lại mật khẩu: khung riêng (header, các màn hình, chân trang) */}
+      <Route element={<AuthLayout />}>
         <Route element={<GuestRoute />}>
           <Route path="login" element={<LoginPage />} />
           {/* UC-17: quên mật khẩu */}
@@ -93,6 +90,13 @@ export default function AppRoutes() {
           <Route path="reset-password" element={<ResetPasswordPage />} />
           <Route path="register" element={<RegisterPage />} />
         </Route>
+      </Route>
+
+      <Route element={<MainLayout />}>
+        <Route index element={<HomePage />} />
+        {/* UC-11, UC-12: công khai */}
+        <Route path="rooms" element={<SearchRoomsPage />} />
+        <Route path="rooms/:id" element={<RoomDetailPage />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="profile" element={<ProfilePage />} />

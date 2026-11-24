@@ -47,7 +47,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthCard
-      title="Quên mật khẩu"
+      title="Lấy lại mật khẩu tài khoản phòng trọ"
       description="Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết để bạn đặt mật khẩu mới."
       footer={
         <>

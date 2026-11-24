@@ -37,7 +37,7 @@ export default function RegisterPage() {
   return (
     <AuthCard
       wide
-      title="Tạo tài khoản"
+      title="Tạo tài khoản phòng trọ miễn phí"
       description="Miễn phí, chỉ mất khoảng một phút."
       footer={
         <>

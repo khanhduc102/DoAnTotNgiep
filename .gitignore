@@ -16,3 +16,6 @@ backend/uploads-test/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Bộ kiểm tra giao diện của skill taste-skill (lịch sử, ảnh chụp, profile Chrome)
+.taste-skill/

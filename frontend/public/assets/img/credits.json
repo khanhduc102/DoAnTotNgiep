@@ -1,0 +1,49 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-m61856012.jpg",
+   "files": [
+    "photo-m61856012-500.jpg",
+    "photo-m61856012-960.jpg",
+    "photo-m61856012.jpg"
+   ],
+   "id": "m61856012",
+   "alt": "A striped linen pillow on a white bed, a wall lamp and window light behind",
+   "by": "Nik Lanús",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Buenos_Aires,_Argentina_(Unsplash_YMOHw3F1Hdk).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-m61880133-960.jpg",
+   "files": [
+    "photo-m61880133-500.jpg",
+    "photo-m61880133-960.jpg"
+   ],
+   "id": "m61880133",
+   "alt": "Cushions on a window seat under a white blind, a small lamp on the sill",
+   "by": "Irene van der Poel",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Cozy_bed_by_a_windowsill_(Unsplash).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-m61777177-1280.jpg",
+   "files": [
+    "photo-m61777177-500.jpg",
+    "photo-m61777177-960.jpg",
+    "photo-m61777177-1280.jpg"
+   ],
+   "id": "m61777177",
+   "alt": "Stack of folded wool blankets, grey, lime and pale knit, on a dark wooden table in warm light",
+   "by": "Kelly Sikkema",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Kelly_Sikkema_2016-03-09_(Unsplash).jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

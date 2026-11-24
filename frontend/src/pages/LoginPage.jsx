@@ -23,7 +23,7 @@ export default function LoginPage() {
 
   return (
     <AuthCard
-      title="Đăng nhập"
+      title="Đăng nhập tài khoản phòng trọ"
       description="Chào mừng bạn quay lại DUCHOME."
       footer={
         <>

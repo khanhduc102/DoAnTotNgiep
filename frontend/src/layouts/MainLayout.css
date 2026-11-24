@@ -27,9 +27,10 @@
   transform: none;
 }
 
-/* Vùng nội dung nhận focus khi dùng liên kết bỏ qua; không vẽ viền vì cả vùng là đích nhảy */
-.dh-content:focus {
-  outline: none;
+/* Vùng nội dung nhận focus khi dùng liên kết bỏ qua: chỉ vẽ viền khi tới bằng bàn phím */
+.dh-content:focus-visible {
+  outline: 2px solid var(--dh-color-primary);
+  outline-offset: -2px;
 }
 
 .dh-header.ant-layout-header {

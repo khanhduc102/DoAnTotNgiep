@@ -1,50 +1,47 @@
-import { Check } from 'lucide-react'
-import KeyIllustration from '../illustrations/KeyIllustration'
+import { House } from 'lucide-react'
+import { useLocation } from 'react-router'
+import { imgProps, photosFor } from '../auth/authPhotos'
+import useRoomTotal from '../auth/useRoomTotal'
+import { formatNumber } from '../../utils/format'
 import Icon from './Icon'
 import './form.css'
 
-const BENEFITS = [
-  'Phòng còn trống, giá điện nước và phí dịch vụ ghi rõ',
-  'Gửi yêu cầu thuê, xem hợp đồng và hóa đơn trực tuyến',
-  'Đánh giá, ảnh thực tế từ người đã thuê phòng',
-]
-
-// Khung trang đăng nhập, đăng ký, quên / đặt lại mật khẩu.
-// Từ 992px: cột trái là ảnh minh họa + lợi ích khi dùng DUCHOME, cột phải là thẻ form.
-// Điện thoại: ảnh thu nhỏ thành dải phía trên thẻ (không có danh sách lợi ích) để form vẫn nằm gần đầu trang.
+// Màn hình đầu của các trang đăng nhập, đăng ký, quên / đặt lại mật khẩu (nằm trong AuthLayout):
+// từ 1024px form bên trái (tiêu đề trên lề trái nội dung), ảnh của trang bên phải, cao đúng một màn hình;
+// điện thoại: chỉ form (ảnh ẩn để nút chính nằm trong màn hình đầu).
+// Phần chữ và form hiện ra một lần khi mở trang (data-enter); ảnh không ẩn, chỉ lắng từ 1.05 về 1.
 // icon + tone ('default' | 'success' | 'warning'): dùng cho màn kết quả (đã gửi thư, liên kết hết hạn).
 export default function AuthCard({ title, description, icon, tone = 'default', footer, wide = false, children }) {
+  const { pathname } = useLocation()
+  const total = useRoomTotal()
+  const { hero } = photosFor(pathname)
+
   return (
-    <div className={`dh-auth${wide ? ' dh-auth--wide' : ''}`}>
-      <aside className="dh-auth__showcase" aria-label="Giới thiệu DUCHOME">
-        <div className="dh-auth__art">
-          <KeyIllustration />
+    <section className={`hero hero--split auth-hero${wide ? ' auth-hero--wide' : ''}`} id="top" data-enter aria-labelledby="auth-title">
+      <div className="wrap">
+        <div className="hero-text auth-hero__grid">
+        <div className="hero__text auth-hero__form">
+          <p className="dh-auth__fact">
+            <Icon as={House} size={18} />
+            {total ? `${formatNumber(total)} phòng đang cho thuê trên DUCHOME` : 'Phòng trọ, căn hộ cho thuê'}
+          </p>
+          {icon && (
+            <span className={`dh-auth__icon dh-auth__icon--${tone}`}>
+              <Icon as={icon} size={28} />
+            </span>
+          )}
+          <h1 id="auth-title" className="dh-auth__title">
+            {title}
+          </h1>
+          {description && <p className="dh-auth__description">{description}</p>}
+          <div className="dh-auth__body">{children}</div>
+          {footer && <p className="dh-auth__footer">{footer}</p>}
         </div>
-        <div className="dh-auth__pitch">
-          <p className="dh-auth__tagline">Thuê phòng dễ dàng, quản lý nhà trọ gọn gàng</p>
-          <ul className="dh-auth__benefits">
-            {BENEFITS.map((benefit) => (
-              <li key={benefit}>
-                <Icon as={Check} size={18} />
-                {benefit}
-              </li>
-            ))}
-          </ul>
+        <div className="hero__media auth-hero__photo">
+          <img {...imgProps(hero, '(max-width: 1023px) 100vw, 80vw')} fetchPriority="high" decoding="async" />
         </div>
-      </aside>
-      <section className="dh-auth__card" aria-labelledby="auth-title">
-        {icon && (
-          <span className={`dh-auth__icon dh-auth__icon--${tone}`}>
-            <Icon as={icon} size={28} />
-          </span>
-        )}
-        <h1 id="auth-title" className="dh-auth__title">
-          {title}
-        </h1>
-        {description && <p className="dh-auth__description">{description}</p>}
-        <div className="dh-auth__body">{children}</div>
-        {footer && <p className="dh-auth__footer">{footer}</p>}
-      </section>
-    </div>
+        </div>
+      </div>
+    </section>
   )
 }

@@ -50,7 +50,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <AuthCard title="Đặt mật khẩu mới" description="Sau khi đổi, bạn cần đăng nhập lại trên mọi thiết bị.">
+    <AuthCard title="Đặt lại mật khẩu tài khoản phòng trọ" description="Sau khi đổi, bạn cần đăng nhập lại trên mọi thiết bị.">
       {error && <Alert type="error" title={error} showIcon role="alert" />}
       <Form form={form} layout="vertical" onFinish={onFinish} requiredMark={false}>
         <Form.Item

@@ -26,6 +26,13 @@
       "runtimeArgs": ["-NoProfile", "-Command", "$env:VITE_API_URL='http://localhost:5001/api'; npm --prefix frontend run dev -- --port 5174 --strictPort"],
       "port": 5174,
       "autoPort": false
+    },
+    {
+      "name": "frontend-alt-build",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-Command", "$env:VITE_API_URL='http://localhost:5001/api'; npm --prefix frontend run build -- --outDir ../.taste-skill/dist-check --emptyOutDir; npm --prefix frontend exec vite -- preview --outDir D:/DATN/.taste-skill/dist-check --port 5174 --strictPort"],
+      "port": 5174,
+      "autoPort": false
     }
   ]
 }

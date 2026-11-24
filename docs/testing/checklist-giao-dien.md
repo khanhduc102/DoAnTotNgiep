@@ -178,7 +178,18 @@ Ghi chú: trang Admin "Bình luận & đánh giá" (ẩn / hiện) đã kiểm b
 | 93 | UC-21 | (Sau khi vá) Người đã thuê có đánh giá 5 sao cũ nằm ở trang bình luận thứ 2 (11 bình luận mới hơn) mở chi tiết phòng | Câu nhắc "Bạn đã chấm sao cho phòng này…", không còn ô chấm sao và ô ảnh (trước khi vá: vẫn hiện, gửi thì bị 409); trang không còn gọi thêm /contracts/mine hay /rooms/mine | ✅ |
 | 94 | Header | (Sau khi vá) Khách chưa đăng nhập, 375px và 360px | Header hiện đủ biểu tượng + chữ DUCHOME, nút Đăng nhập (dạng chữ) và Đăng ký vẫn cao 44px, không tràn ngang; dưới 360px chỉ còn hình logo | ✅ |
 
-**Tổng: 94/94 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 24/11/2026 — Làm lại trang đăng nhập (skill taste-skill)
+
+Ảnh: [docs/screenshots/dang-nhap-moi](../screenshots/dang-nhap-moi). Chạy trên bản build production ở cổng 5174 (API 5001). Gate của skill: **PASS** (2 mục bỏ qua có lý do: quy tắc CSS của antd, thẻ gốc #root của React).
+
+| # | Trang | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 95 | Đăng nhập | 1440px, 1024px | Khung riêng AuthLayout: header cố định, 3 màn hình (form + ảnh, mục giới thiệu, chân trang). Màn hình đầu: form cột 1–6 (tiêu đề "Đăng nhập tài khoản phòng trọ" trên lề trái), ảnh gối vải (CC0) cột 7–12, hai cột thẳng đỉnh; "4 phòng đang cho thuê" lấy từ API | ✅ |
+| 96 | Đăng nhập / đăng ký / quên mật khẩu | Ảnh từng trang | Mỗi trang một ảnh đầu khác nhau (gối vải / bệ cửa sổ / chăn len), không dùng ảnh phòng của chủ trọ; mục giới thiệu dùng ảnh khác ảnh đầu, rê chuột ảnh gợn như mặt nước (WebGL); chân trang ghi nguồn ảnh CC0 | ✅ |
+| 97 | Đăng nhập | 390px, 320px, 768px | Màn hình đầu: form trước, ảnh lấp phần còn lại, nút Đăng nhập trong màn hình đầu (390: đáy 534px); 320px không tràn, không đè; nút dạng liên kết không gạch chân | ✅ |
+| 98 | Đăng nhập | Sai mật khẩu, rồi đúng mật khẩu | "Email hoặc mật khẩu không đúng"; đúng thì vào trang người thuê, các trang trong app vẫn dùng khung cũ; đăng xuất về trang đăng nhập | ✅ |
+
+**Tổng: 98/98 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.

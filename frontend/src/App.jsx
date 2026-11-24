@@ -10,7 +10,8 @@ import { antdTheme } from './theme/antdTheme'
 export default function App() {
   return (
     <ConfigProvider locale={viVN} theme={antdTheme}>
-      <AntdApp>
+      {/* component={false}: không thêm thẻ div bọc ngoài (trang xác thực giữ đúng cấu trúc header, main, footer) */}
+      <AntdApp component={false}>
         <BrowserRouter>
           <AuthProvider>
             <AppRoutes />

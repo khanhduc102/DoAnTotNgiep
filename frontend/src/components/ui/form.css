@@ -1,73 +1,17 @@
 /* Form dùng chung: khung trang xác thực, mục form có số bước, thanh nút cuối form, ô tải ảnh.
    Chỉ dùng biến --dh-* (src/theme/tokens.js). */
 
-/* ---- Khung trang đăng nhập / đăng ký / quên mật khẩu ---- */
-.dh-auth {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--dh-space-lg);
-  padding: var(--dh-space-sm) 0 var(--dh-space-xl);
-}
+/* ---- Nội dung trang đăng nhập / đăng ký / quên mật khẩu (bố cục ở layouts/AuthLayout.css) ---- */
 
-/* Phần giới thiệu bên cạnh form: điện thoại chỉ còn ảnh nhỏ + một dòng; từ 992px đủ ảnh và danh sách lợi ích */
-.dh-auth__showcase {
+/* Một con số thật phía trên tiêu đề: số phòng đang cho thuê */
+.dh-auth__fact {
   display: flex;
   align-items: center;
-  gap: var(--dh-space-md);
-  width: 100%;
-  max-width: 440px;
-}
-
-.dh-auth__art {
-  flex: none;
-  width: 96px;
-}
-
-.dh-auth__tagline {
-  margin: 0;
-  font-size: var(--dh-font-size-large);
+  gap: var(--dh-space-xs);
+  margin: 0 0 var(--dh-space-sm);
+  font-size: var(--dh-font-size-small);
   font-weight: 600;
-  line-height: var(--dh-line-height-heading);
   color: var(--dh-color-primary);
-}
-
-.dh-auth__benefits {
-  display: none;
-  margin: var(--dh-space-lg) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dh-auth__benefits li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--dh-space-sm);
-  margin-top: var(--dh-space-sm);
-}
-
-.dh-auth__benefits svg {
-  flex: none;
-  margin-top: 3px;
-  color: var(--dh-color-primary);
-}
-
-.dh-auth--wide .dh-auth__showcase {
-  max-width: 520px;
-}
-
-.dh-auth__card {
-  width: 100%;
-  max-width: 440px;
-  padding: var(--dh-space-xl) var(--dh-space-lg);
-  background: var(--dh-color-surface);
-  border: 1px solid var(--dh-color-border);
-  border-radius: var(--dh-radius);
-  box-shadow: var(--dh-shadow-card);
-}
-
-.dh-auth--wide .dh-auth__card {
-  max-width: 520px;
 }
 
 .dh-auth__icon {
@@ -105,6 +49,38 @@
   margin-bottom: var(--dh-space-lg);
 }
 
+/* Ô nhập: ô chữ thật cao bằng cả ô (bấm đâu cũng trúng), nút ẩn/hiện mật khẩu có vùng bấm 44x44px,
+   viền 2px màu chủ đạo trên chính ô đang chọn ("body" để vượt rule của antd) */
+body .auth-hero .ant-input-affix-wrapper {
+  padding-block: 0;
+}
+
+/* ô chữ và nút mắt cao đủ 44px: tràn 1px qua viền trên, dưới của khung */
+body .auth-hero .ant-input-affix-wrapper > input.ant-input {
+  min-height: var(--dh-control-height);
+  margin-block: -1px;
+}
+
+body .auth-hero .ant-input-password-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--dh-control-height);
+  height: var(--dh-control-height);
+  margin-block: -1px;
+  margin-inline-end: calc(-1 * var(--dh-space-md));
+}
+
+body .auth-hero input.ant-input:focus-visible {
+  outline: 2px solid var(--dh-color-primary);
+  outline-offset: 2px;
+}
+
+/* ô mật khẩu: viền nằm sát trong khung (khung đã có nút mắt bên phải) */
+body .auth-hero .ant-input-affix-wrapper > input.ant-input:focus-visible {
+  outline-offset: -1px;
+}
+
 .dh-auth__aside {
   display: flex;
   justify-content: flex-end;
@@ -128,52 +104,62 @@
 .dh-auth__footer {
   margin: var(--dh-space-xl) 0 0;
   padding-top: var(--dh-space-md);
-  text-align: center;
+  text-align: left;
   color: var(--dh-color-text-secondary);
   border-top: 1px solid var(--dh-color-border);
 }
 
 @media (min-width: 768px) {
-  .dh-auth {
-    padding-top: var(--dh-space-xl);
-  }
-
-  .dh-auth__card {
-    padding: var(--dh-space-xxl);
-  }
-
   .dh-auth__title {
     font-size: var(--dh-font-size-h1);
   }
 }
 
-@media (min-width: 992px) {
-  .dh-auth {
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    gap: var(--dh-space-xxxl);
+/* Chuyển động (chỉ khi máy không bật giảm chuyển động):
+   - vào trang một lần: chữ và form nổi lên 12px lần lượt, ảnh lắng từ 1.05 về 1 (ảnh không bị ẩn);
+   - rê chuột / bấm nút: nhích lên 1px / lún 1px và thu .985 */
+@keyframes dh-auth-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes dh-auth-settle {
+  from { transform: scale(1.05); }
+  to { transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-hero[data-enter] .auth-hero__form > * {
+    animation: dh-auth-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  .dh-auth__showcase,
-  .dh-auth--wide .dh-auth__showcase {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--dh-space-xl);
-    max-width: 400px;
+  .auth-hero[data-enter] .auth-hero__form > :nth-child(2) { animation-delay: 60ms; }
+  .auth-hero[data-enter] .auth-hero__form > :nth-child(3) { animation-delay: 120ms; }
+  .auth-hero[data-enter] .auth-hero__form > :nth-child(4) { animation-delay: 180ms; }
+  .auth-hero[data-enter] .auth-hero__form > :nth-child(n + 5) { animation-delay: 240ms; }
+
+  .auth-hero[data-enter] .auth-hero__photo img {
+    animation: dh-auth-settle 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .auth-hero .ant-btn {
+    transition:
+      transform 120ms ease-out,
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      color 150ms ease-out;
   }
 
-  .dh-auth__art {
-    width: 100%;
-    max-width: 340px;
+  .auth-hero .ant-btn:not(:disabled):hover {
+    transform: translateY(-1px);
+    transition-duration: 150ms;
   }
 
-  .dh-auth__tagline {
-    font-size: var(--dh-font-size-h2);
-  }
-
-  .dh-auth__benefits {
-    display: block;
+  .auth-hero .ant-btn:not(:disabled):active {
+    transform: translateY(1px) scale(0.985);
+    transition-duration: 90ms;
   }
 }
 
@@ -462,3 +448,4 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
