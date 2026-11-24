@@ -1,0 +1,608 @@
+/* Trang chủ (khung chung: components/site/site.css). Mỗi mục cao đúng một (hoặc hai) màn hình từ 1024px;
+   dưới 1024px các mục cao ít nhất một màn hình và dài ra theo nội dung. Màu, chữ: token DUCHOME (--dh-*). */
+
+/* ---- Màn hình 1: khung ảnh lớn (hero "film"), khối nền xanh đậm chứa tiêu đề và ô tìm phòng ở góc dưới trái,
+   dưới khung một hàng "Khu vực nhiều phòng" */
+.site-main > section.home-hero {
+  padding: calc(var(--site-nav) + 16px) 0 24px;
+}
+
+.home-hero__wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.home-hero__frame {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--dh-color-surface-muted);
+}
+
+.home-hero__img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-hero__over {
+  position: relative;
+  z-index: 1;
+}
+
+/* khối chữ nằm sát góc dưới trái của khung (mép trái trùng lề trang), bo góc trên phải */
+.home-hero__box {
+  max-width: 672px;
+  padding: 40px;
+  border-radius: 0 16px 0 0;
+  color: var(--dh-color-text-on-primary);
+  background: var(--dh-color-primary);
+}
+
+.home-hero__fact {
+  margin: 0 0 12px;
+  font-size: var(--dh-font-size-small);
+  font-weight: 600;
+  color: var(--dh-color-text-on-primary);
+}
+
+.home-hero__title {
+  margin: 0;
+  max-width: 18ch;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: inherit;
+  text-wrap: balance;
+}
+
+.home-hero__lead {
+  margin: 16px 0 24px;
+  max-width: 52ch;
+  font-size: var(--dh-font-size-large);
+  color: var(--dh-color-text-on-primary);
+}
+
+.home-search .ant-form-item {
+  margin-bottom: 16px;
+}
+
+.home-search .ant-form-item-label > label {
+  color: var(--dh-color-text-on-primary);
+  font-weight: 500;
+}
+
+/* hàng cuối (mức giá + nút Tìm phòng) không cần khoảng dưới */
+.home-search .ant-row > .ant-col:nth-last-child(-n + 2) .ant-form-item {
+  margin-bottom: 0;
+}
+
+/* ô chọn trên nền xanh đậm: nền trắng (ô bị khóa: nền xám nhạt, chữ đủ đậm), viền trắng 2px khi đang chọn */
+.home-search .ant-select {
+  background: var(--dh-color-surface);
+  border-radius: var(--dh-radius);
+}
+
+.home-search .ant-select-disabled {
+  background: var(--dh-color-surface-muted);
+}
+
+.home-search .ant-select-disabled,
+.home-search .ant-select-disabled * {
+  color: var(--dh-color-text-secondary);
+}
+
+/* vòng focus trắng 2px hiện ngay: lặp lớp để thắng CSS antd tự sinh, tắt transition (antd đặt cho mọi thuộc tính) */
+.home-search.home-search .ant-select.ant-select:focus-within {
+  outline: 2px solid var(--dh-color-text-on-primary);
+  outline-offset: 2px;
+  transition: none;
+}
+
+/* thêm một vạch màu nhấn 2px dưới chữ đang gõ (trên chính ô nhập, nơi con trỏ đứng) */
+.home-search.home-search .ant-select-input:focus-visible {
+  box-shadow: 0 2px 0 0 var(--dh-color-accent);
+  transition: none;
+}
+
+.home-search.home-search .ant-btn.ant-btn:focus-visible {
+  outline: 2px solid var(--dh-color-text-on-primary);
+  outline-offset: 2px;
+}
+
+/* Khu vực nhiều phòng: tên mục ở trên, hàng liên kết (cao 44px) ở dưới, cả hai trên lề trái; số khu vực theo bề rộng
+   (2 / 4 / 6) để vừa một hàng */
+.home-areas {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.home-areas__title {
+  flex: none;
+  margin: 0;
+  font-size: var(--dh-font-size-body);
+  font-weight: 600;
+  line-height: var(--dh-line-height-heading);
+}
+
+.home-areas__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-areas__list > li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.home-areas__list > li:nth-child(n + 3) {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .home-areas__list > li:nth-child(n + 3) {
+    display: block;
+  }
+
+  .home-areas__list > li:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-areas__list > li:nth-child(n + 5) {
+    display: block;
+  }
+}
+
+.home-area {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--dh-color-text);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 150ms ease-out;
+}
+
+.home-area__name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.home-area__count {
+  font-size: var(--dh-font-size-small);
+  color: var(--dh-color-text-secondary);
+}
+
+.home-area:hover {
+  color: var(--dh-color-primary);
+}
+
+.home-area:focus-visible {
+  outline: 2px solid var(--dh-color-primary);
+  outline-offset: 2px;
+}
+
+/* Dưới 1024px: màn hình đầu ít nhất một màn hình, dài ra khi khối tìm phòng cần; ảnh hiện phía trên khối */
+@media (max-width: 1023px) {
+  .site-main > section.home-hero {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  .site-main > section.home-hero > .wrap {
+    flex: 1 0 auto;
+    height: auto;
+  }
+
+  .home-hero__frame {
+    flex: 1 0 auto;
+  }
+
+  .home-hero__over {
+    padding-top: 200px;
+  }
+
+  .home-hero__box {
+    max-width: none;
+    padding: 32px;
+    border-radius: 0;
+  }
+}
+
+/* điện thoại: khối tìm phòng chiếm cả khung (không còn chỗ cho ảnh trong màn hình đầu), nút Tìm phòng trong màn hình */
+@media (max-width: 639px) {
+  .home-hero__img {
+    display: none;
+  }
+
+  /* khung cùng màu khối chữ: phần cao dư của màn hình đầu không thành một dải xám */
+  .home-hero__frame {
+    justify-content: flex-start;
+    background: var(--dh-color-primary);
+  }
+
+  .home-hero__over {
+    padding-top: 0;
+  }
+
+  .home-hero__box {
+    padding: 24px 20px;
+  }
+
+  .home-hero__lead {
+    margin: 12px 0 20px;
+    font-size: var(--dh-font-size-body);
+  }
+}
+
+@media (min-width: 768px) {
+  .home-hero__title {
+    font-size: 44px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .home-hero__title {
+    font-size: 52px;
+  }
+}
+
+/* Hiệu ứng vào trang (một lần khi tải): chữ trong khối nổi lên lần lượt, ảnh thu nhẹ về đúng cỡ */
+@keyframes home-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-settle {
+  from { transform: scale(1.05); }
+  to { transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero[data-enter] .home-hero__box > * {
+    animation: home-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .home-hero[data-enter] .home-hero__box > :nth-child(2) { animation-delay: 60ms; }
+  .home-hero[data-enter] .home-hero__box > :nth-child(3) { animation-delay: 120ms; }
+  .home-hero[data-enter] .home-hero__box > :nth-child(4) { animation-delay: 180ms; }
+
+  .home-hero[data-enter] .home-hero__img {
+    animation: home-settle 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* ---- Tiêu đề mục (h2) dùng chung cho các mục dưới */
+.home-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 32px;
+}
+
+.home-head h2,
+.home-why h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 1024px) {
+  .home-head h2,
+  .home-why h2 {
+    font-size: 40px;
+  }
+}
+
+/* ---- Màn hình 2: Phòng mới đăng. Máy tính: 4 thẻ một hàng, mỗi hàng một màn hình (mục 1 hoặc 2 màn hình);
+   máy tính bảng 2 cột; điện thoại 1 cột */
+.home-latest__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-latest__grid > li {
+  min-width: 0;
+}
+
+/* điện thoại: 3 phòng mới nhất, ảnh thấp hơn (16:10) để mục gọn trong hai màn hình; xem thêm ở "Xem tất cả phòng" */
+@media (max-width: 639px) {
+  .home-latest__grid > li:nth-child(n + 4),
+  .home-latest__group.g2 {
+    display: none;
+  }
+
+  .home-latest .dh-room-card__media {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (min-width: 640px) {
+  .home-latest__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1023px) {
+  .site-main > section.home-latest {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  .site-main > section.home-latest > .wrap {
+    height: auto;
+  }
+
+  .home-latest__group + .home-latest__group {
+    margin-top: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-latest__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* hai màn hình: hàng thứ hai bắt đầu cách đỉnh màn hình thứ hai đúng bằng đệm trên của mục */
+  .site-main > section.home-latest--2 {
+    height: 200vh;
+    height: 200svh;
+  }
+
+  .home-latest--2 .home-latest__wrap {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: calc(var(--site-padt) + var(--site-padb));
+  }
+}
+
+/* Thẻ phòng trên trang chủ: rê chuột thì thẻ nhấc 2px, ảnh phóng nhẹ trong khung */
+.home-latest .dh-room-card__media {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .home-latest .dh-room-card {
+    transition:
+      transform 200ms ease-out,
+      box-shadow 200ms ease-out,
+      border-color 200ms ease-out;
+  }
+
+  .home-latest .dh-room-card__media img {
+    transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .home-latest .dh-room-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .home-latest .dh-room-card:hover .dh-room-card__media img {
+    transform: scale(1.03);
+  }
+}
+
+.home-latest .dh-room-card:focus-visible {
+  outline: 2px solid var(--dh-color-primary);
+  outline-offset: 2px;
+}
+
+/* ---- Màn hình 3: Vì sao chọn DUCHOME. Nền xanh nhạt; ba lý do cột 1-6, ảnh cột 7-12, dưới cùng hàng chữ chạy */
+.home-why {
+  background: var(--dh-color-primary-soft);
+}
+
+.home-why__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.home-why__list {
+  display: grid;
+  gap: 24px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-reason__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  color: var(--dh-color-primary);
+  background: var(--dh-color-surface);
+}
+
+.home-reason h3 {
+  margin: 0 0 4px;
+  font-size: var(--dh-font-size-body);
+  font-weight: 700;
+  line-height: var(--dh-line-height-heading);
+}
+
+.home-reason p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--dh-color-text);
+}
+
+.home-why__photo {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  aspect-ratio: 3 / 2;
+  background: var(--dh-color-surface-muted);
+}
+
+.home-why__photo img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Hàng chữ chạy (moment marquee-row): biến của bộ kit taste-skill mà trang này không nạp system.css */
+.home-why__marquee {
+  --s-3: 12px;
+  --s-4: 16px;
+  --t-lead: 20px;
+  --font-display: var(--dh-font-family);
+  --muted: var(--dh-color-primary);
+  --ink: var(--dh-color-text);
+  --bg: var(--dh-color-surface);
+  min-width: 0;
+}
+
+.home-why__marquee .mo-mq__track {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--dh-color-primary);
+}
+
+.home-why .loop-pause {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid color-mix(in oklab, var(--ink) 16%, transparent);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--bg);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.12),
+    0 4px 12px -4px rgb(0 0 0 / 0.28);
+  cursor: pointer;
+}
+
+.home-why .loop-pause::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
+.home-why .loop-pause svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.home-why .loop-pause:focus-visible {
+  outline: 2px solid var(--dh-color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-why .loop-pause {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .site-main > section.home-why {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  .site-main > section.home-why > .wrap {
+    height: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-why__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 24px;
+    row-gap: 32px;
+    align-items: start;
+  }
+
+  .home-why__text {
+    grid-column: 1 / span 6;
+  }
+
+  .home-why__photo {
+    grid-column: 7 / span 6;
+    align-self: stretch;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .home-why__marquee {
+    grid-column: 1 / -1;
+  }
+}
+
+/* điện thoại: "Phòng mới đăng" và "Vì sao chọn DUCHOME" cao đúng hai màn hình (nội dung lấp phần lớn), không lộ mục
+   sau; đặt cuối file để thắng quy tắc dưới 1024px ở trên */
+@media (max-width: 639px) {
+  .site-main > section.home-latest,
+  .site-main > section.home-why {
+    min-height: 200vh;
+    min-height: 200svh;
+  }
+
+  .home-why__photo {
+    aspect-ratio: 4 / 5;
+  }
+}

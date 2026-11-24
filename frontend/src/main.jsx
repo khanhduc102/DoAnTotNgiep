@@ -1,10 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-// Font Be Vietnam Pro tự host (đủ dấu tiếng Việt, chạy được khi không có mạng)
-import '@fontsource/be-vietnam-pro/400.css'
-import '@fontsource/be-vietnam-pro/500.css'
-import '@fontsource/be-vietnam-pro/600.css'
-import '@fontsource/be-vietnam-pro/700.css'
+// Font Be Vietnam Pro tự host (đủ dấu tiếng Việt, chạy được khi không có mạng): 4 file, xem theme/fonts.css
+import './theme/fonts.css'
 import './theme/global.css'
 import { applyCssVariables } from './theme/tokens'
 import App from './App.jsx'

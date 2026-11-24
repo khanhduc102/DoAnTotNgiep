@@ -1,0 +1,35 @@
+/* Font Be Vietnam Pro tự host (đủ dấu tiếng Việt, chạy được khi không có mạng). Mỗi độ đậm MỘT file chứa cả chữ
+   Latin và tiếng Việt (4 file thay cho 12 file của @fontsource: latin, latin-ext, vietnamese x 4 độ đậm).
+   Nguồn: bản TTF gốc trong kho google/fonts (ofl/bevietnampro), cắt bằng fontTools (pyftsubset) chỉ giữ dải chữ Latin
+   cơ bản và tiếng Việt, xuất WOFF. Giấy phép SIL Open Font License 1.1: assets/fonts/OFL.txt */
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/be-vietnam-pro-400.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/be-vietnam-pro-500.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/be-vietnam-pro-600.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/be-vietnam-pro-700.woff') format('woff');
+}

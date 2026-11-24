@@ -1,9 +1,9 @@
-// Ảnh cho các trang đăng nhập, đăng ký, quên / đặt lại mật khẩu: ảnh CC0 trên Wikimedia Commons (thư viện ảnh
+// Ảnh cho trang chủ và các trang đăng nhập, đăng ký, quên / đặt lại mật khẩu: ảnh CC0 trên Wikimedia Commons (thư viện ảnh
 // của skill taste-skill, tải bằng photos.mjs fetch vào public/assets/img), KHÔNG dùng ảnh phòng của chủ trọ.
 // Đây là ảnh minh họa tạm: nên thay bằng ảnh DUCHOME tự chụp khi có.
 const PHOTOS = {
   pillow: {
-    files: { 500: 'photo-m61856012-500.jpg', 960: 'photo-m61856012-960.jpg', 1280: 'photo-m61856012.jpg' },
+    files: { 500: 'photo-m61856012-500.jpg', 960: 'photo-m61856012-960.jpg', 1280: 'photo-m61856012-1280.jpg' },
     width: 1280,
     height: 853,
     alt: 'Gối vải sọc trên giường trắng, đèn tường và nắng qua cửa sổ',
@@ -28,8 +28,10 @@ const PHOTOS = {
   },
 }
 
-// Mỗi trang một ảnh đầu trang khác nhau; ảnh ở mục giới thiệu bên dưới cũng khác ảnh đầu trang của nó
+// Mỗi trang xác thực một ảnh đầu trang khác nhau; ảnh ở mục giới thiệu bên dưới cũng khác ảnh đầu trang của nó.
+// Trang chủ: ảnh gối ở khung đầu trang, ảnh chăn ở mục "Vì sao chọn DUCHOME".
 const BY_PAGE = {
+  '/': { hero: 'pillow', moment: 'blankets' },
   '/login': { hero: 'pillow', moment: 'blankets' },
   '/register': { hero: 'windowSeat', moment: 'pillow' },
   '/forgot-password': { hero: 'blankets', moment: 'windowSeat' },

@@ -3,39 +3,40 @@ import { Route, Routes } from 'react-router'
 import { ROLE_MENUS } from '../config/menu'
 import AuthLayout from '../layouts/AuthLayout'
 import MainLayout from '../layouts/MainLayout'
-import ReviewPostPage from '../pages/admin/ReviewPostPage'
-import ReviewModerationPage from '../pages/admin/ReviewModerationPage'
-import ReviewQueuePage from '../pages/admin/ReviewQueuePage'
-import UserManagementPage from '../pages/admin/UserManagementPage'
 import ForgotPasswordPage from '../pages/ForgotPasswordPage'
 import HomePage from '../pages/HomePage'
 import LoginPage from '../pages/LoginPage'
-import NotFoundPage from '../pages/NotFoundPage'
-import CreatePostPage from '../pages/owner/CreatePostPage'
-import InvoicesPage from '../pages/owner/InvoicesPage'
-import MyPostsPage from '../pages/owner/MyPostsPage'
-import MyRoomsPage from '../pages/owner/MyRoomsPage'
-import OwnerContractsPage from '../pages/owner/OwnerContractsPage'
-import ReceivedRequestsPage from '../pages/owner/ReceivedRequestsPage'
-import PlaceholderPage from '../pages/PlaceholderPage'
-import ProfilePage from '../pages/ProfilePage'
 import RegisterPage from '../pages/RegisterPage'
 import ResetPasswordPage from '../pages/ResetPasswordPage'
-import RoomDetailPage from '../pages/RoomDetailPage'
-import SearchRoomsPage from '../pages/SearchRoomsPage'
-import MyContractsPage from '../pages/tenant/MyContractsPage'
-import MyRequestsPage from '../pages/tenant/MyRequestsPage'
-import TenantDashboard from '../pages/tenant/TenantDashboard'
 import { ROLE_HOME } from '../utils/roles'
 import GuestRoute from './GuestRoute'
 import ProtectedRoute from './ProtectedRoute'
 
-// Các trang có biểu đồ tải riêng khi mở (React.lazy) để thư viện biểu đồ không nằm trong gói chính
-// của khách và người thuê; MainLayout bọc Suspense quanh nội dung trang.
+// Các trang trong app (khung MainLayout) tải riêng khi mở (React.lazy): gói chính chỉ còn trang chủ và các trang
+// đăng nhập, đăng ký, nên khách mở trang chủ không phải tải mã của trang chủ trọ, người thuê, quản trị và thư viện
+// biểu đồ. MainLayout bọc Suspense quanh nội dung trang (khung chờ trong lúc tải mã).
 const OwnerDashboard = lazy(() => import('../pages/owner/OwnerDashboard'))
 const OwnerStatisticsPage = lazy(() => import('../pages/owner/OwnerStatisticsPage'))
 const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'))
 const AdminStatisticsPage = lazy(() => import('../pages/admin/AdminStatisticsPage'))
+const ReviewPostPage = lazy(() => import('../pages/admin/ReviewPostPage'))
+const ReviewModerationPage = lazy(() => import('../pages/admin/ReviewModerationPage'))
+const ReviewQueuePage = lazy(() => import('../pages/admin/ReviewQueuePage'))
+const UserManagementPage = lazy(() => import('../pages/admin/UserManagementPage'))
+const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
+const CreatePostPage = lazy(() => import('../pages/owner/CreatePostPage'))
+const InvoicesPage = lazy(() => import('../pages/owner/InvoicesPage'))
+const MyPostsPage = lazy(() => import('../pages/owner/MyPostsPage'))
+const MyRoomsPage = lazy(() => import('../pages/owner/MyRoomsPage'))
+const OwnerContractsPage = lazy(() => import('../pages/owner/OwnerContractsPage'))
+const ReceivedRequestsPage = lazy(() => import('../pages/owner/ReceivedRequestsPage'))
+const PlaceholderPage = lazy(() => import('../pages/PlaceholderPage'))
+const ProfilePage = lazy(() => import('../pages/ProfilePage'))
+const RoomDetailPage = lazy(() => import('../pages/RoomDetailPage'))
+const SearchRoomsPage = lazy(() => import('../pages/SearchRoomsPage'))
+const MyContractsPage = lazy(() => import('../pages/tenant/MyContractsPage'))
+const MyRequestsPage = lazy(() => import('../pages/tenant/MyRequestsPage'))
+const TenantDashboard = lazy(() => import('../pages/tenant/TenantDashboard'))
 
 const DASHBOARDS = { TENANT: TenantDashboard, OWNER: OwnerDashboard, ADMIN: AdminDashboard }
 
@@ -92,8 +93,10 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
+      {/* Trang chủ: khung riêng giống các trang trên (header, các màn hình, chân trang), không có menu bên */}
+      <Route index element={<HomePage />} />
+
       <Route element={<MainLayout />}>
-        <Route index element={<HomePage />} />
         {/* UC-11, UC-12: công khai */}
         <Route path="rooms" element={<SearchRoomsPage />} />
         <Route path="rooms/:id" element={<RoomDetailPage />} />

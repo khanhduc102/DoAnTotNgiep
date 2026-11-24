@@ -202,6 +202,7 @@ Chi tiết ở [checklist-giao-dien.md](checklist-giao-dien.md).
 - 38 bước, phủ đủ 16 use case và cả 3 vai trò cộng với khách. **38/38 đạt.**
 - Số liệu trên giao diện được đối chiếu với API và với số tính tay.
 - Dữ liệu kiểm thử (`@e2e.test.duchome.local`) đã xóa sau khi chạy.
+- Bổ sung 23–24/11/2026 (làm mới giao diện trang chủ và các trang đăng nhập, đăng ký): bước 87–111 trong checklist (gồm vá hiệu năng: ảnh có kích thước, tách gói JS 1505 → 895 KB, font 12 → 4 file), **đạt hết**; trang chủ và trang đăng nhập kiểm thêm bằng bộ kiểm tra của skill taste-skill trên bản build production.
 
 ## 7. Danh sách lỗi và phân loại
 

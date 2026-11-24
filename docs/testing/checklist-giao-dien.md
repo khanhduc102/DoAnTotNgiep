@@ -189,7 +189,34 @@ Ghi chú: trang Admin "Bình luận & đánh giá" (ẩn / hiện) đã kiểm b
 | 97 | Đăng nhập | 390px, 320px, 768px | Màn hình đầu: form trước, ảnh lấp phần còn lại, nút Đăng nhập trong màn hình đầu (390: đáy 534px); 320px không tràn, không đè; nút dạng liên kết không gạch chân | ✅ |
 | 98 | Đăng nhập | Sai mật khẩu, rồi đúng mật khẩu | "Email hoặc mật khẩu không đúng"; đúng thì vào trang người thuê, các trang trong app vẫn dùng khung cũ; đăng xuất về trang đăng nhập | ✅ |
 
-**Tổng: 98/98 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 24/11/2026 — Làm lại trang chủ (skill taste-skill)
+
+Ảnh: [docs/screenshots/trang-chu-moi](../screenshots/trang-chu-moi). Chạy trên bản build production ở cổng 5174 (API 5001). Bộ kiểm tra của skill (consistency.mjs) chỉ còn 4 lỗi, cả 4 đều đã ghi lý do bỏ qua (waiver): thẻ gốc #root của React, form tìm phòng hai cột, hàng chữ chạy của moment marquee-row, màn hình đầu trên điện thoại không có ảnh.
+
+| # | Trang | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 99 | Trang chủ | 1440px, 1024px | Khung giống trang đăng nhập (header cố định, không còn menu bên). Màn hình 1: ảnh gối vải lớn, khối xanh đậm góc dưới trái có h1 "Tìm phòng trọ ưng ý, thuê nhanh và minh bạch", ô tìm 2×2 (tỉnh, phường, mức giá, nút Tìm phòng màu nhấn), "4 phòng đang cho thuê" lấy từ API; dưới ảnh là hàng "Khu vực nhiều phòng" | ✅ |
+| 100 | Trang chủ | Cuộn xuống | Phòng mới đăng (4 thẻ một hàng, rê chuột thẻ nhấc 2px, ảnh phóng nhẹ; "Xem tất cả phòng") → Vì sao chọn DUCHOME (3 lý do bên trái, ảnh chăn len bên phải, hàng chữ chạy có nút tạm dừng) → chân trang "Bạn có phòng trọ cho thuê?" | ✅ |
+| 101 | Trang chủ | Chọn tỉnh (gõ "da nang"), mức giá 2–3 triệu → Tìm phòng | Sang /rooms?province=Đà Nẵng&minPrice=2000000&maxPrice=3000000, ra 1 phòng (logic tìm giữ nguyên) | ✅ |
+| 102 | Trang chủ | 390px, 360px, 320px | Header vừa một hàng (Đăng nhập, Đăng ký; dưới 360px logo chỉ còn hình), không tràn ngang; 390px: nút Tìm phòng ở đáy 824/844px; mức giá và nút chung một hàng; Phòng mới đăng hiện 3 phòng mới nhất | ✅ |
+| 103 | Trang chủ | 768px | Khối tìm phòng trải ngang dưới ảnh, phòng 2 cột, ảnh lý do dưới phần chữ | ✅ |
+| 104 | Trang chủ | Đăng nhập người thuê, mở / | Header: Đăng xuất, "Trang của tôi" (/tenant); chân trang "Tìm phòng trọ còn trống gần bạn" → /rooms; bấm Đăng xuất về /login | ✅ |
+| 105 | Trang chủ | Đăng nhập chủ trọ, mở / | "Trang của tôi" → /owner; chân trang "Bạn có phòng trọ cho thuê?" với nút "Đăng tin cho thuê" → /owner/posts/new; 320px header vừa (Đăng xuất chỉ còn biểu tượng, có nhãn cho trình đọc màn hình) | ✅ |
+| 106 | Đăng ký / đăng nhập | Sau khi tách header, chân trang dùng chung | Hai trang giữ nguyên giao diện; /register hiện "Tìm phòng", "Đăng nhập"; /forgot-password hiện "Đăng nhập", "Đăng ký" | ✅ |
+
+## Bổ sung 24/11/2026 — Vá hiệu năng (ảnh, gói JS, font)
+
+Đo bằng `perf.mjs` của skill trên bản build production (cổng 5174), trang chủ ở 1440px và 390px: **0 FAIL** (trước khi vá: 3 FAIL).
+
+| # | Phần | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 107 | Ảnh thẻ phòng | Mở trang chủ, đo ảnh không có width/height | 0 ảnh (trước: 4); khung ảnh 4:3 và ảnh nhỏ 96×72 hiển thị như cũ | ✅ |
+| 108 | Gói JS | Mở trang chủ | JS tải lúc mở 895 KB (trước: 1505 KB); các trang trong app tách thành gói riêng | ✅ |
+| 109 | Gói JS | Mở /rooms, /rooms/:id, một đường dẫn sai; chủ trọ đăng nhập rồi mở Phòng của tôi, Đăng tin, Điện nước & hóa đơn, Thống kê, Hồ sơ | Mỗi trang tải đúng tiêu đề (đường dẫn sai: trang 404), console không lỗi | ✅ |
+| 110 | Font | Mở trang chủ, đếm file font | 4 file Be Vietnam Pro, 139 KB (trước: 12 file, 189 KB); đủ 4 độ đậm 400–700, chữ có dấu tiếng Việt hiển thị đúng ở 1440 và 390 | ✅ |
+| 111 | Ảnh đầu trang | Trang chủ 390px | Không tải ảnh 1280px đang ẩn trên điện thoại; khung đầu trang cùng màu khối tìm phòng, không còn dải xám | ✅ |
+
+**Tổng: 111/111 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.

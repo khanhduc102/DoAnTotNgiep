@@ -12,7 +12,8 @@ import './rooms.css'
 const MAX_AMENITY_TAGS = 3
 
 // Thẻ phòng (trang chủ, kết quả tìm kiếm): ảnh bìa 4:3, giá, tiêu đề tin, diện tích, địa chỉ, vài tiện ích.
-// Cả thẻ là một liên kết tới trang chi tiết phòng /rooms/:id.
+// Cả thẻ là một liên kết tới trang chi tiết phòng /rooms/:id. Ảnh có width/height theo tỉ lệ khung 4:3 để trình duyệt
+// giữ chỗ trước khi ảnh tải (cỡ hiển thị thật do CSS quyết định).
 export default function RoomCard({ room }) {
   const { property } = room
   const extraAmenities = room.amenities.length - MAX_AMENITY_TAGS
@@ -22,7 +23,7 @@ export default function RoomCard({ room }) {
     <Link to={`/rooms/${room.id}`} data-room-id={room.id} className="dh-room-card">
       <div className="dh-room-card__media">
         {room.coverImage ? (
-          <img src={fileUrl(room.coverImage)} alt="" loading="lazy" />
+          <img src={fileUrl(room.coverImage)} alt="" width="800" height="600" loading="lazy" decoding="async" />
         ) : (
           <RoomImagePlaceholder />
         )}
