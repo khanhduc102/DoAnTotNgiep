@@ -1,6 +1,7 @@
 import { MapPin } from 'lucide-react'
 import { formatDate, formatDay, formatMoney } from '../../utils/format'
 import StatusTag from '../common/StatusTag'
+import RoomThumb from '../rooms/RoomThumb'
 import Icon from '../ui/Icon'
 import ItemCard from '../ui/ItemCard'
 import MoneyText from '../ui/MoneyText'
@@ -56,6 +57,7 @@ export default function ContractCard({ contract, perspective, highlighted, actio
     <ItemCard
       data-contract-id={contract.id}
       highlighted={highlighted}
+      media={<RoomThumb src={contract.room.coverImage} />}
       title={`Hợp đồng ${contract.code}`}
       badges={
         <>

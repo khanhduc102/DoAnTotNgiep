@@ -149,6 +149,9 @@ describe('Hợp đồng', () => {
     assert.equal(active.unpaidAmount, 2325000);
     assert.deepEqual(active.owner, { id: ids.ownerA, fullName: 'Người ownerA', phone: '0912345678' });
     assert.equal(active.property.electricPrice, 3500);
+    // ảnh bìa của phòng: có trường room.coverImage (phòng test chưa có ảnh nên là null)
+    assert.ok('coverImage' in active.room);
+    assert.equal(active.room.coverImage, null);
     assert.equal(contracts[1].status, 'TERMINATED');
     assert.equal(contracts[1].unpaidAmount, 0);
     for (const secret of ['password', 'email']) assert.equal(JSON.stringify(res.body).includes(secret), false, secret);

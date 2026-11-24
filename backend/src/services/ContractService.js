@@ -69,7 +69,8 @@ function toContractView(contract, unpaid = { unpaidCount: 0, unpaidAmount: 0 }) 
     // UC-18: ai kết thúc và lý do (chỉ có khi đã kết thúc)
     terminationNote: contract.status === 'TERMINATED' ? contract.note : null,
     createdAt: contract.createdAt,
-    room: { id: contract.room.id, code: contract.room.code },
+    // ảnh bìa của phòng (ảnh đầu tiên) để giao diện hiện cạnh hợp đồng; phòng chưa có ảnh: null
+    room: { id: contract.room.id, code: contract.room.code, coverImage: contract.room.images?.[0]?.url ?? null },
     property: toPropertyView(contract.room.property),
     tenant: contract.tenant,
     owner: contract.owner,

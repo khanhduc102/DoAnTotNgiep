@@ -4,9 +4,15 @@ const { withDeadlockRetry } = require('../utils/transactionRetry');
 // Mới nhất trước theo năm, tháng
 const LATEST_FIRST = [{ year: 'desc' }, { month: 'desc' }];
 
-// Hợp đồng kèm phòng, nhà trọ (đơn giá điện nước, phí dịch vụ), người thuê và chủ trọ (chỉ tên, số điện thoại)
+// Hợp đồng kèm phòng (ảnh bìa: ảnh đầu tiên), nhà trọ (đơn giá điện nước, phí dịch vụ), người thuê và chủ trọ
+// (chỉ tên, số điện thoại)
 const DETAIL_INCLUDE = {
-  room: { include: { property: { include: { serviceFees: { orderBy: { id: 'asc' } } } } } },
+  room: {
+    include: {
+      images: { orderBy: { sortOrder: 'asc' }, take: 1, select: { url: true } },
+      property: { include: { serviceFees: { orderBy: { id: 'asc' } } } },
+    },
+  },
   tenant: { select: { id: true, fullName: true, phone: true } },
   owner: { select: { id: true, fullName: true, phone: true } },
 };
