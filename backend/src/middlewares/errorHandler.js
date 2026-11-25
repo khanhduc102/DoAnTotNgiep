@@ -34,6 +34,10 @@ function errorHandler(err, req, res, next) {
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ message: 'Dữ liệu JSON không hợp lệ' });
   }
+  // Body vượt giới hạn của express.json() (100 KB): lỗi của người gửi, không phải lỗi máy chủ
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ message: 'Dữ liệu gửi lên quá lớn' });
+  }
   // Không in err.message: lỗi Prisma có thể chứa dữ liệu câu lệnh (vd hash mật khẩu).
   // Chỉ ghi tên lỗi, mã lỗi và vị trí trong code (chỉ lấy các dòng "at ..." của stack).
   const where = (err.stack || '')

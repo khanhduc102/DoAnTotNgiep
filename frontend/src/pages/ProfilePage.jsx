@@ -1,7 +1,7 @@
 import { Alert, Avatar, Button, Checkbox, DatePicker, Form, Input, Select, TimePicker, Upload } from 'antd'
 import dayjs from 'dayjs'
 import { CalendarDays, Camera, Clock, KeyRound, Mail, Phone, UserRound } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ChangePasswordModal from '../components/auth/ChangePasswordModal'
 import PageState from '../components/common/PageState'
 import StatusTag from '../components/common/StatusTag'
@@ -103,6 +103,9 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false)
   const [result, setResult] = useState(null)
   const [passwordOpen, setPasswordOpen] = useState(false)
+  // Nút Lưu ở cuối trang, thông báo và ảnh đại diện ở đầu trang: lưu xong thì cuộn tới chỗ có kết quả
+  const avatarRef = useRef(null)
+  const resultRef = useRef(null)
   const watched = {
     fullName: Form.useWatch('fullName', form),
     phone: Form.useWatch('phone', form),
@@ -127,6 +130,14 @@ export default function ProfilePage() {
 
   // Giải phóng URL xem trước khi đổi ảnh khác hoặc rời trang
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview])
+
+  useEffect(() => {
+    if (avatarError) avatarRef.current?.scrollIntoView({ block: 'center' })
+  }, [avatarError])
+
+  useEffect(() => {
+    if (result) resultRef.current?.scrollIntoView({ block: 'center' })
+  }, [result])
 
   const chooseAvatar = (file) => {
     setResult(null)
@@ -169,8 +180,16 @@ export default function ProfilePage() {
       setResult({ type: 'success', text: 'Cập nhật hồ sơ thành công' })
     } catch (err) {
       const mapped = applyServerErrors(form, err, PROFILE_FIELDS)
-      if (err.errors?.avatar) setAvatarError(err.errors.avatar)
-      else if (!mapped) setResult({ type: 'error', text: err.message })
+      if (err.errors?.avatar) {
+        // Bỏ ảnh bị máy chủ từ chối (không gửi lại ở lần lưu sau), ảnh đại diện trở về ảnh đã lưu
+        setAvatarError(err.errors.avatar)
+        setAvatarFile(null)
+        setPreview(null)
+      } else if (mapped) {
+        form.scrollToField(PROFILE_FIELDS.find((name) => err.errors[name]), { block: 'center' })
+      } else {
+        setResult({ type: 'error', text: err.message })
+      }
     } finally {
       setSaving(false)
     }
@@ -199,10 +218,14 @@ export default function ProfilePage() {
   return (
     <div className="dh-profile">
       <PageHeader title="Hồ sơ cá nhân" description={copy.description} />
-      {result && <Alert type={result.type} title={result.text} showIcon role={result.type === 'error' ? 'alert' : 'status'} style={{ marginBottom: 16 }} />}
+      {result && (
+        <div ref={resultRef}>
+          <Alert type={result.type} title={result.text} showIcon role={result.type === 'error' ? 'alert' : 'status'} style={{ marginBottom: 16 }} />
+        </div>
+      )}
 
       {/* Dải nhận diện: ảnh đại diện (đổi ảnh tại chỗ, lưu cùng nút Lưu thay đổi), họ tên đã lưu, vai trò, ngày tham gia */}
-      <section className="dh-profile-id" aria-labelledby="profile-name">
+      <section ref={avatarRef} className="dh-profile-id" aria-labelledby="profile-name">
         <Avatar size={96} className="dh-avatar dh-avatar--lg dh-profile-id__avatar" src={avatarSrc}>
           {initial}
         </Avatar>
@@ -242,6 +265,7 @@ export default function ProfilePage() {
             layout="vertical"
             className="dh-profile__form"
             onFinish={onFinish}
+            scrollToFirstError={{ block: 'center' }}
             initialValues={toFormValues(profile)}
             requiredMark={false}
           >

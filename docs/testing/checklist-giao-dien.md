@@ -328,7 +328,17 @@ Kiểm thử bằng hai tài khoản thử `@e2e.test.duchome.local` (chủ tr�
 | 162 | Đầu trang, Hồ sơ, Đăng ký, Admin Tài khoản | Xem nhãn vai trò của chủ trọ | Mọi nơi ghi "Chủ trọ" (trước: "Người cho thuê"); trang phòng, hợp đồng phía người thuê vẫn ghi "Chủ nhà" | ✅ |
 | 163 | Hợp đồng (chủ trọ và người thuê) | Mở danh sách hợp đồng ở 1024px và 390px | Hợp đồng chưa tới ngày bắt đầu có nhãn "Bắt đầu từ dd/mm/yyyy" thay cho "Đang hiệu lực"; hợp đồng đã bắt đầu vẫn "Đang hiệu lực"; không tràn ngang | ✅ |
 
-**Tổng: 163/163 bước đạt**, phủ đủ 22 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 26/11/2026 — Kiểm tra nội dung ảnh tải lên, thông báo ở trang Hồ sơ
+
+Kiểm thử bằng tài khoản người thuê `@e2e.test.duchome.local`, đã xóa sau khi thử (cùng ảnh thử trong `backend/uploads/avatars`). Mỗi lần bấm "Lưu thay đổi" đều đứng ở cuối trang. Xem thêm `bao-cao-bao-mat.md` (BM-02).
+
+| # | Trang | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 164 | Hồ sơ cá nhân, ảnh đại diện (1024px và 390px) | Chọn file HTML đặt tên `gia.png`, bấm "Lưu thay đổi"; bấm lưu lần nữa | Lần 1: máy chủ trả 400, trang cuộn lên khối ảnh, hiện "Ảnh đại diện chỉ nhận JPG, PNG hoặc WEBP"; ảnh xem trước và dòng "Ảnh mới: …" trở về như cũ, thư mục ảnh không có file mới. Lần 2: lưu thành công, không gửi lại file | ✅ |
+| 165 | Hồ sơ cá nhân, ảnh đại diện | Chọn ảnh PNG thật, bấm "Lưu thay đổi" | Lưu thành công, ảnh đại diện mới hiện đúng | ✅ |
+| 166 | Hồ sơ cá nhân (1024px và 390px) | Bỏ trống "Họ tên" rồi lưu; lưu khi máy chủ báo lỗi ô "Số điện thoại" (giả lập phản hồi 400); lưu thành công | Trang cuộn tới ô có lỗi kèm câu báo; lưu thành công thì cuộn tới thông báo "Cập nhật hồ sơ thành công" (trước: thông báo ở đầu trang, không thấy khi đang ở cuối trang); không tràn ngang | ✅ |
+
+**Tổng: 166/166 bước đạt**, phủ đủ 22 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.
