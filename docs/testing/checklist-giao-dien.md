@@ -303,7 +303,20 @@ Kiểm thử bằng tài khoản thử `@e2e.test.duchome.local` tạo riêng (�
 | 151 | Hộp "Đổi mật khẩu" | Nhập đúng, nhấn Enter ở ô cuối | Gửi được bằng Enter; hộp đóng, báo đã đổi; tải lại trang vẫn đăng nhập (token mới); log máy chủ ghi thư báo đổi mật khẩu, không chứa mật khẩu | ✅ |
 | 152 | Đăng nhập | Đăng xuất rồi đăng nhập bằng mật khẩu mới; hộp thoại ở 390px | Đăng nhập được; ở 390px hộp thoại vừa màn hình, hai nút Hủy / Đổi mật khẩu chia đôi bề ngang | ✅ |
 
-**Tổng: 152/152 bước đạt**, phủ đủ 22 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 25/11/2026 — Cá nhân hóa hồ sơ (UC-10)
+
+Kiểm thử bằng hai tài khoản thử `@e2e.test.duchome.local` (người thuê, chủ trọ) kèm một nhà trọ, phòng, tin, yêu cầu thuê tạo riêng; đã xóa hết sau khi thử, không sửa hồ sơ tài khoản thật.
+
+| # | Trang | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 153 | Hồ sơ cá nhân (người thuê), khối "Giới thiệu" | Chọn giới tính, ngày sinh, nghề nghiệp, tích 2 thói quen, gõ giới thiệu; bấm "Lưu thay đổi" ở thanh lưu dưới hai khối | Không còn khối "Nhu cầu thuê"; khối xem trước đổi theo khi gõ ("Sinh viên · 23 tuổi · Nữ", các thói quen, lời giới thiệu); lưu xong báo thành công; tải lại trang vẫn giữ đủ các mục | ✅ |
+| 154 | Hồ sơ cá nhân (chủ trọ) | Chọn giờ nhận liên hệ 08:00–21:00, gõ "Giới thiệu chủ nhà"; lưu | Không có ô nghề nghiệp, thói quen; xem trước hiện lời giới thiệu và "Nhận gọi 8:00 – 21:00"; tải lại vẫn giữ | ✅ |
+| 155 | Yêu cầu thuê (chủ trọ) và trang phòng | Người thuê gửi yêu cầu kèm lời nhắn; chủ trọ mở danh sách yêu cầu nhận được; mở trang phòng | Lời nhắn được lưu; thẻ yêu cầu có dòng "Sinh viên · 23 tuổi · Nữ", các thói quen, lời giới thiệu của người thuê (không có ngày sinh); trang phòng, mục "Liên hệ chủ nhà" có lời giới thiệu và giờ nhận liên hệ | ✅ |
+| 156 | Hồ sơ, Yêu cầu thuê (2 vai trò) | 390px | Không tràn ngang; các ô vẫn cao 44px; nút "Lưu thay đổi" rộng hết bề ngang; ô giờ nhận liên hệ vừa màn hình | ✅ |
+| 157 | Hợp đồng, hóa đơn (kiểm thử hồi quy) | Chủ trọ duyệt yêu cầu, lập hóa đơn tháng, bấm "Ghi nhận đã thu"; người thuê mở "Hợp đồng & hóa đơn" | Tạo được hợp đồng; tiền hóa đơn đúng (tiền phòng + điện + nước); hóa đơn chuyển "Đã thanh toán"; người thuê thấy "không còn nợ" và hóa đơn đã trả | ✅ |
+| 158 | Các trang Admin (chỉ xem) | Mở Tổng quan, Duyệt tin, Tài khoản, Bình luận, Thống kê, Hồ sơ ở 1440px và 390px | Tải đủ dữ liệu, không lỗi máy chủ, không tràn ngang | ✅ |
+
+**Tổng: 158/158 bước đạt**, phủ đủ 22 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.

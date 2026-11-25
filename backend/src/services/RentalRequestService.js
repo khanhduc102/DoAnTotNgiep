@@ -2,6 +2,7 @@ const rentalRequestRepository = require('../repositories/RentalRequestRepository
 const AppError = require('../utils/AppError');
 const { parseId, assertFound, assertOwner } = require('../utils/ownership');
 const { parseText, parseInteger, parseDateOnly, collect } = require('../utils/validators');
+const { ageFrom } = require('../utils/dates');
 
 const REQUEST_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'];
 // Lời nhắn, lời phản hồi lưu ở cột VARCHAR(191)
@@ -67,6 +68,21 @@ function toRoomSummary(room) {
       district: property.district,
       province: property.province,
     },
+  };
+}
+
+// Người thuê trong yêu cầu chủ trọ nhận được: liên hệ và hồ sơ, hiện tuổi thay cho ngày sinh
+function toTenantView(tenant) {
+  return {
+    id: tenant.id,
+    fullName: tenant.fullName,
+    phone: tenant.phone,
+    email: tenant.email,
+    gender: tenant.gender ?? null,
+    age: ageFrom(tenant.birthDate ?? null),
+    bio: tenant.bio ?? null,
+    occupation: tenant.occupation ?? null,
+    habits: (tenant.habits ?? []).map((item) => item.habit),
   };
 }
 
@@ -177,7 +193,7 @@ class RentalRequestService {
     );
     return requests.map((request) => ({
       ...toRequestView(request, request.status === 'APPROVED' ? contracts.get(`${request.roomId}|${request.tenantId}`) : null),
-      ...(request.tenant && { tenant: request.tenant }),
+      ...(request.tenant && { tenant: toTenantView(request.tenant) }),
     }));
   }
 

@@ -1,5 +1,5 @@
 import { Avatar, Button } from 'antd'
-import { ArrowLeft, Building2, CalendarDays, Check, ExternalLink, Eye, Hash, MapPin, Phone, Ruler, SearchX, Users } from 'lucide-react'
+import { ArrowLeft, Building2, CalendarDays, Check, Clock, ExternalLink, Eye, Hash, MapPin, Phone, Ruler, SearchX, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import PageState from '../components/common/PageState'
@@ -20,6 +20,7 @@ import { listMyRequests } from '../services/rentalRequestService'
 import { getRoomDetail } from '../services/roomService'
 import { formatAddress, mapSearchUrl } from '../utils/address'
 import { formatArea, formatDate, formatDay, formatMoney } from '../utils/format'
+import { formatContactHours } from '../utils/profile'
 import '../components/rooms/rooms.css'
 
 // TENANT: đã có yêu cầu đang chờ cho phòng này thì báo đang chờ; chưa có thì mở hộp thoại gửi yêu cầu (UC-03)
@@ -250,6 +251,13 @@ export default function RoomDetailPage() {
                 <p className="dh-contact__role">Chủ nhà</p>
               </div>
             </div>
+            {owner.bio && <p className="dh-person-bio dh-contact__bio">{owner.bio}</p>}
+            {owner.contactHours && (
+              <p className="dh-person-hours dh-contact__hours">
+                <Icon as={Clock} size={16} />
+                Nhận gọi {formatContactHours(owner.contactHours)}
+              </p>
+            )}
             <Button block href={`tel:${owner.phone}`} icon={<Icon as={Phone} size={18} />}>
               Gọi {owner.phone}
             </Button>

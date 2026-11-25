@@ -43,14 +43,15 @@ function searchWhere(filter) {
   return { status: 'APPROVED', room };
 }
 
-// UC-12: chi tiết phòng gồm ảnh, tiện ích, nhà trọ (kèm phí dịch vụ), liên hệ chủ trọ (không có email)
+// UC-12: chi tiết phòng gồm ảnh, tiện ích, nhà trọ (kèm phí dịch vụ), liên hệ chủ trọ (không có email;
+// có lời giới thiệu và giờ nhận liên hệ của chủ trọ)
 // và tin đã duyệt mới nhất của phòng
 const DETAIL_INCLUDE = {
   ...ROOM_INCLUDE,
   property: {
     include: {
       serviceFees: { orderBy: { id: 'asc' } },
-      owner: { select: { fullName: true, phone: true, avatar: true, status: true } },
+      owner: { select: { fullName: true, phone: true, avatar: true, status: true, bio: true, contactHours: true } },
     },
   },
   posts: { where: { status: 'APPROVED' }, orderBy: { publishedAt: 'desc' }, take: 1 },

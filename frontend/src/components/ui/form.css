@@ -379,6 +379,11 @@ body .dh-role-choice .ant-radio-button-input:focus-visible {
   .dh-check-grid.ant-checkbox-group {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  /* Ít mục (vd 4 thói quen sinh hoạt): hai cột cho cân */
+  .dh-check-grid--2.ant-checkbox-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Tiêu đề nhóm nhỏ trong form (vd Phí dịch vụ) */
@@ -602,6 +607,28 @@ body .dh-role-choice .ant-radio-button-input:focus-visible {
   }
 }
 
+/* Người thuê: giới tính, ngày sinh, nghề nghiệp trên một hàng khi đủ rộng */
+@media (min-width: 768px) {
+  .dh-profile__fields--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Form hồ sơ bọc hai khối (liên hệ, giới thiệu) và thanh lưu chung */
+.dh-profile__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-lg);
+}
+
+/* Thanh lưu chung nằm dưới hai khối, không thuộc khối nào */
+.dh-profile-savebar {
+  padding: var(--dh-space-md) var(--dh-space-lg);
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+}
+
 .dh-profile__actions {
   padding-top: var(--dh-space-md);
   border-top: 1px solid var(--dh-color-border);
@@ -676,6 +703,12 @@ body .dh-role-choice .ant-radio-button-input:focus-visible {
 .dh-profile-preview__email {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.dh-profile-preview .dh-trait-list,
+.dh-profile-preview .dh-person-bio,
+.dh-profile-preview .dh-person-hours {
+  margin-top: var(--dh-space-sm);
 }
 
 .dh-profile__main {

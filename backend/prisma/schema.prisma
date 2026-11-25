@@ -57,28 +57,101 @@ enum ReviewStatus {
   HIDDEN
 }
 
+// Hồ sơ cá nhân (UC-10): giới tính, nghề nghiệp, thói quen sinh hoạt của người thuê
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  UNDISCLOSED
+}
+
+enum Occupation {
+  STUDENT
+  EMPLOYEE
+  FREELANCER
+  OTHER
+}
+
+enum LifestyleHabit {
+  NON_SMOKER
+  HAS_PET
+  LATE_NIGHT
+  COOKS
+}
+
 // ===================== NGƯỜI DÙNG =====================
 
 model User {
-  id        Int        @id @default(autoincrement())
-  email     String     @unique
-  phone     String
-  password  String
-  fullName  String
-  avatar    String?
-  role      UserRole
-  status    UserStatus @default(ACTIVE)
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  id           Int         @id @default(autoincrement())
+  email        String      @unique
+  phone        String
+  password     String
+  fullName     String
+  avatar       String?
+  role         UserRole
+  status       UserStatus  @default(ACTIVE)
+  // Hồ sơ cá nhân (UC-10), đều không bắt buộc
+  gender       Gender?
+  birthDate    DateTime?   @db.Date
+  bio          String?     @db.VarChar(300)
+  // Chỉ người thuê: nghề nghiệp. Chỉ chủ trọ: giờ nhận liên hệ dạng "08:00-21:00"
+  occupation   Occupation?
+  contactHours String?     @db.VarChar(11)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
 
-  properties      Property[]      @relation("PropertyOwner")
-  rentalRequests  RentalRequest[] @relation("RequestTenant")
-  tenantContracts Contract[]      @relation("ContractTenant")
-  ownerContracts  Contract[]      @relation("ContractOwner")
-  reviewedPosts   Post[]          @relation("PostReviewer")
-  roomReviews     RoomReview[]    @relation("ReviewAuthor")
+  habits          UserHabit[]
+  preference      TenantPreference?
+  properties      Property[]        @relation("PropertyOwner")
+  rentalRequests  RentalRequest[]   @relation("RequestTenant")
+  tenantContracts Contract[]        @relation("ContractTenant")
+  ownerContracts  Contract[]        @relation("ContractOwner")
+  reviewedPosts   Post[]            @relation("PostReviewer")
+  roomReviews     RoomReview[]      @relation("ReviewAuthor")
 
   @@map("users")
+}
+
+// Thói quen sinh hoạt của người thuê (chọn nhiều trong danh sách cố định)
+model UserHabit {
+  userId Int
+  habit  LifestyleHabit
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, habit])
+  @@map("user_habits")
+}
+
+// Nhu cầu thuê của người thuê (1-1 với User): chỉ chính người thuê xem, dùng để gợi ý phòng
+model TenantPreference {
+  id         Int       @id @default(autoincrement())
+  userId     Int       @unique
+  minPrice   Int?
+  maxPrice   Int?
+  province   String?   @db.VarChar(100)
+  ward       String?   @db.VarChar(100)
+  minArea    Float?
+  moveInDate DateTime? @db.Date
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  user      User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amenities TenantPreferenceAmenity[]
+
+  @@map("tenant_preferences")
+}
+
+// Tiện ích người thuê cần (N-N giữa TenantPreference và Amenity)
+model TenantPreferenceAmenity {
+  preferenceId Int
+  amenityId    Int
+
+  preference TenantPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  amenity    Amenity          @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([preferenceId, amenityId])
+  @@map("tenant_preference_amenities")
 }
 
 // ===================== KHU TRỌ / PHÒNG =====================
@@ -168,7 +241,8 @@ model Amenity {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  rooms RoomAmenity[]
+  rooms       RoomAmenity[]
+  preferences TenantPreferenceAmenity[]
 
   @@map("amenities")
 }

@@ -248,6 +248,49 @@
 }
 
 /* ---- Nhãn vai trò (header, hồ sơ) ---- */
+/* Hồ sơ cá nhân hóa (UC-10) dùng chung: thói quen sinh hoạt của người thuê, lời giới thiệu, giờ nhận liên hệ */
+.dh-trait-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dh-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dh-trait {
+  padding: 2px var(--dh-space-sm);
+  color: var(--dh-color-text);
+  font-size: var(--dh-font-size-small);
+  line-height: 1.5;
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+  white-space: nowrap;
+}
+
+.dh-person-bio {
+  margin: 0;
+  padding-left: var(--dh-space-md);
+  color: var(--dh-color-text);
+  border-left: 3px solid var(--dh-color-border-strong);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.dh-person-hours {
+  display: flex;
+  align-items: center;
+  gap: var(--dh-space-xs);
+  margin: 0;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-person-hours .lucide {
+  flex-shrink: 0;
+}
+
 .dh-role-chip {
   display: inline-flex;
   align-items: center;

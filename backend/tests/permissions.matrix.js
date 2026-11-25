@@ -19,6 +19,8 @@ const ENDPOINTS = [
   // UC-10: hồ sơ cá nhân
   { uc: 'UC-10', method: 'GET', path: '/users/me', access: 'AUTH' },
   { uc: 'UC-10', method: 'PUT', path: '/users/me', access: 'AUTH' },
+  { uc: 'UC-10', method: 'GET', path: '/users/me/preferences', access: ['TENANT'] },
+  { uc: 'UC-10', method: 'PUT', path: '/users/me/preferences', access: ['TENANT'] },
   // UC-11, UC-12: tìm phòng, xem chi tiết (công khai)
   { uc: 'UC-11', method: 'GET', path: '/rooms', access: 'PUBLIC' },
   { uc: 'UC-11', method: 'GET', path: '/amenities', access: 'PUBLIC' },

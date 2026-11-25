@@ -767,6 +767,17 @@
   text-underline-offset: 4px;
 }
 
+.dh-party-profile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-sm);
+  margin-bottom: var(--dh-space-xs);
+}
+
+.dh-party-profile .dh-item__meta {
+  margin: 0;
+}
+
 .dh-party__link:hover {
   text-decoration: underline;
 }

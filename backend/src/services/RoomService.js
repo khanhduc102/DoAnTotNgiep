@@ -77,7 +77,13 @@ function toRoomDetail(room, post, viewCount) {
       serviceFees: property.serviceFees.map(({ id, name, price, unit }) => ({ id, name, price, unit })),
     },
     post: { id: post.id, title: post.title, description: post.description, publishedAt: post.publishedAt, viewCount },
-    owner: { fullName: property.owner.fullName, phone: property.owner.phone, avatar: property.owner.avatar },
+    owner: {
+      fullName: property.owner.fullName,
+      phone: property.owner.phone,
+      avatar: property.owner.avatar,
+      bio: property.owner.bio ?? null,
+      contactHours: property.owner.contactHours ?? null,
+    },
   };
 }
 

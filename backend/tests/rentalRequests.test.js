@@ -272,7 +272,18 @@ describe('Yêu cầu chủ trọ nhận được', () => {
     assert.ok(!items.some((r) => r.id === toB.id));
     assert.ok(items.every((r) => r.room.property.id === ids.propertyA));
     const item = items.find((r) => r.id === toA.id);
-    assert.deepEqual(item.tenant, { id: ids.tenantB, fullName: 'Người tenantB', phone: '0912345678', email: item.tenant.email });
+    // Hồ sơ cá nhân hóa (giới tính, tuổi, nghề nghiệp...) chưa điền thì trống; xem tests/profilePersonalization.test.js
+    assert.deepEqual(item.tenant, {
+      id: ids.tenantB,
+      fullName: 'Người tenantB',
+      phone: '0912345678',
+      email: item.tenant.email,
+      gender: null,
+      age: null,
+      bio: null,
+      occupation: null,
+      habits: [],
+    });
     assert.equal(JSON.stringify(res.body).includes('password'), false);
 
     const ofB = (await received('?limit=50', tokens.ownerB)).body.data.items;

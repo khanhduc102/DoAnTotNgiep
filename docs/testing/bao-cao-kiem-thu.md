@@ -1,9 +1,9 @@
 # Báo cáo kiểm thử — DUCHOME
 
-- **Ngày:** 17/11/2026, cập nhật 18/11/2026 (Task #21: thêm UC-17 Quên mật khẩu, sửa lỗi tồn đọng), 21/11/2026 (thêm UC-18 Kết thúc hợp đồng, UC-19 Sửa thông tin nhà trọ; địa chỉ nhà trọ chọn theo danh mục địa giới sau sáp nhập 01/07/2025; bộ lọc tìm phòng chọn khu vực và mốc giá/diện tích), 23/11/2026 (thêm UC-20 Phòng của tôi, UC-21 Bình luận và đánh giá phòng), 25/11/2026 (thêm UC-22 Đổi mật khẩu).
-- **Phạm vi:** 22 use case (UC-01 → UC-22), 59 endpoint REST.
+- **Ngày:** 17/11/2026, cập nhật 18/11/2026 (Task #21: thêm UC-17 Quên mật khẩu, sửa lỗi tồn đọng), 21/11/2026 (thêm UC-18 Kết thúc hợp đồng, UC-19 Sửa thông tin nhà trọ; địa chỉ nhà trọ chọn theo danh mục địa giới sau sáp nhập 01/07/2025; bộ lọc tìm phòng chọn khu vực và mốc giá/diện tích), 23/11/2026 (thêm UC-20 Phòng của tôi, UC-21 Bình luận và đánh giá phòng), 25/11/2026 (thêm UC-22 Đổi mật khẩu; cá nhân hóa hồ sơ UC-10: giới tính, ngày sinh, giới thiệu, nghề nghiệp, thói quen sinh hoạt, giờ nhận liên hệ, nhu cầu thuê).
+- **Phạm vi:** 22 use case (UC-01 → UC-22), 61 endpoint REST.
 - **Kết quả chung:**
-  - Bộ kiểm thử API tự động **389/389 đạt**, gồm kịch bản xuyên suốt (15/15 bước), ma trận phân quyền (59/59 endpoint), quên mật khẩu, đổi mật khẩu, kết thúc hợp đồng, sửa nhà trọ, danh mục địa giới, bảo mật, seed.
+  - Bộ kiểm thử API tự động **408/408 đạt**, gồm kịch bản xuyên suốt (15/15 bước), ma trận phân quyền (61/61 endpoint), quên mật khẩu, đổi mật khẩu, cá nhân hóa hồ sơ và nhu cầu thuê, kết thúc hợp đồng, sửa nhà trọ, danh mục địa giới, bảo mật, seed.
   - Kiểm thử giao diện **98/98 bước đạt**.
   - **0 lỗi nghiêm trọng, 0 lỗi trung bình.** Các lỗi nhẹ L-1, U-1, L-2 đã sửa. Còn D-1 (chờ bản vá của thư viện) và T-1 (cần xác nhận trên trình duyệt thường).
 
@@ -38,6 +38,7 @@ Trước toàn bộ bộ test, `tests/setup/globalSetup.js` lần lượt:
 |---|---|---|---|
 | `auth.test.js` | UC-01 đăng ký, UC-02 đăng nhập, token, khóa tài khoản | 27 | 27 |
 | `users.test.js` | UC-10 hồ sơ, ảnh đại diện | 12 | 12 |
+| `profilePersonalization.test.js` | **UC-10 cá nhân hóa hồ sơ**: các mục giới thiệu, nhu cầu thuê, chủ trọ thấy hồ sơ người thuê, trang phòng có giờ nhận liên hệ | 17 | 17 |
 | `search.test.js` | UC-11 tìm phòng, lọc, sắp xếp, phân trang, tham số sai; khu vực đang có phòng, khớp đúng tên khu vực | 22 | 22 |
 | `amenities.test.js` | Danh sách tiện ích (UC-11, UC-15) | 2 | 2 |
 | `locations.test.js` | **Danh mục địa giới** sau sáp nhập: 34 tỉnh/thành, 3.321 phường/xã, mã tỉnh sai (UC-15) | 3 | 3 |
@@ -62,9 +63,9 @@ Trước toàn bộ bộ test, `tests/setup/globalSetup.js` lần lượt:
 | `security.test.js` | Header bảo mật, giới hạn đăng nhập / đăng ký / quên mật khẩu / đổi mật khẩu sai, kiểm tra `.env` production | 10 | 10 |
 | `seed.test.js` | Seed lấy email từ `.env`, tự đổi email `@duchome.local` cũ | 3 | 3 |
 | `e2e/fullFlow.test.js` | **Kịch bản xuyên suốt** | 15 | 15 |
-| `permissions.test.js` | **Ma trận phân quyền** (59 endpoint + kiểm tra không sót route) | 60 | 60 |
+| `permissions.test.js` | **Ma trận phân quyền** (61 endpoint + kiểm tra không sót route) | 62 | 62 |
 | `testDatabaseGuard.test.js` | Chốt an toàn database kiểm thử | 2 | 2 |
-| **Tổng** | | **389** | **389** |
+| **Tổng** | | **408** | **408** |
 
 Mỗi use case có **ít nhất một ca đúng và một ca ngoại lệ**: dữ liệu sai (400), sai quyền (403), không tồn tại (404), xung đột trạng thái hoặc trùng (409). Danh sách ca ở mục 4.
 
@@ -110,7 +111,7 @@ Chạy bằng API, mọi bước nối tiếp nhau. Số liệu tính tay:
 | UC-07 | Kiểm duyệt tin | `GET /admin/posts`, `GET /admin/posts/:id`, `PATCH …/approve`, `PATCH …/reject` | `adminPosts` (15): duyệt, từ chối có lý do / thiếu lý do → 400; duyệt lại → 409; không tồn tại → 404; duyệt đồng thời | B5 | #32–#35 | Đạt |
 | UC-08 | Quản lý tài khoản | `GET /admin/users`, `PATCH …/lock`, `PATCH …/unlock` | `adminUsers` (13): tìm, lọc, khóa/mở khóa / tham số sai → 400; khóa lại → 409; khóa ADMIN → 403; 2 Admin khóa cùng lúc | — | #36, #37 | Đạt |
 | UC-09 | Thống kê | `GET /statistics/owner`, `GET /statistics/admin` | `statistics` (12), `statisticsAdmin` (14): khớp số tính tay, ranh giới giờ Việt Nam / khoảng tháng sai, > 24 tháng → 400; sai vai trò → 403 | B14, B15 | #25, #38 | Đạt |
-| UC-10 | Hồ sơ cá nhân | `GET /users/me`, `PUT /users/me` | `users` (12): cập nhật, đổi ảnh đại diện / họ tên trống, SĐT sai, sửa email/role → 400; ảnh sai loại, > 2 MB → 400 | — | #8, #9 | Đạt |
+| UC-10 | Hồ sơ cá nhân | `GET /users/me`, `PUT /users/me`, `GET/PUT /users/me/preferences` | `users` (12): cập nhật, đổi ảnh đại diện / họ tên trống, SĐT sai, sửa email/role → 400; ảnh sai loại, > 2 MB → 400. `profilePersonalization` (17): lưu giới tính, ngày sinh, giới thiệu, nghề nghiệp, thói quen (JSON và multipart); không gửi thì giữ, chuỗi rỗng thì xóa; chủ trọ thấy tuổi (không thấy ngày sinh), nghề nghiệp, thói quen trong yêu cầu thuê; trang phòng có giới thiệu, giờ nhận liên hệ của chủ trọ; lưu, thay toàn bộ nhu cầu thuê / giá trị sai, chưa đủ 15 tuổi, ngày sinh tương lai, giờ liên hệ sai dạng hoặc đảo ngược, nghề nghiệp của chủ trọ, giờ liên hệ của người thuê, ngân sách từ > đến, phường không thuộc tỉnh, tiện ích không tồn tại, ngày vào ở đã qua → 400; chủ trọ, Admin gọi nhu cầu thuê → 403. API nhu cầu thuê giữ lại để chatbot dùng, trang hồ sơ không còn khối này | — | #8, #9, #153–#158 | Đạt |
 | UC-11 | Tìm phòng | `GET /rooms`, `GET /rooms/locations`, `GET /amenities` | `search` (22), `amenities` (2): lọc khu vực khớp đúng tên (không phân biệt hoa thường, dấu), giá, diện tích, tiện ích, sắp xếp; khu vực đang có phòng chỉ đếm phòng còn trống có tin đã duyệt của chủ trọ không bị khóa, số phòng ở danh sách bằng số kết quả tìm / giá từ > giá đến, giá âm, trang 0 → 400 | B4, B6, B9 | #1–#3, #67–#72 | Đạt |
 | UC-12 | Xem chi tiết phòng | `GET /rooms/:id` | `roomDetail` (13): đủ thông tin, lượt xem không tính trùng / id sai, tin chưa duyệt/bị từ chối, chủ trọ bị khóa → 404 | B7 | #4, #5, #26 | Đạt |
 | UC-13 | Theo dõi yêu cầu thuê | `GET /rental-requests/mine`, `DELETE /rental-requests/:id` | `rentalRequests`: danh sách của mình, lọc, hủy / hủy yêu cầu đã duyệt → 409; của người khác → 403 | B8 | #27 | Đạt |
@@ -157,6 +158,8 @@ Cách kiểm thử: mỗi endpoint được gọi với id không tồn tại v�
 | 57 | UC-21 | `GET /api/admin/reviews` | 401 | 401 | 403 | 403 | 403 | ✓ | Đạt |
 | 58 | UC-21 | `PATCH /api/admin/reviews/:id/status` | 401 | 401 | 403 | 403 | 403 | ✓ | Đạt |
 | 59 | UC-22 | `POST /api/auth/change-password` | 401 | 401 | 403 | ✓ | ✓ | ✓ | Đạt |
+| 60 | UC-10 | `GET /api/users/me/preferences` | 401 | 401 | 403 | ✓ | 403 | 403 | Đạt |
+| 61 | UC-10 | `PUT /api/users/me/preferences` | 401 | 401 | 403 | ✓ | 403 | 403 | Đạt |
 | 12 | UC-12 | `GET /api/rooms/:id` | ✓ | — | — | ✓ | ✓ | ✓ | Đạt |
 | 13 | UC-15 | `POST /api/properties` | 401 | 401 | 403 | 403 | ✓ | 403 | Đạt |
 | 14 | UC-15 | `GET /api/properties` | 401 | 401 | 403 | 403 | ✓ | 403 | Đạt |
@@ -197,7 +200,7 @@ Cách kiểm thử: mỗi endpoint được gọi với id không tồn tại v�
 | 49 | UC-15 | `GET /api/locations/provinces` | ✓ | — | — | ✓ | ✓ | ✓ | Đạt |
 | 50 | UC-15 | `GET /api/locations/provinces/:id/wards` | ✓ | — | — | ✓ | ✓ | ✓ | Đạt |
 
-**59/59 endpoint đúng ma trận, không ô nào sai.** (Dòng 51–56 đặt cạnh các endpoint phòng.)
+**61/61 endpoint đúng ma trận, không ô nào sai.** (Dòng 51–56 đặt cạnh các endpoint phòng.)
 
 ## 6. Kiểm thử giao diện
 

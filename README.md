@@ -228,7 +228,9 @@ Kiểm tra code frontend: `cd frontend && npm run lint && npm run build`.
 | UC-17 | `POST` | `/api/auth/forgot-password` | Gửi thư chứa liên kết đặt lại mật khẩu (luôn cùng một thông báo) | Công khai |
 | UC-17 | `POST` | `/api/auth/reset-password` | Đặt mật khẩu mới bằng token trong liên kết | Công khai |
 | UC-10 | `GET` | `/api/users/me` | Xem hồ sơ | Đã đăng nhập |
-| UC-10 | `PUT` | `/api/users/me` | Sửa họ tên, SĐT, ảnh đại diện (multipart) | Đã đăng nhập |
+| UC-10 | `PUT` | `/api/users/me` | Sửa họ tên, SĐT, ảnh đại diện (multipart); giới tính, ngày sinh, giới thiệu; nghề nghiệp, thói quen sinh hoạt (người thuê); giờ nhận liên hệ (chủ trọ) | Đã đăng nhập |
+| UC-10 | `GET` | `/api/users/me/preferences` | Xem nhu cầu thuê (ngân sách, khu vực, diện tích, tiện ích, ngày muốn vào ở) | Người thuê |
+| UC-10 | `PUT` | `/api/users/me/preferences` | Lưu nhu cầu thuê (thay toàn bộ) | Người thuê |
 | UC-11 | `GET` | `/api/rooms` | Tìm phòng: khu vực (khớp đúng tên tỉnh/phường), giá, diện tích, tiện ích, sắp xếp, phân trang | Công khai |
 | UC-11 | `GET` | `/api/rooms/locations` | Tỉnh/thành, phường/xã đang có phòng cho thuê kèm số phòng (ô chọn khu vực ở bộ lọc) | Công khai |
 | UC-11 | `GET` | `/api/amenities` | Danh sách tiện ích | Công khai |

@@ -486,6 +486,11 @@
   font-size: var(--dh-font-size-small);
 }
 
+.dh-contact__bio,
+.dh-contact__hours {
+  margin-bottom: var(--dh-space-md);
+}
+
 /* ---- Bộ ảnh ---- */
 .dh-gallery {
   position: relative;

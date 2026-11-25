@@ -8,10 +8,22 @@ const ROOM_SUMMARY = {
   include: { images: { orderBy: { sortOrder: 'asc' }, take: 1 }, property: { select: PROPERTY_SUMMARY } },
 };
 
-// Yêu cầu chủ trọ nhận được: thêm thông tin liên hệ của người thuê (không có mật khẩu)
+// Yêu cầu chủ trọ nhận được: thêm thông tin liên hệ và hồ sơ người thuê (không có mật khẩu, ngày sinh chỉ để tính tuổi)
 const RECEIVED_INCLUDE = {
   room: ROOM_SUMMARY,
-  tenant: { select: { id: true, fullName: true, phone: true, email: true } },
+  tenant: {
+    select: {
+      id: true,
+      fullName: true,
+      phone: true,
+      email: true,
+      gender: true,
+      birthDate: true,
+      bio: true,
+      occupation: true,
+      habits: { select: { habit: true }, orderBy: { habit: 'asc' } },
+    },
+  },
 };
 
 // Một yêu cầu kèm phòng (có id chủ trọ để kiểm tra quyền) và trạng thái tài khoản người thuê

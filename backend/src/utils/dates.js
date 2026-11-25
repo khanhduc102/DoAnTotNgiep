@@ -11,6 +11,15 @@ function toDay(value) {
   return value ? value.toISOString().slice(0, 10) : null;
 }
 
+// Tuổi tròn (số năm đã qua sinh nhật) tính đến hôm nay theo giờ Việt Nam; birthDate là cột DATE
+function ageFrom(birthDate, now = new Date()) {
+  if (!birthDate) return null;
+  const [year, month, day] = todayInVietnam(now).split('-').map(Number);
+  const age = year - birthDate.getUTCFullYear();
+  const hadBirthday = month > birthDate.getUTCMonth() + 1 || (month === birthDate.getUTCMonth() + 1 && day >= birthDate.getUTCDate());
+  return hadBirthday ? age : age - 1;
+}
+
 // Ngày đầu và ngày cuối của tháng: ["2026-02-01", "2026-02-28"]
 function monthRange(month, year) {
   const first = new Date(Date.UTC(year, month - 1, 1)).toISOString().slice(0, 10);
@@ -44,4 +53,4 @@ function vietnamMonthStart(key) {
   return new Date(Date.UTC(year, month - 1, 1) - VIETNAM_OFFSET_MS);
 }
 
-module.exports = { todayInVietnam, toDay, monthRange, currentMonthKey, addMonths, monthKeysBetween, vietnamMonthStart };
+module.exports = { todayInVietnam, toDay, ageFrom, monthRange, currentMonthKey, addMonths, monthKeysBetween, vietnamMonthStart };
