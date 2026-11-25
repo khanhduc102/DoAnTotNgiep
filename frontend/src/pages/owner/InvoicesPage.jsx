@@ -15,13 +15,17 @@ import { listActiveContracts } from '../../services/contractService'
 import { getInvoice } from '../../services/invoiceService'
 import { useCompactSize } from '../../hooks/useResponsive'
 import { formatDay, formatMoney, formatNumber } from '../../utils/format'
+import { invoiceMonthRange } from '../../utils/invoiceMonths'
 import '../../components/ui/list.css'
 
 // Thẻ một hợp đồng đang hiệu lực: phòng và người thuê; dải ba con số (giá thuê, hóa đơn gần nhất,
 // chỉ số điện nước gần nhất: dài nhất nên đứng cuối, điện thoại chiếm cả hàng); đơn giá một dòng nhỏ; nút lập / xem / sửa hóa đơn
+// (nút lập bị khóa kèm lý do khi không còn tháng nào lập được)
 function ContractCard({ contract, onCreate, onView, onEdit, loadingInvoice }) {
   const { latestReading: reading, latestInvoice: invoice, property } = contract
   const actionSize = useCompactSize()
+  // Hợp đồng chưa bắt đầu hoặc tháng này đã lập: khóa nút và nói lý do
+  const blockedReason = invoiceMonthRange(contract).reason
   return (
     <ItemCard
       data-contract-id={contract.id}
@@ -43,7 +47,8 @@ function ContractCard({ contract, onCreate, onView, onEdit, loadingInvoice }) {
               Sửa hóa đơn
             </Button>
           )}
-          <Button type="primary" icon={<Icon as={FilePlus2} size={16} />} onClick={() => onCreate(contract)}>
+          {blockedReason && <span className="dh-item__actions-label">{blockedReason}</span>}
+          <Button type="primary" icon={<Icon as={FilePlus2} size={16} />} disabled={Boolean(blockedReason)} onClick={() => onCreate(contract)}>
             Lập hóa đơn
           </Button>
         </>

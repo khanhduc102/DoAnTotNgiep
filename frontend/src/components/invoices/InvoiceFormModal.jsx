@@ -1,25 +1,40 @@
-import { Alert, App, Col, Descriptions, Form, InputNumber, Modal, Row, Select, Typography } from 'antd'
+import { Alert, App, Button, Col, Descriptions, Form, InputNumber, Modal, Row, Select, Typography } from 'antd'
 import { useState } from 'react'
 import { createInvoice, updateInvoice } from '../../services/invoiceService'
 import { applyServerErrors } from '../../utils/formErrors'
 import { useIsPhone } from '../../hooks/useResponsive'
 import { formatMoney } from '../../utils/format'
+import { invoiceMonthRange, monthKey } from '../../utils/invoiceMonths'
 import MoneyText from '../ui/MoneyText'
+import '../ui/form.css'
 
 const { Text } = Typography
 
 const FIELDS = ['month', 'year', 'electricOld', 'electricNew', 'waterOld', 'waterNew']
-const MONTH_OPTIONS = Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: `Tháng ${i + 1}` }))
 const number = new Intl.NumberFormat('vi-VN')
 
-// Tháng mặc định khi lập mới: tháng kế tiếp sau hóa đơn gần nhất, chưa có hóa đơn thì tháng hiện tại
-function defaultMonth(contract) {
-  const last = contract.latestInvoice
-  if (!last) {
-    const now = new Date()
-    return { month: now.getMonth() + 1, year: now.getFullYear() }
-  }
-  return last.month === 12 ? { month: 1, year: last.year + 1 } : { month: last.month + 1, year: last.year }
+// 12 tháng của năm đang chọn; tháng ngoài khoảng được lập thì mờ đi
+function monthOptions(range, year) {
+  return Array.from({ length: 12 }, (_, i) => {
+    const key = monthKey(i + 1, year)
+    const disabled = Boolean(range) && (key < monthKey(range.from.month, range.from.year) || key > monthKey(range.to.month, range.to.year))
+    return { value: i + 1, label: `Tháng ${i + 1}`, disabled }
+  })
+}
+
+// Tháng đã chọn phải nằm trong khoảng được lập (máy chủ cũng kiểm tra lại)
+function withinRange(range) {
+  return ({ getFieldValue }) => ({
+    validator(_, month) {
+      const year = getFieldValue('year')
+      if (!range || !month || !year) return Promise.resolve()
+      const key = monthKey(month, year)
+      if (key >= monthKey(range.from.month, range.from.year) && key <= monthKey(range.to.month, range.to.year)) return Promise.resolve()
+      return Promise.reject(
+        new Error(`Chỉ lập được từ tháng ${range.from.month}/${range.from.year} đến tháng ${range.to.month}/${range.to.year}`),
+      )
+    },
+  })
 }
 
 // Chỉ số mới phải >= chỉ số cũ (máy chủ cũng kiểm tra lại)
@@ -45,6 +60,11 @@ export default function InvoiceFormModal({ contract, invoice, onClose, onSaved }
   const [submitting, setSubmitting] = useState(false)
   const editing = Boolean(invoice)
   const firstMonth = editing ? invoice.reading.firstMonth : !contract.latestReading
+  // Lập mới: mặc định tháng sớm nhất được lập. Thẻ hợp đồng đã khóa nút khi không còn tháng nào.
+  const monthRange = editing ? null : invoiceMonthRange(contract)
+  const range = monthRange?.from ? monthRange : null
+  const now = new Date()
+  const defaultMonth = range ? range.from : { month: now.getMonth() + 1, year: now.getFullYear() }
 
   const initialValues = editing
     ? {
@@ -56,7 +76,7 @@ export default function InvoiceFormModal({ contract, invoice, onClose, onSaved }
         waterNew: invoice.reading.waterNew,
       }
     : {
-        ...defaultMonth(contract),
+        ...defaultMonth,
         electricOld: contract.latestReading?.electricNew,
         waterOld: contract.latestReading?.waterNew,
       }
@@ -93,13 +113,11 @@ export default function InvoiceFormModal({ contract, invoice, onClose, onSaved }
   }
 
   return (
+    // Nút nằm trong form (không dùng footer của Modal) để nhấn Enter ở ô nhập cũng gửi được
     <Modal
       open
       title={editing ? `Sửa hóa đơn tháng ${invoice.month}/${invoice.year}` : 'Lập hóa đơn điện nước'}
-      okText={editing ? 'Lưu thay đổi' : 'Lập hóa đơn'}
-      cancelText="Hủy"
-      confirmLoading={submitting}
-      onOk={() => form.submit()}
+      footer={null}
       onCancel={onClose}
       width={620}
     >
@@ -117,13 +135,24 @@ export default function InvoiceFormModal({ contract, invoice, onClose, onSaved }
       <Form form={form} layout="vertical" initialValues={initialValues} onFinish={handleFinish} requiredMark={false} style={{ marginTop: 12 }}>
         <Row gutter={12}>
           <Col xs={24} sm={12}>
-            <Form.Item name="month" label="Tháng" rules={[{ required: true, message: 'Chọn tháng' }]}>
-              <Select options={MONTH_OPTIONS} disabled={editing} />
+            <Form.Item
+              name="month"
+              label="Tháng"
+              dependencies={['year']}
+              rules={[{ required: true, message: 'Chọn tháng' }, withinRange(range)]}
+            >
+              <Select options={monthOptions(range, values.year)} disabled={editing} />
             </Form.Item>
           </Col>
           <Col xs={24} sm={12}>
             <Form.Item name="year" label="Năm" rules={[{ required: true, message: 'Nhập năm' }]}>
-              <InputNumber min={2000} max={2100} precision={0} disabled={editing} style={{ width: '100%' }} />
+              <InputNumber
+                min={range ? range.from.year : 2000}
+                max={range ? range.to.year : 2100}
+                precision={0}
+                disabled={editing}
+                style={{ width: '100%' }}
+              />
             </Form.Item>
           </Col>
           <Col xs={24} sm={12}>
@@ -157,44 +186,51 @@ export default function InvoiceFormModal({ contract, invoice, onClose, onSaved }
             </Form.Item>
           </Col>
         </Row>
-      </Form>
 
-      <Descriptions
-        title="Xem trước"
-        size="small"
-        bordered={!isPhone}
-        layout={isPhone ? 'vertical' : 'horizontal'}
-        column={1}
-        items={[
-          { key: 'room', label: 'Tiền phòng (theo hợp đồng)', children: formatMoney(contract.price) },
-          {
-            key: 'electric',
-            label: 'Tiền điện',
-            children:
-              electricAmount === null
-                ? '—'
-                : `${number.format(electricUsed)} kWh × ${formatMoney(property.electricPrice)} = ${formatMoney(electricAmount)}`,
-          },
-          {
-            key: 'water',
-            label: 'Tiền nước',
-            children:
-              waterAmount === null ? '—' : `${number.format(waterUsed)} m³ × ${formatMoney(property.waterPrice)} = ${formatMoney(waterAmount)}`,
-          },
-          {
-            key: 'fees',
-            label: 'Phí dịch vụ',
-            children: property.serviceFees.length
-              ? `${formatMoney(property.serviceFeeTotal)} (${property.serviceFees.map((fee) => fee.name).join(', ')})`
-              : formatMoney(0),
-          },
-          {
-            key: 'total',
-            label: 'Tổng cộng',
-            children: total === null ? '—' : <MoneyText value={total} variant="total" />,
-          },
-        ]}
-      />
+        <Descriptions
+          title="Xem trước"
+          size="small"
+          bordered={!isPhone}
+          layout={isPhone ? 'vertical' : 'horizontal'}
+          column={1}
+          items={[
+            { key: 'room', label: 'Tiền phòng (theo hợp đồng)', children: formatMoney(contract.price) },
+            {
+              key: 'electric',
+              label: 'Tiền điện',
+              children:
+                electricAmount === null
+                  ? '—'
+                  : `${number.format(electricUsed)} kWh × ${formatMoney(property.electricPrice)} = ${formatMoney(electricAmount)}`,
+            },
+            {
+              key: 'water',
+              label: 'Tiền nước',
+              children:
+                waterAmount === null ? '—' : `${number.format(waterUsed)} m³ × ${formatMoney(property.waterPrice)} = ${formatMoney(waterAmount)}`,
+            },
+            {
+              key: 'fees',
+              label: 'Phí dịch vụ',
+              children: property.serviceFees.length
+                ? `${formatMoney(property.serviceFeeTotal)} (${property.serviceFees.map((fee) => fee.name).join(', ')})`
+                : formatMoney(0),
+            },
+            {
+              key: 'total',
+              label: 'Tổng cộng',
+              children: total === null ? '—' : <MoneyText value={total} variant="total" />,
+            },
+          ]}
+        />
+
+        <div className="dh-form-actions" style={{ marginTop: 16 }}>
+          <Button onClick={onClose}>Hủy</Button>
+          <Button type="primary" htmlType="submit" loading={submitting}>
+            {editing ? 'Lưu thay đổi' : 'Lập hóa đơn'}
+          </Button>
+        </div>
+      </Form>
     </Modal>
   )
 }
