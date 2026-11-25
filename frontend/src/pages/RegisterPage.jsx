@@ -9,7 +9,7 @@ import { applyServerErrors } from '../utils/formErrors'
 
 const ROLE_OPTIONS = [
   { value: 'TENANT', icon: Search, title: 'Người thuê', hint: 'Tìm phòng, gửi yêu cầu thuê' },
-  { value: 'OWNER', icon: Building2, title: 'Người cho thuê', hint: 'Đăng tin, quản lý hợp đồng' },
+  { value: 'OWNER', icon: Building2, title: 'Chủ trọ', hint: 'Đăng tin, quản lý hợp đồng' },
 ]
 
 // UC-01: Đăng ký. Quy tắc kiểm tra giống AuthService.validateRegistration bên backend.

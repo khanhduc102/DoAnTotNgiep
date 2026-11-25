@@ -316,7 +316,19 @@ Kiểm thử bằng hai tài khoản thử `@e2e.test.duchome.local` (người t
 | 157 | Hợp đồng, hóa đơn (kiểm thử hồi quy) | Chủ trọ duyệt yêu cầu, lập hóa đơn tháng, bấm "Ghi nhận đã thu"; người thuê mở "Hợp đồng & hóa đơn" | Tạo được hợp đồng; tiền hóa đơn đúng (tiền phòng + điện + nước); hóa đơn chuyển "Đã thanh toán"; người thuê thấy "không còn nợ" và hóa đơn đã trả | ✅ |
 | 158 | Các trang Admin (chỉ xem) | Mở Tổng quan, Duyệt tin, Tài khoản, Bình luận, Thống kê, Hồ sơ ở 1440px và 390px | Tải đủ dữ liệu, không lỗi máy chủ, không tràn ngang | ✅ |
 
-**Tổng: 158/158 bước đạt**, phủ đủ 22 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 26/11/2026 — Sửa lỗi sau kiểm thử hồi quy
+
+Kiểm thử bằng hai tài khoản thử `@e2e.test.duchome.local` (chủ trọ có sẵn giờ nhận liên hệ 08:00–21:00, người thuê) và hai hợp đồng: một bắt đầu ngày mai, một đã bắt đầu; đã xóa hết sau khi thử. Trang Admin chỉ mở xem.
+
+| # | Trang | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 159 | Lập hóa đơn (chủ trọ) | Mở "Lập hóa đơn" của hợp đồng chưa bắt đầu và của hợp đồng vừa lập hóa đơn tháng này; mở hộp lập hóa đơn của hợp đồng đang chạy, gõ chỉ số rồi nhấn Enter ở ô "Nước mới" | Nút bị khóa kèm lý do ("Hợp đồng bắt đầu từ …", "Đã lập hóa đơn tháng …"); hộp mặc định tháng sớm nhất được lập, tháng ngoài khoảng bị mờ; Enter lập được hóa đơn | ✅ |
+| 160 | Hồ sơ cá nhân (chủ trọ), ô "Giờ nhận liên hệ" | Gõ giờ bắt đầu, nhấn Enter; gõ giờ kết thúc, nhấn Enter; bấm "Lưu thay đổi" | Enter không gửi form (không có PUT), chỉ chuyển sang ô sau; xem trước đổi theo; lưu xong đúng giờ mới | ✅ |
+| 161 | Hồ sơ cá nhân (chủ trọ), ô "Giờ nhận liên hệ" | Gõ giờ bắt đầu nhưng không xác nhận, bấm "Lưu thay đổi"; sau đó bấm × xóa giờ rồi lưu | Ô trả về khoảng giờ đã lưu, không lưu nửa khoảng; bấm × rồi lưu thì xóa được giờ, xem trước không còn "Nhận gọi" | ✅ |
+| 162 | Đầu trang, Hồ sơ, Đăng ký, Admin Tài khoản | Xem nhãn vai trò của chủ trọ | Mọi nơi ghi "Chủ trọ" (trước: "Người cho thuê"); trang phòng, hợp đồng phía người thuê vẫn ghi "Chủ nhà" | ✅ |
+| 163 | Hợp đồng (chủ trọ và người thuê) | Mở danh sách hợp đồng ở 1024px và 390px | Hợp đồng chưa tới ngày bắt đầu có nhãn "Bắt đầu từ dd/mm/yyyy" thay cho "Đang hiệu lực"; hợp đồng đã bắt đầu vẫn "Đang hiệu lực"; không tràn ngang | ✅ |
+
+**Tổng: 163/163 bước đạt**, phủ đủ 22 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.

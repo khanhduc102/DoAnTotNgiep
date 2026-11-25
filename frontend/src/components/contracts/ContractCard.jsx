@@ -1,5 +1,5 @@
 import { MapPin } from 'lucide-react'
-import { formatDate, formatDay, formatMoney } from '../../utils/format'
+import { formatDate, formatDay, formatMoney, toDayString } from '../../utils/format'
 import StatusTag from '../common/StatusTag'
 import RoomThumb from '../rooms/RoomThumb'
 import Icon from '../ui/Icon'
@@ -16,6 +16,8 @@ export default function ContractCard({ contract, perspective, highlighted, actio
   const { property } = contract
   const party = perspective === 'tenant' ? contract.owner : contract.tenant
   const partyLabel = perspective === 'tenant' ? 'Chủ nhà' : 'Người thuê'
+  // Hợp đồng đang hiệu lực nhưng chưa tới ngày bắt đầu (theo ngày trên máy): hiện ngày bắt đầu thay cho "Đang hiệu lực"
+  const notStarted = contract.status === 'ACTIVE' && contract.startDate > toDayString(new Date())
 
   const details = [
     {
@@ -61,7 +63,11 @@ export default function ContractCard({ contract, perspective, highlighted, actio
       title={`Hợp đồng ${contract.code}`}
       badges={
         <>
-          <StatusTag type="contract" status={contract.status} />
+          {notStarted ? (
+            <ToneBadge tone="info">Bắt đầu từ {formatDay(contract.startDate)}</ToneBadge>
+          ) : (
+            <StatusTag type="contract" status={contract.status} />
+          )}
           {contract.unpaidAmount > 0 ? (
             <ToneBadge tone="unpaid">
               Còn nợ {formatMoney(contract.unpaidAmount)} ({contract.unpaidCount} hóa đơn)

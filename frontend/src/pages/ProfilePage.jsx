@@ -297,6 +297,8 @@ export default function ProfilePage() {
                       needConfirm={false}
                       placeholder={['Từ', 'Đến']}
                       style={{ width: '100%' }}
+                      // Enter ở ô giờ chỉ xác nhận giờ vừa gõ (ô tự xử lý trước), không gửi cả form hồ sơ
+                      onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
                     />
                   </Form.Item>
                 )}
