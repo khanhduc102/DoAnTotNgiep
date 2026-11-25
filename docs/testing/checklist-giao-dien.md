@@ -271,7 +271,18 @@ Kiểm bằng tài khoản người thuê và chủ trọ có sẵn (chỉ xem, 
 | 136 | Đăng tin cho thuê | 1440, 390px | Số bước là dòng chữ "Bước 1/3" trên tiêu đề, không vòng tròn; form rộng tối đa 880px | ✅ |
 | 137 | Yêu cầu thuê của tôi (người thuê), Duyệt tin đăng (quản trị) | 768, 390px | Thẻ dùng chung hiển thị đúng: trang người thuê giữ bố cục cũ; trang quản trị có dải số mới; không tràn ngang, ảnh hiện đủ | ✅ |
 
-**Tổng: 137/137 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 25/11/2026 — Làm lại giao diện các trang quản trị
+
+| # | Trang | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 138 | Tổng quan (quản trị) | 1440, 390px | Biểu đồ giao dịch bên trái, khối "Cần làm" bên phải (từ 1200px): tin đang chờ duyệt (bấm vào mở trang duyệt tin) và bình luận mới nhất (trích ngắn, người viết, phòng); không có việc thì ghi rõ; nút "Duyệt tin" | ✅ |
+| 139 | Duyệt tin đăng | 1440, 390px | Thẻ có dòng "Chủ trọ" kèm email bấm được; tin bị từ chối hiện lý do dạng trích dẫn viền trái | ✅ |
+| 140 | Chi tiết duyệt tin | 1440, 1024, 390px | Từ 1200px: khối "Kiểm duyệt" là cột phải dính khi cuộn (trạng thái, chủ trọ gọi điện / email, nhà trọ, giá điện nước); dưới 1200px khối này nằm trên cùng. Ảnh bìa lớn, các ảnh còn lại xếp lưới; dải số Giá thuê / Tiền cọc / Diện tích / Ở tối đa | ✅ |
+| 141 | Chi tiết duyệt tin, tin đang chờ | 1440px (giả lập dữ liệu chờ phía trình duyệt, không bấm) | Có nút "Từ chối" và "Duyệt tin" cạnh nhau trong khối "Kiểm duyệt" | ✅ |
+| 142 | Quản lý tài khoản, Bình luận & đánh giá | 1440, 390px | Thẻ điện thoại: email và số điện thoại bấm được; bình luận có tiêu đề là tên người viết, nhãn vai trò, ngày và phòng, nội dung tách trên nền nhạt, câu được trả lời hiện dạng trích dẫn | ✅ |
+| 143 | Thống kê (quản trị) | 1440, 390px | Mô tả trong dải số ngắn gọn; câu "không phải doanh thu nền tảng" nằm dưới biểu đồ giao dịch; nút "Duyệt tin"; không tràn ngang, không nút nhỏ hơn 44px (trừ nút xóa ô tìm kiếm có sẵn của antd) | ✅ |
+
+**Tổng: 143/143 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.

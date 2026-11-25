@@ -54,14 +54,14 @@ export default function AdminStatisticsPage() {
               icon={Wallet}
               title="Tổng giá trị giao dịch"
               value={formatMoney(transactionValue.total)}
-              description={`${formatNumber(transactionValue.invoiceCount)} hóa đơn đã thanh toán, ${rangeText(report.range)}. Tiền người thuê trả chủ trọ, không phải doanh thu nền tảng.`}
+              description={`${formatNumber(transactionValue.invoiceCount)} hóa đơn đã thanh toán, ${rangeText(report.range)}`}
             />
             <KpiCard
               testId="kpi-users"
               icon={Users}
               title="Người dùng"
               value={formatNumber(users.total)}
-              description={`${users.byRole.TENANT} người thuê · ${users.byRole.OWNER} chủ trọ · ${users.byRole.ADMIN} quản trị · ${users.byStatus.LOCKED} bị khóa`}
+              description={`${users.byRole.TENANT} người thuê · ${users.byRole.OWNER} chủ trọ · ${users.byStatus.LOCKED} bị khóa`}
             />
             <KpiCard
               testId="kpi-posts"
@@ -69,8 +69,8 @@ export default function AdminStatisticsPage() {
               iconTone={posts.pending > 0 ? 'pending' : 'default'}
               title="Tin đăng chờ duyệt"
               value={formatNumber(posts.pending)}
-              description={`Trên ${posts.total} tin · ${posts.byStatus.APPROVED} đã duyệt · ${posts.byStatus.REJECTED} từ chối`}
-              action={posts.pending > 0 && <Link to="/admin/posts">Đi tới duyệt tin</Link>}
+              description={`${posts.byStatus.APPROVED} đã duyệt · ${posts.byStatus.REJECTED} bị từ chối`}
+              action={posts.pending > 0 && <Link to="/admin/posts">Duyệt tin</Link>}
             />
             <KpiCard
               testId="kpi-contracts"
@@ -93,6 +93,7 @@ export default function AdminStatisticsPage() {
               ) : (
                 <ChartEmpty message="Chưa có hóa đơn đã thanh toán trong khoảng này" />
               )}
+              <p className="dh-footnote">Tiền người thuê trả chủ trọ qua hóa đơn; DUCHOME không thu hoa hồng nên đây không phải doanh thu nền tảng.</p>
             </SectionCard>
             <SectionCard title="Cơ cấu giao dịch">
               {hasTransactions ? (

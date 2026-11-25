@@ -1,5 +1,5 @@
 import { App, Button, Image, Pagination, Spin, Tabs } from 'antd'
-import { Eye, EyeOff } from 'lucide-react'
+import { CalendarDays, Eye, EyeOff, Mail } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import PageState from '../../components/common/PageState'
@@ -86,14 +86,10 @@ export default function ReviewModerationPage() {
           <ItemCard
             key={review.id}
             data-review-id={review.id}
-            title={
-              <>
-                {review.author.fullName}
-                <span className="dh-text-muted"> · {ROLE_LABELS[review.author.role]} · {review.author.email}</span>
-              </>
-            }
+            title={review.author.fullName}
             badges={
               <>
+                <span className="dh-role-chip">{ROLE_LABELS[review.author.role]}</span>
                 <ToneBadge tone={review.status === 'HIDDEN' ? 'danger' : 'success'}>
                   {review.status === 'HIDDEN' ? 'Đã ẩn' : 'Đang hiện'}
                 </ToneBadge>
@@ -112,16 +108,31 @@ export default function ReviewModerationPage() {
               )
             }
           >
-            <p className="dh-item__meta">
-              Phòng{' '}
-              <Link to={`/rooms/${review.room.id}#danh-gia`}>
-                {review.room.code} — {review.room.propertyName}
-              </Link>{' '}
-              · {formatDate(review.createdAt)}
+            <p className="dh-party">
+              <a href={`mailto:${review.author.email}`} className="dh-party__link">
+                <Icon as={Mail} size={16} />
+                {review.author.email}
+              </a>
             </p>
-            {review.parentContent && <p className="dh-item__meta">Trả lời: “{review.parentContent.slice(0, 120)}”</p>}
-            {review.rating && <StarRating value={review.rating} />}
-            <p className="dh-review__content">{review.content}</p>
+            <p className="dh-item__meta">
+              <Icon as={CalendarDays} size={16} />
+              <span>
+                {formatDate(review.createdAt)} · về phòng{' '}
+                <Link to={`/rooms/${review.room.id}#danh-gia`}>
+                  {review.room.code} — {review.room.propertyName}
+                </Link>
+              </span>
+            </p>
+            {review.parentContent && (
+              <blockquote className="dh-item__note">
+                <span className="dh-item__note-label">Trả lời bình luận</span>
+                {review.parentContent.length > 120 ? `${review.parentContent.slice(0, 120)}…` : review.parentContent}
+              </blockquote>
+            )}
+            <div className="dh-comment">
+              {review.rating && <StarRating value={review.rating} />}
+              <p className="dh-review__content">{review.content}</p>
+            </div>
             {review.images.length > 0 && (
               <Image.PreviewGroup>
                 <div className="dh-review__photos">

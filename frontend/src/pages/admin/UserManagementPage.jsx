@@ -127,13 +127,15 @@ export default function UserManagementPage() {
       }
       actions={renderAction(user)}
     >
-      <p className="dh-item__meta">
-        <Icon as={Mail} size={16} />
-        <span>{user.email}</span>
-      </p>
-      <p className="dh-item__meta">
-        <Icon as={Phone} size={16} />
-        {user.phone}
+      <p className="dh-party dh-party--stack">
+        <a href={`mailto:${user.email}`} className="dh-party__link">
+          <Icon as={Mail} size={16} />
+          {user.email}
+        </a>
+        <a href={`tel:${user.phone}`} className="dh-party__link">
+          <Icon as={Phone} size={16} />
+          {user.phone}
+        </a>
       </p>
       <p className="dh-item__meta">
         <Icon as={CalendarDays} size={16} />

@@ -794,3 +794,197 @@
 .dh-item__amount .dh-money {
   font-size: inherit;
 }
+
+/* Liên hệ xếp dọc (khối kiểm duyệt, thẻ tài khoản trên điện thoại) */
+.dh-party--stack {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* ---- Các trang quản trị ---- */
+/* Dòng trong khối "Cần làm" có liên kết (tin chờ duyệt): chữ đậm, vùng bấm cao hơn mà không đẩy bố cục */
+.dh-todo__link {
+  display: inline-block;
+  padding-block: 10px;
+  margin-block: -10px;
+  color: var(--dh-color-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-underline-offset: 4px;
+}
+
+.dh-todo__link:hover {
+  color: var(--dh-color-primary);
+  text-decoration: underline;
+}
+
+.dh-todo__quote {
+  color: var(--dh-color-text);
+  overflow-wrap: anywhere;
+}
+
+/* Nội dung bình luận: tách khỏi phần thông tin người viết bằng nền nhạt */
+.dh-comment {
+  margin-top: var(--dh-space-xs);
+  padding: var(--dh-space-sm) var(--dh-space-md);
+  border-radius: var(--dh-radius);
+  background: var(--dh-color-surface-muted);
+}
+
+.dh-comment .dh-review__content {
+  margin-top: 2px;
+}
+
+/* Chi tiết tin cần duyệt: một cột trên điện thoại (khối kiểm duyệt trên cùng);
+   từ 1200px nội dung bên trái, khối kiểm duyệt bên phải dính khi cuộn */
+.dh-review-post {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dh-space-lg);
+  align-items: start;
+}
+
+.dh-review-post__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-lg);
+  min-width: 0;
+}
+
+@media (min-width: 1200px) {
+  .dh-review-post {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas: 'main side';
+  }
+
+  .dh-review-post__main { grid-area: main; }
+
+  .dh-review-post__side {
+    grid-area: side;
+    position: sticky;
+    top: calc(var(--dh-header-height) + var(--dh-space-lg));
+  }
+}
+
+.dh-decision {
+  padding: var(--dh-space-xl);
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+  box-shadow: var(--dh-shadow-card);
+}
+
+.dh-decision .dh-block-title {
+  margin-bottom: var(--dh-space-sm);
+}
+
+.dh-decision__note {
+  margin: 0 0 var(--dh-space-md);
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-decision__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--dh-space-sm);
+}
+
+.dh-decision__group {
+  margin-top: var(--dh-space-lg);
+  padding-top: var(--dh-space-lg);
+  border-top: 1px solid var(--dh-color-border);
+}
+
+.dh-decision__label {
+  margin: 0 0 var(--dh-space-sm);
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+  font-weight: 600;
+}
+
+.dh-decision__owner {
+  display: flex;
+  align-items: center;
+  gap: var(--dh-space-sm);
+}
+
+.dh-decision__group .dh-kv {
+  margin-top: var(--dh-space-sm);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--dh-space-sm) var(--dh-space-lg);
+}
+
+@media (max-width: 575px) {
+  .dh-decision {
+    padding: var(--dh-space-lg);
+  }
+}
+
+/* Ảnh phòng cần duyệt: ảnh đầu lớn cả hàng, các ảnh sau chia lưới 2 cột (từ 768px: 3 cột) */
+.dh-review-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--dh-space-sm);
+}
+
+@media (min-width: 768px) {
+  .dh-review-gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.dh-review-gallery .ant-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--dh-radius);
+  background: var(--dh-color-surface-muted);
+}
+
+.dh-review-gallery .ant-image.dh-review-gallery__cover {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 9;
+}
+
+.dh-review-gallery .ant-image-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Dải bốn con số (phòng cần duyệt): điện thoại 2 x 2, từ 576px một hàng */
+.dh-review-post__figures {
+  margin: 0 0 var(--dh-space-lg);
+}
+
+@media (min-width: 576px) {
+  .dh-figures--four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575px) {
+  .dh-figures--four > div:nth-child(3) {
+    grid-column: auto;
+    padding-top: 0;
+    border-top: 0;
+    padding-left: 0;
+  }
+
+  .dh-figures--four > div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .dh-figures--four > div:nth-child(n + 3) {
+    padding-top: var(--dh-space-md);
+    border-top: 1px solid var(--dh-color-border);
+  }
+
+  .dh-figures--four > div:nth-child(4) {
+    padding-left: var(--dh-space-md);
+    border-left: 1px solid var(--dh-color-border);
+  }
+}

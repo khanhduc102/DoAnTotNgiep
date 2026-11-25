@@ -1,5 +1,5 @@
-import { Alert, Button, Pagination, Spin, Tabs } from 'antd'
-import { Eye, ShieldCheck, UserRound } from 'lucide-react'
+import { Button, Pagination, Spin, Tabs } from 'antd'
+import { Eye, Mail, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import PageState from '../../components/common/PageState'
@@ -74,14 +74,20 @@ export default function ReviewQueuePage() {
               </Button>
             }
           >
-            <p className="dh-item__meta">
-              <Icon as={UserRound} size={16} />
-              <span>
-                Chủ trọ <strong>{post.owner.fullName}</strong> · {post.owner.email}
+            <p className="dh-party">
+              <span className="dh-party__who">
+                Chủ trọ <strong>{post.owner.fullName}</strong>
               </span>
+              <a href={`mailto:${post.owner.email}`} className="dh-party__link">
+                <Icon as={Mail} size={16} />
+                {post.owner.email}
+              </a>
             </p>
             {post.status === 'REJECTED' && (
-              <Alert type="error" showIcon style={{ marginTop: 8 }} title={`Lý do từ chối: ${post.rejectReason || 'Không ghi lý do'}`} />
+              <div className="dh-reply dh-reply--danger">
+                <span className="dh-reply__label">Lý do từ chối</span>
+                {post.rejectReason || 'Không ghi lý do'}
+              </div>
             )}
           </PostSummaryCard>
         ))}

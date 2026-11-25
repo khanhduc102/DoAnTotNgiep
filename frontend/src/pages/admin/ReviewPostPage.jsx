@@ -1,5 +1,5 @@
-import { Alert, App, Avatar, Button, Form, Image, Input, Modal } from 'antd'
-import { Check, Mail, Phone, X } from 'lucide-react'
+import { App, Avatar, Button, Form, Image, Input, Modal } from 'antd'
+import { Check, Mail, MapPin, Phone, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import PageState from '../../components/common/PageState'
@@ -18,7 +18,6 @@ import '../../components/ui/list.css'
 
 // Lý do từ chối lưu ở cột VARCHAR(191), giống backend
 const REASON_MAX_LENGTH = 191
-const IMAGE_SIZE = { width: 160, height: 120 }
 
 // Danh sách cặp nhãn - giá trị (lưới 2 cột từ 768px); wide: chiếm cả hàng
 function InfoList({ items }) {
@@ -64,7 +63,8 @@ function RejectModal({ open, submitting, form, onCancel, onSubmit }) {
   )
 }
 
-// UC-07: chi tiết kiểm duyệt - ảnh, phòng, nhà trọ, chủ trọ, nội dung tin; Duyệt hoặc Từ chối (kèm lý do)
+// UC-07: chi tiết kiểm duyệt - ảnh, nội dung tin, phòng (cột chính); khối "Kiểm duyệt": trạng thái, nút Duyệt /
+// Từ chối (kèm lý do), chủ trọ, nhà trọ (cột phải từ 1200px, điện thoại nằm trên cùng)
 export default function ReviewPostPage() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -101,7 +101,7 @@ export default function ReviewPostPage() {
     modal.confirm({
       title: 'Duyệt tin đăng này?',
       content: 'Tin sẽ được hiển thị công khai cho người thuê.',
-      okText: 'Duyệt',
+      okText: 'Duyệt tin',
       cancelText: 'Hủy',
       onOk: async () => {
         try {
@@ -137,11 +137,13 @@ export default function ReviewPostPage() {
   const { post } = result
   const { room, property, owner } = post
   const pending = post.status === 'PENDING'
+  const reviewer = post.reviewedBy?.fullName ?? 'Admin'
+  const [cover, ...others] = room.images
 
   return (
-    <div className="dh-stats">
+    <>
       <PageHeader
-        back={{ to: '/admin/posts', label: 'Hàng đợi kiểm duyệt' }}
+        back={{ to: '/admin/posts', label: 'Duyệt tin đăng' }}
         title={post.title}
         description={
           <span className="dh-inline">
@@ -149,144 +151,155 @@ export default function ReviewPostPage() {
             Gửi ngày {formatDate(post.createdAt)}
           </span>
         }
-        actions={
-          pending && (
-            <>
-              <Button danger icon={<Icon as={X} size={18} />} onClick={() => setRejectOpen(true)}>
-                Từ chối
-              </Button>
-              <Button type="primary" icon={<Icon as={Check} size={18} />} onClick={handleApprove}>
-                Duyệt
-              </Button>
-            </>
-          )
-        }
       />
 
-      {post.status === 'APPROVED' && (
-        <Alert
-          type="success"
-          showIcon
-          title={`Đã duyệt bởi ${post.reviewedBy?.fullName ?? 'Admin'} lúc ${new Date(post.publishedAt).toLocaleString('vi-VN')}`}
-        />
-      )}
-      {post.status === 'REJECTED' && (
-        <Alert
-          type="error"
-          showIcon
-          title={`Bị từ chối bởi ${post.reviewedBy?.fullName ?? 'Admin'}`}
-          description={`Lý do: ${post.rejectReason || 'Không ghi lý do'}`}
-        />
-      )}
+      <div className="dh-review-post">
+        {/* Khối quyết định: điện thoại nằm trên cùng (bấm được ngay); từ 1200px là cột phải, dính khi cuộn */}
+        <aside className="dh-review-post__side" aria-labelledby="review-decision-title">
+          <section className="dh-decision">
+            <h2 id="review-decision-title" className="dh-block-title">
+              Kiểm duyệt
+            </h2>
+            {pending && (
+              <>
+                <p className="dh-decision__note">Duyệt thì tin hiển thị công khai; từ chối thì chủ trọ thấy lý do để sửa.</p>
+                <div className="dh-decision__actions">
+                  <Button danger icon={<Icon as={X} size={18} />} onClick={() => setRejectOpen(true)}>
+                    Từ chối
+                  </Button>
+                  <Button type="primary" icon={<Icon as={Check} size={18} />} onClick={handleApprove}>
+                    Duyệt tin
+                  </Button>
+                </div>
+              </>
+            )}
+            {post.status === 'APPROVED' && (
+              <div className="dh-reply dh-reply--success">
+                <span className="dh-reply__label">Đã duyệt</span>
+                Bởi {reviewer} lúc {new Date(post.publishedAt).toLocaleString('vi-VN')}
+              </div>
+            )}
+            {post.status === 'REJECTED' && (
+              <div className="dh-reply dh-reply--danger">
+                <span className="dh-reply__label">Bị từ chối bởi {reviewer}</span>
+                Lý do: {post.rejectReason || 'Không ghi lý do'}
+              </div>
+            )}
 
-      <SectionCard title={`Ảnh phòng (${room.images.length})`}>
-        {room.images.length === 0 ? (
-          <p className="dh-text-muted">Phòng chưa có ảnh.</p>
-        ) : (
-          <Image.PreviewGroup>
-            <div className="dh-upload-grid">
-              {room.images.map((image, index) => (
-                <Image
-                  key={image.id}
-                  src={fileUrl(image.url)}
-                  {...IMAGE_SIZE}
-                  style={{ objectFit: 'cover', borderRadius: 'var(--dh-radius)' }}
-                  alt={`Ảnh ${index + 1}`}
-                />
-              ))}
-            </div>
-          </Image.PreviewGroup>
-        )}
-      </SectionCard>
-
-      <SectionCard title="Nội dung tin">
-        <div className="dh-prose">
-          <h3>{post.title}</h3>
-          {post.description ? <p>{post.description}</p> : <p className="dh-text-muted">Không có mô tả</p>}
-        </div>
-      </SectionCard>
-
-      <SectionCard title={`Phòng ${room.code}`}>
-        <InfoList
-          items={[
-            {
-              label: 'Giá thuê',
-              value: (
-                <>
-                  <MoneyText value={room.price} variant="strong" />
-                  /tháng
-                </>
-              ),
-            },
-            { label: 'Tiền cọc', value: <MoneyText value={room.deposit} /> },
-            { label: 'Diện tích', value: formatArea(room.area) },
-            { label: 'Số người tối đa', value: room.maxOccupants },
-            { label: 'Trạng thái phòng', value: <StatusTag type="room" status={room.status} /> },
-            {
-              label: 'Tiện ích',
-              wide: true,
-              value:
-                room.amenities.length > 0 ? (
-                  <span className="dh-chip-list">
-                    {room.amenities.map((amenity) => (
-                      <span key={amenity.id} className="dh-chip">
-                        {amenity.name}
-                      </span>
-                    ))}
-                  </span>
-                ) : (
-                  'Không có'
-                ),
-            },
-          ]}
-        />
-        {room.description && (
-          <div className="dh-prose" style={{ marginTop: 16 }}>
-            <h3>Mô tả phòng</h3>
-            <p>{room.description}</p>
-          </div>
-        )}
-      </SectionCard>
-
-      <SectionCard title={`Nhà trọ: ${property.name}`}>
-        <InfoList
-          items={[
-            { label: 'Địa chỉ', wide: true, value: formatAddress(property) },
-            { label: 'Giá điện', value: `${formatMoney(property.electricPrice)}/kWh` },
-            { label: 'Giá nước', value: `${formatMoney(property.waterPrice)}/m³` },
-            {
-              label: 'Phí dịch vụ',
-              wide: true,
-              value:
-                property.serviceFees.length > 0
-                  ? property.serviceFees.map((fee) => `${fee.name}: ${formatMoney(fee.price)}/${fee.unit}`).join(' · ')
-                  : 'Không có',
-            },
-          ]}
-        />
-      </SectionCard>
-
-      <SectionCard title="Chủ trọ">
-        <div className="dh-contact" style={{ marginBottom: 0 }}>
-          <Avatar size={48} className="dh-avatar" src={fileUrl(owner.avatar)}>
-            {owner.fullName.trim().charAt(0).toUpperCase()}
-          </Avatar>
-          <div>
-            <p className="dh-contact__name">{owner.fullName}</p>
-            <p className="dh-item__meta">
-              <span>
-                <a href={`mailto:${owner.email}`}>
-                  <Icon as={Mail} size={14} /> {owner.email}
-                </a>{' '}
-                ·{' '}
-                <a href={`tel:${owner.phone}`}>
-                  <Icon as={Phone} size={14} /> {owner.phone}
+            <div className="dh-decision__group">
+              <h3 className="dh-decision__label">Chủ trọ</h3>
+              <div className="dh-decision__owner">
+                <Avatar size={40} className="dh-avatar" src={fileUrl(owner.avatar)}>
+                  {owner.fullName.trim().charAt(0).toUpperCase()}
+                </Avatar>
+                <strong>{owner.fullName}</strong>
+              </div>
+              <p className="dh-party dh-party--stack">
+                <a href={`tel:${owner.phone}`} className="dh-party__link">
+                  <Icon as={Phone} size={16} />
+                  {owner.phone}
                 </a>
-              </span>
-            </p>
-          </div>
+                <a href={`mailto:${owner.email}`} className="dh-party__link">
+                  <Icon as={Mail} size={16} />
+                  {owner.email}
+                </a>
+              </p>
+            </div>
+
+            <div className="dh-decision__group">
+              <h3 className="dh-decision__label">Nhà trọ {property.name}</h3>
+              <p className="dh-item__meta">
+                <Icon as={MapPin} size={16} />
+                <span>{formatAddress(property)}</span>
+              </p>
+              <InfoList
+                items={[
+                  { label: 'Giá điện', value: `${formatMoney(property.electricPrice)}/kWh` },
+                  { label: 'Giá nước', value: `${formatMoney(property.waterPrice)}/m³` },
+                  {
+                    label: 'Phí dịch vụ',
+                    wide: true,
+                    value:
+                      property.serviceFees.length > 0
+                        ? property.serviceFees.map((fee) => `${fee.name}: ${formatMoney(fee.price)}/${fee.unit}`).join(' · ')
+                        : 'Không có',
+                  },
+                ]}
+              />
+            </div>
+          </section>
+        </aside>
+
+        <div className="dh-review-post__main">
+          <SectionCard title={`Ảnh phòng (${room.images.length})`}>
+            {room.images.length === 0 ? (
+              <p className="dh-text-muted">Phòng chưa có ảnh.</p>
+            ) : (
+              <Image.PreviewGroup>
+                <div className="dh-review-gallery">
+                  <Image src={fileUrl(cover.url)} alt="Ảnh 1" rootClassName="dh-review-gallery__cover" />
+                  {others.map((image, index) => (
+                    <Image key={image.id} src={fileUrl(image.url)} alt={`Ảnh ${index + 2}`} />
+                  ))}
+                </div>
+              </Image.PreviewGroup>
+            )}
+          </SectionCard>
+
+          <SectionCard title="Nội dung tin">
+            <div className="dh-prose">
+              <h3>{post.title}</h3>
+              {post.description ? <p>{post.description}</p> : <p className="dh-text-muted">Không có mô tả</p>}
+            </div>
+          </SectionCard>
+
+          <SectionCard title={`Phòng ${room.code}`} extra={<StatusTag type="room" status={room.status} />}>
+            <dl className="dh-figures dh-figures--four dh-review-post__figures">
+              <div>
+                <dt>Giá thuê</dt>
+                <dd>
+                  <MoneyText value={room.price} variant="strong" />
+                  <span className="dh-figures__unit">/tháng</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Tiền cọc</dt>
+                <dd>
+                  <MoneyText value={room.deposit} />
+                </dd>
+              </div>
+              <div>
+                <dt>Diện tích</dt>
+                <dd>{formatArea(room.area)}</dd>
+              </div>
+              <div>
+                <dt>Ở tối đa</dt>
+                <dd>{room.maxOccupants} người</dd>
+              </div>
+            </dl>
+            <div className="dh-prose">
+              <h3>Tiện ích</h3>
+              {room.amenities.length > 0 ? (
+                <span className="dh-chip-list">
+                  {room.amenities.map((amenity) => (
+                    <span key={amenity.id} className="dh-chip">
+                      {amenity.name}
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                <p className="dh-text-muted">Không có</p>
+              )}
+              {room.description && (
+                <>
+                  <h3>Mô tả phòng</h3>
+                  <p>{room.description}</p>
+                </>
+              )}
+            </div>
+          </SectionCard>
         </div>
-      </SectionCard>
+      </div>
 
       <RejectModal
         open={rejectOpen}
@@ -295,6 +308,6 @@ export default function ReviewPostPage() {
         onCancel={() => setRejectOpen(false)}
         onSubmit={handleReject}
       />
-    </div>
+    </>
   )
 }
