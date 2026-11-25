@@ -35,7 +35,7 @@ export default function PayInvoiceModal({ invoice, onClose, onDone }) {
   return (
     <Modal
       open
-      title="Ghi nhận thanh toán"
+      title="Ghi nhận đã thu"
       okText="Xác nhận đã nhận tiền"
       cancelText="Hủy"
       confirmLoading={submitting}

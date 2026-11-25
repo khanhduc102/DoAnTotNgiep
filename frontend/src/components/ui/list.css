@@ -300,12 +300,18 @@
   }
 }
 
-/* Ô tổng (đã thu / chưa thu / tổng nợ) */
+/* Ô tổng (tổng / đã thu / chưa thu) trên danh sách hóa đơn của chủ trọ: một dải số liệu, các ô ngăn bằng
+   đường kẻ mảnh (cùng kiểu với dải số liệu ở trang Tổng quan), số cần chú ý tô màu trạng thái */
 .dh-summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--dh-space-sm);
+  gap: 1px;
   margin-bottom: var(--dh-space-lg);
+  overflow: hidden;
+  background: var(--dh-color-border);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
+  box-shadow: var(--dh-shadow-card);
 }
 
 /* Điện thoại: ô tổng chiếm cả hàng, hai ô còn lại chia đôi; từ 576px: ba ô một hàng */
@@ -326,29 +332,28 @@
 .dh-summary__tile {
   display: flex;
   flex-direction: column;
-  gap: var(--dh-space-xs);
+  gap: 2px;
+  min-width: 0;
   padding: var(--dh-space-md) var(--dh-space-lg);
   background: var(--dh-color-surface);
-  border: 1px solid var(--dh-color-border);
-  border-radius: var(--dh-radius);
 }
 
 .dh-summary__label {
   color: var(--dh-color-text-secondary);
   font-size: var(--dh-font-size-small);
+  font-weight: 600;
 }
 
 .dh-summary__value {
-  font-size: var(--dh-font-size-large);
+  font-size: var(--dh-font-size-h3);
   font-weight: 700;
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .dh-summary__tile--success .dh-summary__value { color: var(--dh-status-success-fg); }
 .dh-summary__tile--unpaid .dh-summary__value { color: var(--dh-status-unpaid-fg); }
-
-.dh-summary__tile--success { border-left: 4px solid var(--dh-status-success-fg); }
-.dh-summary__tile--unpaid { border-left: 4px solid var(--dh-status-unpaid-fg); }
 
 /* Lưới thẻ hóa đơn của người thuê */
 .dh-card-grid {
@@ -704,4 +709,88 @@
   .dh-todo {
     padding: var(--dh-space-lg);
   }
+}
+
+/* ---- Các trang chủ trọ (tin đăng, yêu cầu thuê, phòng, lập hóa đơn) ---- */
+/* Ảnh phòng lớn hơn trong thẻ (dh-item--photo): đủ để nhận ra phòng mà không lấn phần chữ */
+@media (min-width: 768px) {
+  .dh-item--photo .dh-item__media {
+    width: 176px;
+    height: 132px;
+  }
+}
+
+/* Dải số trong thẻ danh sách: sát phần chữ phía trên hơn dải số ở trang tổng quan */
+.dh-item__figures {
+  margin-top: var(--dh-space-sm);
+  margin-bottom: var(--dh-space-xs);
+}
+
+.dh-item__figures--first {
+  margin-top: 0;
+}
+
+/* Ô chưa có số liệu: chữ thường, nhỏ, màu phụ (không giả làm con số) */
+.dh-figures__empty {
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+  font-weight: 400;
+}
+
+/* Người ở phía bên kia (người thuê): tên đậm và các cách liên lạc, mỗi liên kết cao đủ để bấm bằng ngón tay */
+.dh-party {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--dh-space-lg);
+  margin: 0;
+}
+
+.dh-party__who {
+  color: var(--dh-color-text-secondary);
+}
+
+.dh-party__who strong {
+  color: var(--dh-color-text);
+  font-weight: 600;
+}
+
+.dh-party__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dh-space-xs);
+  min-height: var(--dh-control-height);
+  color: var(--dh-color-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  text-underline-offset: 4px;
+}
+
+.dh-party__link:hover {
+  text-decoration: underline;
+}
+
+.dh-party__link svg {
+  flex: none;
+}
+
+/* Nhãn nhỏ đầu lời nhắn của người thuê */
+.dh-item__note-label {
+  display: block;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+  font-weight: 600;
+}
+
+/* Số tiền hóa đơn trong thẻ (điện thoại, máy tính bảng): to, đứng ngay dưới tiêu đề */
+.dh-item__amount {
+  margin: 0;
+  font-size: var(--dh-font-size-h3);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.dh-item__amount .dh-money {
+  font-size: inherit;
 }

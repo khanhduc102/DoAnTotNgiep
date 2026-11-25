@@ -6,10 +6,11 @@ import './list.css'
 // Điện thoại: chỉ tiêu đề nằm cạnh ảnh, thông tin dàn hết bề ngang bên dưới. Từ 576px: thông tin nằm cạnh ảnh.
 // Thuộc tính còn lại (vd data-post-id) gắn vào thẻ ngoài cùng.
 // headingLevel: cấp tiêu đề (mặc định 2; 3 khi thẻ nằm dưới một tiêu đề nhóm h2, vd nhóm theo nhà trọ).
-export default function ItemCard({ media, title, badges, children, actions, highlighted = false, headingLevel = 2, ...rest }) {
+// className: lớp thêm cho thẻ ngoài (vd dh-item--photo: ảnh lớn hơn ở các trang chủ trọ).
+export default function ItemCard({ media, title, badges, children, actions, highlighted = false, headingLevel = 2, className = '', ...rest }) {
   const Heading = `h${headingLevel}`
   return (
-    <article className={`dh-item${highlighted ? ' dh-item--highlight' : ''}`} {...rest}>
+    <article className={`dh-item${highlighted ? ' dh-item--highlight' : ''}${className ? ` ${className}` : ''}`} {...rest}>
       <div className={`dh-item__main${media ? '' : ' dh-item__main--no-media'}`}>
         {media && <div className="dh-item__media">{media}</div>}
         <div className="dh-item__head">

@@ -103,7 +103,7 @@ export default function InvoiceList() {
       </Button>
       {inv.status === 'UNPAID' && (
         <Button size={actionSize} type="primary" icon={<Icon as={Banknote} size={16} />} onClick={() => setDialog({ type: 'pay', invoice: inv })}>
-          Ghi nhận thanh toán
+          Ghi nhận đã thu
         </Button>
       )}
     </>
@@ -160,12 +160,12 @@ export default function InvoiceList() {
       badges={<StatusTag type="invoice" status={inv.status} />}
       actions={renderActions(inv)}
     >
+      <p className="dh-item__amount">
+        <MoneyText value={inv.totalAmount} variant={inv.status === 'UNPAID' ? 'debt' : 'total'} />
+      </p>
       <p className="dh-item__meta">{inv.property.name}</p>
       <p className="dh-item__meta">
         Người thuê <strong>{inv.tenant.fullName}</strong> · {inv.tenant.phone}
-      </p>
-      <p className="dh-item__text">
-        <MoneyText value={inv.totalAmount} variant={inv.status === 'UNPAID' ? 'debt' : 'total'} />
       </p>
       {inv.paidAt && <p className="dh-item__meta">Đã thu ngày {formatDate(inv.paidAt)}</p>}
     </ItemCard>
@@ -185,7 +185,7 @@ export default function InvoiceList() {
     const { summary } = result
     return (
       <>
-        <div className="dh-summary" data-testid="invoice-summary">
+        <div className="dh-summary" data-testid="invoice-summary" aria-label="Tổng hóa đơn theo bộ lọc" role="group">
           <div className="dh-summary__tile">
             <span className="dh-summary__label">Tổng {summary.count} hóa đơn</span>
             <span className="dh-summary__value">{formatMoney(summary.totalAmount)}</span>
@@ -194,7 +194,7 @@ export default function InvoiceList() {
             <span className="dh-summary__label">Đã thu</span>
             <span className="dh-summary__value">{formatMoney(summary.paidAmount)}</span>
           </div>
-          <div className="dh-summary__tile dh-summary__tile--unpaid">
+          <div className={`dh-summary__tile${summary.unpaidAmount > 0 ? ' dh-summary__tile--unpaid' : ''}`}>
             <span className="dh-summary__label">Chưa thu</span>
             <span className="dh-summary__value">{formatMoney(summary.unpaidAmount)}</span>
           </div>

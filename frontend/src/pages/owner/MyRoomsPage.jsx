@@ -1,5 +1,5 @@
 import { Button, Select, Tabs } from 'antd'
-import { CircleCheck, DoorOpen, EyeOff, House, Plus } from 'lucide-react'
+import { CircleCheck, DoorOpen, EyeOff, FileText, House, Plus } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import PageState from '../../components/common/PageState'
@@ -34,44 +34,19 @@ function PostBadge({ post }) {
   return <ToneBadge tone={POST_STATUSES[post.status]?.tone}>Tin: {POST_STATUSES[post.status]?.label.toLowerCase()}</ToneBadge>
 }
 
-// Một phòng: trạng thái phòng và tin, giá, người thuê + hạn hợp đồng (nếu đã thuê), các nút đi tiếp
+// Một phòng: trạng thái phòng và tin; dải ba con số (giá thuê, diện tích, người thuê); hợp đồng nếu đã thuê;
+// lý do từ chối nếu tin bị từ chối; các nút đi tiếp
 function RoomItem({ room }) {
   const navigate = useNavigate()
   const { post, contract } = room
-  const rows = [
-    {
-      key: 'price',
-      label: 'Giá thuê',
-      value: (
-        <>
-          <MoneyText value={room.price} variant="strong" />
-          /tháng · {formatArea(room.area)}
-        </>
-      ),
-    },
-  ]
-  if (contract) {
-    rows.push(
-      {
-        key: 'tenant',
-        label: 'Người thuê',
-        value: (
-          <>
-            {contract.tenant.fullName} · <a href={`tel:${contract.tenant.phone}`}>{contract.tenant.phone}</a>
-          </>
-        ),
-      },
-      { key: 'term', label: 'Hợp đồng', value: `${contract.code} · đến ${formatDay(contract.endDate.slice(0, 10))}` },
-    )
-  } else if (room.status === 'RENTED') {
-    rows.push({ key: 'tenant', label: 'Người thuê', value: 'Không có hợp đồng trên hệ thống (đánh dấu đã thuê thủ công)' })
-  }
-  if (post?.status === 'REJECTED') {
-    rows.push({ key: 'reject', label: 'Lý do từ chối', value: post.rejectReason || 'Không ghi lý do', wide: true })
-  }
+
+  let tenant = <span className="dh-figures__empty">Chưa có</span>
+  if (contract) tenant = contract.tenant.fullName
+  else if (room.status === 'RENTED') tenant = <span className="dh-figures__empty">Đánh dấu thủ công</span>
 
   return (
     <ItemCard
+      className="dh-item--photo"
       data-room-id={room.id}
       headingLevel={3}
       media={<RoomThumb src={room.coverImage} />}
@@ -85,7 +60,7 @@ function RoomItem({ room }) {
       }
       actions={
         <>
-          {post?.status === 'APPROVED' && <Button onClick={() => navigate(`/rooms/${room.id}`)}>Xem tin công khai</Button>}
+          {post?.status === 'APPROVED' && <Button onClick={() => navigate(`/rooms/${room.id}`)}>Xem tin</Button>}
           {post ? (
             <Button onClick={() => navigate(`/owner/posts?status=${post.status}`)}>Quản lý tin</Button>
           ) : (
@@ -97,14 +72,41 @@ function RoomItem({ room }) {
         </>
       }
     >
-      <dl className="dh-kv" style={{ marginTop: 8 }}>
-        {rows.map((row) => (
-          <div key={row.key} className={row.wide ? 'dh-kv__wide' : undefined}>
-            <dt>{row.label}</dt>
-            <dd>{row.value}</dd>
-          </div>
-        ))}
+      <dl className="dh-figures dh-item__figures dh-item__figures--first">
+        <div>
+          <dt>Giá thuê</dt>
+          <dd>
+            <MoneyText value={room.price} variant="strong" />
+            <span className="dh-figures__unit">/tháng</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Diện tích</dt>
+          <dd>{formatArea(room.area)}</dd>
+        </div>
+        <div>
+          <dt>Người thuê</dt>
+          <dd>{tenant}</dd>
+        </div>
       </dl>
+      {contract && (
+        <p className="dh-item__meta">
+          <Icon as={FileText} size={16} />
+          <span>
+            Hợp đồng {contract.code} · đến {formatDay(contract.endDate.slice(0, 10))} ·{' '}
+            <a href={`tel:${contract.tenant.phone}`}>{contract.tenant.phone}</a>
+          </span>
+        </p>
+      )}
+      {!contract && room.status === 'RENTED' && (
+        <p className="dh-item__meta">Phòng được đánh dấu đã thuê, chưa có hợp đồng trên hệ thống.</p>
+      )}
+      {post?.status === 'REJECTED' && (
+        <div className="dh-reply dh-reply--danger">
+          <span className="dh-reply__label">Lý do Admin từ chối tin</span>
+          {post.rejectReason || 'Không ghi lý do'}
+        </div>
+      )}
     </ItemCard>
   )
 }
@@ -162,7 +164,7 @@ export default function MyRoomsPage() {
           message="Bạn chưa có phòng nào. Tạo nhà trọ, phòng và tin đăng ở trang Đăng tin."
           action={
             <Button type="primary" onClick={() => navigate('/owner/posts/new')}>
-              Đăng tin ngay
+              Đăng tin
             </Button>
           }
         />

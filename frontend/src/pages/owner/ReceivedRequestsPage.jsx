@@ -1,5 +1,5 @@
 import { Button } from 'antd'
-import { Check, Mail, Phone, UserRound, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { useState } from 'react'
 import ApproveRequestModal from '../../components/rentals/ApproveRequestModal'
 import RejectRequestModal from '../../components/rentals/RejectRequestModal'
@@ -44,26 +44,13 @@ export default function ReceivedRequestsPage() {
                     Từ chối
                   </Button>
                   <Button type="primary" icon={<Icon as={Check} size={16} />} onClick={() => setDialog({ type: 'approve', request, reload })}>
-                    Duyệt
+                    Duyệt yêu cầu
                   </Button>
                 </>
               )
             }
-          >
-            <p className="dh-item__meta">
-              <Icon as={UserRound} size={16} />
-              <span>
-                Người thuê <strong>{request.tenant.fullName}</strong> ·{' '}
-                <a href={`tel:${request.tenant.phone}`}>
-                  <Icon as={Phone} size={14} /> {request.tenant.phone}
-                </a>{' '}
-                ·{' '}
-                <a href={`mailto:${request.tenant.email}`}>
-                  <Icon as={Mail} size={14} /> {request.tenant.email}
-                </a>
-              </span>
-            </p>
-          </RentalRequestCard>
+            ownerView
+          />
         )}
       />
       {dialog?.type === 'approve' && <ApproveRequestModal request={dialog.request} onClose={closeDialog} onDone={finishDialog} />}

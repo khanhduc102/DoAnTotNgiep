@@ -1,5 +1,5 @@
 import { App, Button, Modal, Tabs } from 'antd'
-import { Eye, FilePlus2, Pencil } from 'lucide-react'
+import { Eye, FilePlus2, FileText, Pencil, Phone } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import PageState from '../../components/common/PageState'
@@ -14,56 +14,18 @@ import PageHeader from '../../components/ui/PageHeader'
 import { listActiveContracts } from '../../services/contractService'
 import { getInvoice } from '../../services/invoiceService'
 import { useCompactSize } from '../../hooks/useResponsive'
-import { formatDay, formatMoney } from '../../utils/format'
+import { formatDay, formatMoney, formatNumber } from '../../utils/format'
+import '../../components/ui/list.css'
 
-// Thẻ một hợp đồng đang hiệu lực: chỉ số và hóa đơn gần nhất, nút lập / xem / sửa hóa đơn
+// Thẻ một hợp đồng đang hiệu lực: phòng và người thuê; dải ba con số (giá thuê, hóa đơn gần nhất,
+// chỉ số điện nước gần nhất: dài nhất nên đứng cuối, điện thoại chiếm cả hàng); đơn giá một dòng nhỏ; nút lập / xem / sửa hóa đơn
 function ContractCard({ contract, onCreate, onView, onEdit, loadingInvoice }) {
   const { latestReading: reading, latestInvoice: invoice, property } = contract
   const actionSize = useCompactSize()
-  const items = [
-    { key: 'tenant', label: 'Người thuê', value: `${contract.tenant.fullName} (${contract.tenant.phone})` },
-    { key: 'term', label: 'Thời hạn', value: `${formatDay(contract.startDate)} → ${formatDay(contract.endDate)}` },
-    {
-      key: 'price',
-      label: 'Giá thuê',
-      value: (
-        <>
-          <MoneyText value={contract.price} variant="strong" />
-          /tháng
-        </>
-      ),
-    },
-    {
-      key: 'unit',
-      label: 'Đơn giá',
-      value: `Điện ${formatMoney(property.electricPrice)}/kWh · Nước ${formatMoney(property.waterPrice)}/m³ · Phí ${formatMoney(property.serviceFeeTotal)}`,
-    },
-    {
-      key: 'reading',
-      label: 'Chỉ số gần nhất',
-      value: reading
-        ? `Tháng ${reading.month}/${reading.year}: điện ${reading.electricNew}, nước ${reading.waterNew}`
-        : 'Chưa có (tháng đầu cần nhập chỉ số lúc bàn giao)',
-    },
-    {
-      key: 'invoice',
-      label: 'Hóa đơn gần nhất',
-      value: invoice ? (
-        <span className="dh-inline">
-          <span>
-            Tháng {invoice.month}/{invoice.year} · <MoneyText value={invoice.totalAmount} variant="strong" />
-          </span>
-          <StatusTag type="invoice" status={invoice.status} />
-        </span>
-      ) : (
-        'Chưa có'
-      ),
-    },
-  ]
   return (
     <ItemCard
       data-contract-id={contract.id}
-      title={`${contract.code} — Phòng ${contract.room.code} · ${property.name}`}
+      title={`Phòng ${contract.room.code} — ${property.name}`}
       actions={
         <>
           {invoice && (
@@ -78,7 +40,7 @@ function ContractCard({ contract, onCreate, onView, onEdit, loadingInvoice }) {
               loading={loadingInvoice === `edit-${invoice.id}`}
               onClick={() => onEdit(contract, invoice)}
             >
-              Sửa
+              Sửa hóa đơn
             </Button>
           )}
           <Button type="primary" icon={<Icon as={FilePlus2} size={16} />} onClick={() => onCreate(contract)}>
@@ -87,14 +49,59 @@ function ContractCard({ contract, onCreate, onView, onEdit, loadingInvoice }) {
         </>
       }
     >
-      <dl className="dh-kv" style={{ marginTop: 8 }}>
-        {items.map((item) => (
-          <div key={item.key}>
-            <dt>{item.label}</dt>
-            <dd>{item.value}</dd>
-          </div>
-        ))}
+      <p className="dh-party">
+        <span className="dh-party__who">
+          Người thuê <strong>{contract.tenant.fullName}</strong>
+        </span>
+        <a href={`tel:${contract.tenant.phone}`} className="dh-party__link">
+          <Icon as={Phone} size={16} />
+          {contract.tenant.phone}
+        </a>
+      </p>
+      <p className="dh-item__meta">
+        <Icon as={FileText} size={16} />
+        <span>
+          Hợp đồng {contract.code} · {formatDay(contract.startDate)} → {formatDay(contract.endDate)}
+        </span>
+      </p>
+      <dl className="dh-figures dh-item__figures">
+        <div>
+          <dt>Giá thuê</dt>
+          <dd>
+            <MoneyText value={contract.price} variant="strong" />
+            <span className="dh-figures__unit">/tháng</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Hóa đơn gần nhất{invoice ? ` (tháng ${invoice.month}/${invoice.year})` : ''}</dt>
+          <dd>
+            {invoice ? (
+              <span className="dh-inline">
+                <MoneyText value={invoice.totalAmount} variant="strong" />
+                <StatusTag type="invoice" status={invoice.status} />
+              </span>
+            ) : (
+              <span className="dh-figures__empty">Chưa lập hóa đơn nào</span>
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>Chỉ số gần nhất{reading ? ` (tháng ${reading.month}/${reading.year})` : ''}</dt>
+          <dd>
+            {reading ? (
+              <>
+                Điện {formatNumber(reading.electricNew)} · Nước {formatNumber(reading.waterNew)}
+              </>
+            ) : (
+              <span className="dh-figures__empty">Chưa có, tháng đầu nhập chỉ số lúc bàn giao</span>
+            )}
+          </dd>
+        </div>
       </dl>
+      <p className="dh-item__meta">
+        Đơn giá: điện {formatMoney(property.electricPrice)}/kWh · nước {formatMoney(property.waterPrice)}/m³ · phí dịch vụ{' '}
+        {formatMoney(property.serviceFeeTotal)}
+      </p>
     </ItemCard>
   )
 }

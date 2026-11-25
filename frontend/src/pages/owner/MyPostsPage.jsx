@@ -98,7 +98,7 @@ export default function MyPostsPage() {
           message={status ? `Không có tin nào ở trạng thái ${label}` : 'Bạn chưa có tin đăng nào'}
           action={
             <Button type="primary" onClick={() => navigate('/owner/posts/new')}>
-              Đăng tin ngay
+              Đăng tin
             </Button>
           }
         />

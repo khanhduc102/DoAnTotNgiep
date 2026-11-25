@@ -1,4 +1,4 @@
-import { CalendarDays, MapPin } from 'lucide-react'
+import { CalendarDays, Mail, MapPin, Phone } from 'lucide-react'
 import { Link } from 'react-router'
 import { formatArea, formatDate, formatDay } from '../../utils/format'
 import StatusTag from '../common/StatusTag'
@@ -9,14 +9,17 @@ import MoneyText from '../ui/MoneyText'
 import { formatAddress } from '../../utils/address'
 
 // Thẻ yêu cầu thuê: phòng (ảnh, mã, nhà trọ, địa chỉ), trạng thái, ngày vào ở, lời nhắn, phản hồi của chủ trọ.
-// children: nội dung thêm (vd liên hệ người thuê); actions: hàng nút phía dưới.
-export default function RentalRequestCard({ request, children, actions }) {
+// children: nội dung thêm; actions: hàng nút phía dưới.
+// ownerView (trang chủ trọ): người gửi và cách liên lạc lên đầu, dải ba con số (giá thuê, diện tích, ngày vào ở),
+// lời nhắn có nhãn; trang người thuê không truyền nên giữ bố cục cũ.
+export default function RentalRequestCard({ request, children, actions, ownerView = false }) {
   const { room } = request
   const { property } = room
   const approved = request.status === 'APPROVED'
 
   return (
     <ItemCard
+      className={ownerView ? 'dh-item--photo' : ''}
       data-request-id={request.id}
       media={<RoomThumb src={room.coverImage} />}
       title={
@@ -27,27 +30,78 @@ export default function RentalRequestCard({ request, children, actions }) {
       badges={<StatusTag type="request" status={request.status} />}
       actions={actions}
     >
-      <p className="dh-item__text">
-        <MoneyText value={room.price} variant="strong" />
-        /tháng · {formatArea(room.area)}
-      </p>
-      <p className="dh-item__meta">
-        <Icon as={MapPin} size={16} />
-        <span>
-          {formatAddress(property)}
-        </span>
-      </p>
-      <p className="dh-item__meta">
-        <Icon as={CalendarDays} size={16} />
-        <span>
-          Dự kiến vào ở <strong>{formatDay(request.expectedMoveIn)}</strong> · gửi ngày {formatDate(request.createdAt)}
-        </span>
-      </p>
-      {request.note && <blockquote className="dh-item__note">{request.note}</blockquote>}
+      {ownerView ? (
+        <>
+          <p className="dh-party">
+            <span className="dh-party__who">
+              Người thuê <strong>{request.tenant.fullName}</strong>
+            </span>
+            <a href={`tel:${request.tenant.phone}`} className="dh-party__link">
+              <Icon as={Phone} size={16} />
+              {request.tenant.phone}
+            </a>
+            <a href={`mailto:${request.tenant.email}`} className="dh-party__link">
+              <Icon as={Mail} size={16} />
+              {request.tenant.email}
+            </a>
+          </p>
+          <p className="dh-item__meta">
+            <Icon as={MapPin} size={16} />
+            <span>{formatAddress(property)}</span>
+          </p>
+          <dl className="dh-figures dh-item__figures">
+            <div>
+              <dt>Giá thuê</dt>
+              <dd>
+                <MoneyText value={room.price} variant="strong" />
+                <span className="dh-figures__unit">/tháng</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Diện tích</dt>
+              <dd>{formatArea(room.area)}</dd>
+            </div>
+            <div>
+              <dt>Muốn vào ở</dt>
+              <dd>{formatDay(request.expectedMoveIn)}</dd>
+            </div>
+          </dl>
+          <p className="dh-item__meta">
+            <Icon as={CalendarDays} size={16} />
+            <span>Gửi ngày {formatDate(request.createdAt)}</span>
+          </p>
+          {request.note && (
+            <blockquote className="dh-item__note">
+              <span className="dh-item__note-label">Lời nhắn của người thuê</span>
+              {request.note}
+            </blockquote>
+          )}
+        </>
+      ) : (
+        <>
+          <p className="dh-item__text">
+            <MoneyText value={room.price} variant="strong" />
+            /tháng · {formatArea(room.area)}
+          </p>
+          <p className="dh-item__meta">
+            <Icon as={MapPin} size={16} />
+            <span>
+              {formatAddress(property)}
+            </span>
+          </p>
+          <p className="dh-item__meta">
+            <Icon as={CalendarDays} size={16} />
+            <span>
+              Dự kiến vào ở <strong>{formatDay(request.expectedMoveIn)}</strong> · gửi ngày {formatDate(request.createdAt)}
+            </span>
+          </p>
+          {request.note && <blockquote className="dh-item__note">{request.note}</blockquote>}
+        </>
+      )}
       {request.status !== 'PENDING' && (
         <div className={`dh-reply dh-reply--${approved ? 'success' : 'danger'}`}>
           <span className="dh-reply__label">
-            Phản hồi của chủ trọ{request.respondedAt ? ` (${formatDate(request.respondedAt)})` : ''}
+            {ownerView ? 'Phản hồi của bạn' : 'Phản hồi của chủ trọ'}{request.respondedAt ? ` (${formatDate(request.respondedAt)})` : ''}
           </span>
           {request.ownerReply || 'Không có lời nhắn'}
         </div>

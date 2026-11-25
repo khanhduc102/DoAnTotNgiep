@@ -124,7 +124,7 @@ export default function CreatePostPage() {
             />
           )}
 
-          <SectionCard step={1} title="Nhà trọ" description="Chọn nhà trọ có sẵn hoặc tạo mới (địa chỉ, giá điện nước, phí dịch vụ).">
+          <SectionCard step={1} stepCount={3} title="Nhà trọ" description="Chọn nhà trọ có sẵn hoặc tạo mới (địa chỉ, giá điện nước, phí dịch vụ).">
             <Form.Item
               name="propertyId"
               label="Nhà trọ"
@@ -145,7 +145,7 @@ export default function CreatePostPage() {
             </Form.Item>
           </SectionCard>
 
-          <SectionCard step={2} title="Phòng" description="Nhập phòng mới, hoặc chọn phòng còn trống đã có trong nhà trọ.">
+          <SectionCard step={2} stepCount={3} title="Phòng" description="Nhập phòng mới, hoặc chọn phòng còn trống đã có trong nhà trọ.">
             <Form.Item name="roomMode" label="Loại phòng">
               <Radio.Group optionType="button" className="dh-segmented" disabled={roomLocked}>
                 <Radio.Button value="new">Phòng mới</Radio.Button>
@@ -175,7 +175,7 @@ export default function CreatePostPage() {
             )}
           </SectionCard>
 
-          <SectionCard step={3} title="Nội dung tin" description="Tiêu đề rõ ràng giúp người thuê tìm thấy phòng nhanh hơn.">
+          <SectionCard step={3} stepCount={3} title="Nội dung tin" description="Tiêu đề rõ ràng giúp người thuê tìm thấy phòng nhanh hơn.">
             <Form.Item
               name="title"
               label="Tiêu đề"

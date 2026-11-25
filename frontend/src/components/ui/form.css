@@ -290,17 +290,14 @@ body .dh-role-choice .ant-radio-button-input:focus-visible {
   gap: var(--dh-space-lg);
 }
 
+/* Số bước của form nhiều phần: một dòng chữ nhỏ màu chủ đạo trên tiêu đề ("Bước 1/3"), không vòng tròn */
 .dh-section__step {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  color: var(--dh-color-text-on-primary);
-  background: var(--dh-color-primary);
-  font-weight: 700;
+  display: block;
+  margin-bottom: 2px;
+  color: var(--dh-color-primary);
+  font-size: var(--dh-font-size-small);
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .dh-section__heading {

@@ -259,7 +259,19 @@ Kiểm bằng tài khoản người thuê và chủ trọ có sẵn (chỉ xem, 
 | 129 | Tổng quan, Thống kê, Phòng của tôi (chủ trọ); Tổng quan, Thống kê (quản trị) | 1440px, 390px | 4 số liệu nằm chung một dải, ngăn bằng đường kẻ mảnh, không còn ô icon; số còn nợ / đang chờ tô màu trạng thái; không tràn ngang | ✅ |
 | 130 | Tổng quan chủ trọ | 1440px | Biểu đồ doanh thu bên trái, khối "Cần làm" bên phải: yêu cầu thuê đang chờ (nút "Duyệt yêu cầu" sang Yêu cầu thuê, tab Chờ duyệt) và hóa đơn chưa thu (nút "Ghi nhận đã thu" sang danh sách hóa đơn chưa thu); không có việc thì ghi rõ | ✅ |
 
-**Tổng: 130/130 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 25/11/2026 — Làm lại giao diện các trang chủ trọ
+
+| # | Trang | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 131 | Tin đăng của tôi | 1440, 768, 390px | Ảnh phòng lớn hơn; dải số Giá thuê / Diện tích / Phòng; tin bị từ chối hiện lý do dạng trích dẫn viền trái; nút trống "Đăng tin" | ✅ |
+| 132 | Yêu cầu thuê (chủ trọ) | 1440, 768, 390px | Dòng người thuê (tên, gọi điện, email) ngay dưới tiêu đề; dải số Giá thuê / Diện tích / Muốn vào ở; lời nhắn có nhãn; phản hồi ghi "Phản hồi của bạn"; nút "Từ chối" và "Duyệt yêu cầu" | ✅ |
+| 133 | Điện nước & hóa đơn, tab Lập hóa đơn | 1440, 768, 390px | Tiêu đề là phòng và nhà trọ; người thuê bấm gọi được; dải số Giá thuê / Hóa đơn gần nhất / Chỉ số gần nhất; nút "Sửa hóa đơn" | ✅ |
+| 134 | Điện nước & hóa đơn, tab Danh sách | 1440, 390px | Tổng / Đã thu / Chưa thu nằm chung một dải (Chưa thu chỉ tô màu khi lớn hơn 0); nút "Ghi nhận đã thu"; thẻ điện thoại hiện số tiền to ngay dưới tiêu đề | ✅ |
+| 135 | Phòng của tôi | 1440, 768, 390px | Thẻ phòng có dải số Giá thuê / Diện tích / Người thuê; nút "Xem tin", "Quản lý tin" | ✅ |
+| 136 | Đăng tin cho thuê | 1440, 390px | Số bước là dòng chữ "Bước 1/3" trên tiêu đề, không vòng tròn; form rộng tối đa 880px | ✅ |
+| 137 | Yêu cầu thuê của tôi (người thuê), Duyệt tin đăng (quản trị) | 768, 390px | Thẻ dùng chung hiển thị đúng: trang người thuê giữ bố cục cũ; trang quản trị có dải số mới; không tràn ngang, ảnh hiện đủ | ✅ |
+
+**Tổng: 137/137 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.

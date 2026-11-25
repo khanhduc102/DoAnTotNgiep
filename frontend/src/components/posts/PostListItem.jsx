@@ -1,4 +1,4 @@
-import { Alert, Button, Select } from 'antd'
+import { Button, Select } from 'antd'
 import { Pencil, Trash2 } from 'lucide-react'
 import { ROOM_STATUSES } from '../../config/statuses'
 import { useCompactSize } from '../../hooks/useResponsive'
@@ -41,7 +41,10 @@ export default function PostListItem({ post, onEdit, onDelete, onRoomStatusChang
       }
     >
       {rejected && (
-        <Alert type="error" showIcon style={{ marginTop: 8 }} title={`Lý do từ chối: ${post.rejectReason || 'Không ghi lý do'}`} />
+        <div className="dh-reply dh-reply--danger">
+          <span className="dh-reply__label">Lý do Admin từ chối</span>
+          {post.rejectReason || 'Không ghi lý do'}
+        </div>
       )}
     </PostSummaryCard>
   )
