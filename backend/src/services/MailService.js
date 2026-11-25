@@ -1,6 +1,6 @@
 const nodemailer = require('nodemailer');
 
-// Gửi email (UC-17 Quên mật khẩu). Chọn cách gửi theo biến môi trường:
+// Gửi email (UC-17 Quên mật khẩu, UC-22 báo đổi mật khẩu). Chọn cách gửi theo biến môi trường:
 //  - SMTP_HOST có giá trị: gửi thật qua SMTP (vd Gmail: smtp.gmail.com, cổng 465, SMTP_PASS là App Password)
 //  - MAIL_TRANSPORT=memory: không gửi, giữ thư trong bộ nhớ (bộ kiểm thử đọc this.outbox)
 //  - còn lại (chưa cấu hình SMTP): không gửi, in nội dung chính ra log server để vẫn thử được khi phát triển
@@ -72,6 +72,35 @@ class MailService {
       logLine: `Liên kết đặt lại mật khẩu: ${link}`,
     });
   }
+
+  // UC-22: thư báo mật khẩu vừa được đổi; nếu không phải chủ tài khoản đổi thì dùng Quên mật khẩu ngay
+  async sendPasswordChanged(user, forgotLink, at = new Date()) {
+    const when = formatVietnamTime(at);
+    const text = [
+      `Xin chào ${user.fullName},`,
+      '',
+      `Mật khẩu tài khoản DUCHOME của bạn vừa được đổi lúc ${when}. Các thiết bị khác đã được đăng xuất.`,
+      '',
+      'Nếu không phải bạn đổi, hãy đặt lại mật khẩu ngay tại:',
+      forgotLink,
+    ].join('\n');
+    const html = `
+      <p>Xin chào <strong>${escapeHtml(user.fullName)}</strong>,</p>
+      <p>Mật khẩu tài khoản <strong>DUCHOME</strong> của bạn vừa được đổi lúc ${escapeHtml(when)}. Các thiết bị khác đã được đăng xuất.</p>
+      <p>Nếu không phải bạn đổi, hãy <a href="${forgotLink}">đặt lại mật khẩu ngay</a>.</p>`;
+    await this.send({
+      to: user.email,
+      subject: 'DUCHOME - Mật khẩu đã được đổi',
+      text,
+      html,
+      logLine: `Báo đổi mật khẩu lúc ${when}`,
+    });
+  }
+}
+
+// Giờ Việt Nam cho nội dung thư (máy chủ có thể chạy ở múi giờ khác)
+function formatVietnamTime(date) {
+  return date.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' });
 }
 
 function escapeHtml(value) {

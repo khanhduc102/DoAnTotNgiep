@@ -1,6 +1,7 @@
 import { Alert, Avatar, Button, Form, Input, Upload } from 'antd'
-import { CalendarDays, Camera, Mail, Phone } from 'lucide-react'
+import { CalendarDays, Camera, KeyRound, Mail, Phone } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import ChangePasswordModal from '../components/auth/ChangePasswordModal'
 import PageState from '../components/common/PageState'
 import StatusTag from '../components/common/StatusTag'
 import Icon from '../components/ui/Icon'
@@ -52,6 +53,7 @@ export default function ProfilePage() {
   const [avatarError, setAvatarError] = useState(null)
   const [saving, setSaving] = useState(false)
   const [result, setResult] = useState(null)
+  const [passwordOpen, setPasswordOpen] = useState(false)
   const watchedName = Form.useWatch('fullName', form)
   const watchedPhone = Form.useWatch('phone', form)
 
@@ -217,6 +219,15 @@ export default function ProfilePage() {
                   </div>
                 )}
               </dl>
+              <div className="dh-profile-security">
+                <div>
+                  <h3 className="dh-profile-security__title">Mật khẩu</h3>
+                  <p className="dh-profile-security__note">Đổi xong, các thiết bị khác sẽ phải đăng nhập lại.</p>
+                </div>
+                <Button icon={<Icon as={KeyRound} size={18} />} onClick={() => setPasswordOpen(true)}>
+                  Đổi mật khẩu
+                </Button>
+              </div>
             </SectionCard>
           </div>
 
@@ -266,6 +277,7 @@ export default function ProfilePage() {
           </SectionCard>
         </div>
       </Form>
+      {passwordOpen && <ChangePasswordModal onClose={() => setPasswordOpen(false)} />}
     </div>
   )
 }

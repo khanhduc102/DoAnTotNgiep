@@ -710,6 +710,36 @@ body .dh-role-choice .ant-radio-button-input:focus-visible {
   overflow-wrap: anywhere;
 }
 
+/* Dòng Mật khẩu trong khối Tài khoản (UC-22): chữ bên trái, nút bên phải; điện thoại nút xuống dưới, rộng hết */
+.dh-profile-security {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dh-space-md) var(--dh-space-lg);
+  margin-top: var(--dh-space-lg);
+  padding-top: var(--dh-space-lg);
+  border-top: 1px solid var(--dh-color-border);
+}
+
+.dh-profile-security__title {
+  margin: 0;
+  font-size: var(--dh-font-size-body);
+  font-weight: 600;
+}
+
+.dh-profile-security__note {
+  margin: 2px 0 0;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+@media (max-width: 575px) {
+  .dh-profile-security > .ant-btn {
+    width: 100%;
+  }
+}
+
 .dh-profile-account__note.dh-profile-account__note {
   color: var(--dh-color-text-secondary);
   font-size: var(--dh-font-size-small);

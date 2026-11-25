@@ -15,6 +15,7 @@ const ENDPOINTS = [
   // UC-17: quên mật khẩu (công khai)
   { uc: 'UC-17', method: 'POST', path: '/auth/forgot-password', access: 'PUBLIC' },
   { uc: 'UC-17', method: 'POST', path: '/auth/reset-password', access: 'PUBLIC' },
+  { uc: 'UC-22', method: 'POST', path: '/auth/change-password', access: 'AUTH' },
   // UC-10: hồ sơ cá nhân
   { uc: 'UC-10', method: 'GET', path: '/users/me', access: 'AUTH' },
   { uc: 'UC-10', method: 'PUT', path: '/users/me', access: 'AUTH' },

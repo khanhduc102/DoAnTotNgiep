@@ -15,6 +15,11 @@ export function forgotPassword(email) {
   return request('/auth/forgot-password', { method: 'POST', body: { email } })
 }
 
+// UC-22: đổi mật khẩu khi đã đăng nhập -> { token, user } (phiên mới; các phiên cũ bị đăng xuất)
+export function changePassword(currentPassword, newPassword) {
+  return request('/auth/change-password', { method: 'POST', body: { currentPassword, newPassword } })
+}
+
 // UC-17: đặt mật khẩu mới bằng token trong liên kết -> { message }
 export function resetPassword(token, password) {
   return request('/auth/reset-password', { method: 'POST', body: { token, password } })

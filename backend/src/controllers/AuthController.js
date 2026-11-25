@@ -1,6 +1,6 @@
 const authService = require('../services/AuthService');
 
-// Nhận request đăng ký, đăng nhập, quên mật khẩu (sơ đồ lớp UC-01, UC-02, UC-17)
+// Nhận request đăng ký, đăng nhập, quên mật khẩu, đổi mật khẩu (sơ đồ lớp UC-01, UC-02, UC-17; UC-22 bổ sung)
 class AuthController {
   constructor(service) {
     this.authService = service;
@@ -28,6 +28,12 @@ class AuthController {
   async resetPassword(req, res) {
     const message = await this.authService.resetPassword(req.body);
     res.json({ message, data: { message } });
+  }
+
+  // POST /api/auth/change-password { currentPassword, newPassword } - UC-22, trả phiên đăng nhập mới { token, user }
+  async changePassword(req, res) {
+    const result = await this.authService.changePassword(req.user.id, req.body);
+    res.json({ message: 'Đổi mật khẩu thành công', data: result });
   }
 
   // GET /api/auth/me - user đã được authenticate nạp từ DB

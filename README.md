@@ -173,6 +173,7 @@ Trên trang **Đăng nhập** hoặc **Đăng ký**, bấm **"Quên mật khẩu
 | `LOGIN_RATE_LIMIT` | | Số lần đăng nhập **sai** / 15 phút / (IP + email), mặc định 10 |
 | `REGISTER_RATE_LIMIT` | | Số lần đăng ký / giờ / IP, mặc định 20 |
 | `FORGOT_PASSWORD_RATE_LIMIT` | | Số lần yêu cầu quên mật khẩu / giờ / (IP + email), mặc định 5 |
+| `CHANGE_PASSWORD_RATE_LIMIT` | | Số lần nhập **sai** mật khẩu hiện tại khi đổi mật khẩu / 15 phút / tài khoản (UC-22), mặc định 5 |
 | `REVIEW_RATE_LIMIT` | | Số lần gửi / sửa bình luận / giờ / tài khoản (UC-21), mặc định 30 |
 | `TRUST_PROXY` | | Số reverse proxy đứng trước server (nginx: `1`), để lấy đúng IP |
 | `UPLOAD_DIR` | | Thư mục lưu ảnh (mặc định `backend/uploads`) |

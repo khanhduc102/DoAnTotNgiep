@@ -52,4 +52,17 @@ const reviewLimiter = rateLimit({
   message: { message: 'Bạn gửi bình luận quá nhiều, vui lòng thử lại sau' },
 });
 
-module.exports = { loginLimiter, registerLimiter, forgotPasswordLimiter, reviewLimiter };
+// Đổi mật khẩu (UC-22): tối đa CHANGE_PASSWORD_RATE_LIMIT lần SAI trong 15 phút cho mỗi tài khoản (mặc định 5),
+// chống dò mật khẩu hiện tại khi ai đó cầm được máy đang đăng nhập. Đổi thành công không bị tính.
+// Đặt sau authenticate để tính theo người dùng.
+const changePasswordLimiter = rateLimit({
+  windowMs: FIFTEEN_MINUTES,
+  limit: limitFromEnv('CHANGE_PASSWORD_RATE_LIMIT', 5),
+  skipSuccessfulRequests: true,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => `user-${req.user.id}`,
+  message: { message: 'Bạn nhập sai mật khẩu quá nhiều lần, vui lòng thử lại sau 15 phút' },
+});
+
+module.exports = { loginLimiter, registerLimiter, forgotPasswordLimiter, reviewLimiter, changePasswordLimiter };

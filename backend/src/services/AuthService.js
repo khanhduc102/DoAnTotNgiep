@@ -15,7 +15,7 @@ const RESET_TOKEN_MINUTES = 15;
 const RESET_PURPOSE = 'password-reset';
 const INVALID_RESET_LINK = 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn';
 
-// Nghiệp vụ đăng ký, đăng nhập, quên mật khẩu (sơ đồ lớp UC-01, UC-02, UC-17)
+// Nghiệp vụ đăng ký, đăng nhập, quên mật khẩu, đổi mật khẩu (sơ đồ lớp UC-01, UC-02, UC-17; UC-22 bổ sung)
 class AuthService {
   constructor(userRepo, mailer) {
     this.userRepository = userRepo;
@@ -164,6 +164,54 @@ class AuthService {
     const updated = await this.userRepository.updatePassword(user.id, user.password, await this.hashPassword(password));
     if (updated === 0) throw invalid();
     return 'Đổi mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.';
+  }
+
+  // ---- UC-22 Đổi mật khẩu (đã đăng nhập) ----
+
+  // Kiểm tra dữ liệu đầu vào: mật khẩu hiện tại bắt buộc, mật khẩu mới đủ độ dài (cùng quy tắc khi đăng ký)
+  validateChangePassword(data) {
+    const { currentPassword, newPassword } = data;
+    const errors = {};
+    if (typeof currentPassword !== 'string' || !currentPassword) errors.currentPassword = 'Vui lòng nhập mật khẩu hiện tại';
+    if (typeof newPassword !== 'string' || newPassword.length < PASSWORD_MIN_LENGTH) {
+      errors.newPassword = `Mật khẩu mới phải có ít nhất ${PASSWORD_MIN_LENGTH} ký tự`;
+    }
+    const messages = Object.values(errors);
+    if (messages.length > 0) throw new AppError(400, messages[0], errors);
+    return true;
+  }
+
+  // Sai mật khẩu hiện tại trả 400 (không phải 401) để client không hiểu nhầm là hết phiên đăng nhập.
+  // Đổi xong mọi phiên cũ (thiết bị khác) bị đăng xuất vì dấu vân tay mật khẩu đổi; trả token mới để
+  // phiên đang dùng vẫn đăng nhập. Gửi thư báo đổi mật khẩu; lỗi gửi thư chỉ ghi log.
+  async changePassword(userId, data) {
+    const body = data || {};
+    this.validateChangePassword(body);
+    const { currentPassword, newPassword } = body;
+
+    const user = await this.userRepository.findById(userId);
+    if (!user) throw new AppError(401, 'Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại');
+    if (!(await this.verifyPassword(currentPassword, user.password))) {
+      throw new AppError(400, 'Mật khẩu hiện tại không đúng', { currentPassword: 'Mật khẩu hiện tại không đúng' });
+    }
+    if (newPassword === currentPassword) {
+      throw new AppError(400, 'Mật khẩu mới phải khác mật khẩu hiện tại', {
+        newPassword: 'Mật khẩu mới phải khác mật khẩu hiện tại',
+      });
+    }
+
+    const newHash = await this.hashPassword(newPassword);
+    // Chỉ đổi khi mật khẩu chưa bị đổi ở nơi khác trong lúc này (cập nhật có điều kiện)
+    const updated = await this.userRepository.updatePassword(user.id, user.password, newHash);
+    if (updated === 0) throw new AppError(409, 'Mật khẩu vừa được đổi ở nơi khác, vui lòng tải lại trang và thử lại');
+
+    const changed = { ...user, password: newHash };
+    try {
+      await this.mailService.sendPasswordChanged(changed, `${this.appUrl()}/forgot-password`);
+    } catch (err) {
+      console.error(`[Mail] Gửi thư báo đổi mật khẩu thất bại: ${err.name} ${err.code ?? ''}`);
+    }
+    return { token: this.generateToken(changed), user: toPublicUser(changed) };
   }
 }
 

@@ -1,9 +1,10 @@
-// Kiểm thử bảo mật cơ bản: header bảo mật (helmet), giới hạn số lần đăng nhập sai / đăng ký,
+// Kiểm thử bảo mật cơ bản: header bảo mật (helmet), giới hạn số lần đăng nhập sai / đăng ký / đổi mật khẩu sai,
 // kiểm tra biến môi trường khi chạy production.
 // File này đặt ngưỡng thấp TRƯỚC khi nạp app (Jest nạp lại module riêng cho từng file).
 process.env.LOGIN_RATE_LIMIT = '3';
 process.env.REGISTER_RATE_LIMIT = '2';
 process.env.FORGOT_PASSWORD_RATE_LIMIT = '2';
+process.env.CHANGE_PASSWORD_RATE_LIMIT = '2';
 
 const assert = require('node:assert/strict');
 const request = require('supertest');
@@ -89,6 +90,24 @@ describe('Giới hạn quên mật khẩu (ngưỡng thử nghiệm: 2 lần / I
     assert.equal(blocked.status, 429);
     assert.match(blocked.body.message, /đặt lại mật khẩu quá nhiều lần/);
     assert.equal((await forgot(`khac${TEST_DOMAIN}`)).status, 200);
+  });
+});
+
+describe('Giới hạn đổi mật khẩu (ngưỡng thử nghiệm: 2 lần nhập sai / tài khoản)', () => {
+  it('2 lần sai mật khẩu hiện tại -> 400; lần thứ 3 -> 429 kèm thông báo, kể cả khi nhập đúng', async () => {
+    const token = (await login(`khac${TEST_DOMAIN}`, PASSWORD)).body.data.token;
+    const change = (currentPassword) =>
+      request(app)
+        .post('/api/auth/change-password')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ currentPassword, newPassword: 'matkhau-moi-456' });
+    assert.equal((await change('sai-1')).status, 400);
+    assert.equal((await change('sai-2')).status, 400);
+    const blocked = await change(PASSWORD);
+    assert.equal(blocked.status, 429);
+    assert.match(blocked.body.message, /sai mật khẩu quá nhiều lần/);
+    // Mật khẩu không đổi
+    assert.equal((await login(`khac${TEST_DOMAIN}`, PASSWORD)).status, 200);
   });
 });
 

@@ -292,7 +292,18 @@ Kiểm bằng tài khoản người thuê và chủ trọ có sẵn (chỉ xem, 
 | 147 | Hồ sơ cá nhân (quản trị) | 1440, 390px | Câu mô tả về mục người duyệt; khối xem trước "Đã duyệt / Bởi …" | ✅ |
 | 148 | Hồ sơ cá nhân (3 vai trò) | 390px | Không tràn ngang, không nút nhỏ hơn 44px, ảnh không hỏng; nút đổi ảnh và nút lưu rộng hết bề ngang | ✅ |
 
-**Tổng: 148/148 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 25/11/2026 — Đổi mật khẩu (UC-22)
+
+Kiểm thử bằng tài khoản thử `@e2e.test.duchome.local` tạo riêng (đã xóa sau khi thử), không đổi mật khẩu tài khoản thật.
+
+| # | Trang | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 149 | Hồ sơ cá nhân, khối Tài khoản | 1440, 390px | Dòng "Mật khẩu" kèm câu "Đổi xong, các thiết bị khác sẽ phải đăng nhập lại." và nút "Đổi mật khẩu" (điện thoại: nút rộng hết bề ngang); không tràn ngang, không nút nhỏ hơn 44px | ✅ |
+| 150 | Hộp "Đổi mật khẩu" | Nhập sai mật khẩu hiện tại, bấm "Đổi mật khẩu" | Lỗi "Mật khẩu hiện tại không đúng" dưới đúng ô; vẫn đăng nhập (máy chủ trả 400, không phải 401) | ✅ |
+| 151 | Hộp "Đổi mật khẩu" | Nhập đúng, nhấn Enter ở ô cuối | Gửi được bằng Enter; hộp đóng, báo đã đổi; tải lại trang vẫn đăng nhập (token mới); log máy chủ ghi thư báo đổi mật khẩu, không chứa mật khẩu | ✅ |
+| 152 | Đăng nhập | Đăng xuất rồi đăng nhập bằng mật khẩu mới; hộp thoại ở 390px | Đăng nhập được; ở 390px hộp thoại vừa màn hình, hai nút Hủy / Đổi mật khẩu chia đôi bề ngang | ✅ |
+
+**Tổng: 152/152 bước đạt**, phủ đủ 22 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.

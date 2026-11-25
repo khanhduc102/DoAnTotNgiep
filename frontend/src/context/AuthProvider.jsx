@@ -58,6 +58,13 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async (data) => startSession(await authService.register(data)), [startSession])
 
+  // UC-22: đổi mật khẩu rồi thay token mới (token cũ hết hiệu lực vì mật khẩu đã đổi)
+  const changePassword = useCallback(
+    async (currentPassword, newPassword) =>
+      startSession(await authService.changePassword(currentPassword, newPassword)),
+    [startSession],
+  )
+
   const clearNotice = useCallback(() => setNotice(null), [])
 
   // Đồng bộ phiên giữa các tab: token nằm trong localStorage dùng chung cho mọi tab, nên khi tab khác đăng xuất
@@ -133,8 +140,8 @@ export function AuthProvider({ children }) {
   }
 
   const value = useMemo(
-    () => ({ user, token, notice, loggedOut, login, register, logout, clearNotice, updateUser: setUser }),
-    [user, token, notice, loggedOut, login, register, logout, clearNotice],
+    () => ({ user, token, notice, loggedOut, login, register, logout, clearNotice, changePassword, updateUser: setUser }),
+    [user, token, notice, loggedOut, login, register, logout, clearNotice, changePassword],
   )
 
   if (loading) {

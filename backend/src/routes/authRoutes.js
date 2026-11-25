@@ -1,7 +1,7 @@
 const express = require('express');
 const authController = require('../controllers/AuthController');
 const { authenticate, authorize } = require('../middlewares/authMiddleware');
-const { loginLimiter, registerLimiter, forgotPasswordLimiter } = require('../middlewares/rateLimit');
+const { loginLimiter, registerLimiter, forgotPasswordLimiter, changePasswordLimiter } = require('../middlewares/rateLimit');
 
 const router = express.Router();
 
@@ -12,6 +12,8 @@ router.post('/login', loginLimiter, (req, res) => authController.login(req, res)
 router.post('/forgot-password', forgotPasswordLimiter, (req, res) => authController.forgotPassword(req, res));
 router.post('/reset-password', (req, res) => authController.resetPassword(req, res));
 router.get('/me', authenticate, (req, res) => authController.getMe(req, res));
+// UC-22: đổi mật khẩu khi đã đăng nhập; giới hạn số lần nhập sai mật khẩu hiện tại theo tài khoản
+router.post('/change-password', authenticate, changePasswordLimiter, (req, res) => authController.changePassword(req, res));
 // Route kiểm thử phân quyền, cân nhắc gỡ trước khi bảo vệ
 router.get('/admin-ping', authenticate, authorize('ADMIN'), (req, res) => authController.adminPing(req, res));
 
