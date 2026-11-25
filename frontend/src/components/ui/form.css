@@ -471,52 +471,112 @@ body .dh-role-choice .ant-radio-button-input:focus-visible {
   font-size: var(--dh-font-size-small);
 }
 
-/* ---- Hồ sơ: ảnh đại diện ---- */
-.dh-avatar-field {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--dh-space-lg);
+
+/* ---- Hồ sơ cá nhân (dùng chung 3 vai trò) ---- */
+.dh-profile {
+  max-width: 1040px;
 }
 
 .dh-avatar--lg.ant-avatar {
   font-size: var(--dh-font-size-h1);
 }
 
-.dh-avatar-field__meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--dh-space-xs);
-  color: var(--dh-color-text-secondary);
-  font-size: var(--dh-font-size-small);
-}
-
-.dh-readonly-list {
+/* Dải nhận diện: điện thoại ảnh + tên một hàng, nút đổi ảnh xuống dưới; từ 768px nút đổi ảnh nằm bên phải */
+.dh-profile-id {
   display: grid;
-  gap: var(--dh-space-md);
-  margin: 0 0 var(--dh-space-xl);
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'avatar body'
+    'photo photo';
+  align-items: center;
+  gap: var(--dh-space-lg);
+  margin-bottom: var(--dh-space-lg);
+  padding: var(--dh-space-lg);
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius);
 }
 
-.dh-readonly-list dt {
-  color: var(--dh-color-text-secondary);
-  font-size: var(--dh-font-size-small);
+.dh-profile-id__avatar {
+  grid-area: avatar;
+  flex-shrink: 0;
 }
 
-.dh-readonly-list dd {
+.dh-profile-id__body {
+  grid-area: body;
+  min-width: 0;
+}
+
+.dh-profile-id__name {
   margin: 0;
-  font-weight: 500;
+  font-size: var(--dh-font-size-h2);
+  font-weight: 700;
+  line-height: var(--dh-line-height-heading);
   overflow-wrap: anywhere;
 }
 
-@media (min-width: 576px) {
-  .dh-readonly-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.dh-profile-id__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dh-space-xs) var(--dh-space-md);
+  margin: var(--dh-space-sm) 0 0;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-profile-id__since {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dh-profile-id__photo {
+  grid-area: photo;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--dh-space-xs);
+  min-width: 0;
+}
+
+.dh-profile-id__photo .ant-upload-wrapper,
+.dh-profile-id__photo .ant-upload,
+.dh-profile-id__photo .ant-btn {
+  width: 100%;
+}
+
+.dh-profile-id__hint {
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.dh-profile-id__photo .dh-field-error {
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .dh-profile-id {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'avatar body photo';
+    padding: var(--dh-space-lg) var(--dh-space-xl);
+  }
+
+  .dh-profile-id__photo {
+    align-items: flex-end;
+    max-width: 260px;
+    text-align: right;
+  }
+
+  .dh-profile-id__photo .ant-upload-wrapper,
+  .dh-profile-id__photo .ant-upload,
+  .dh-profile-id__photo .ant-btn {
+    width: auto;
   }
 }
 
-/* Hồ sơ cá nhân: điện thoại một cột; từ 992px ảnh đại diện bên trái (hẹp), thông tin tài khoản bên phải,
-   nút lưu dưới cột phải */
+/* Form bên trái, xem trước bên phải từ 992px */
 .dh-profile__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -525,20 +585,133 @@ body .dh-role-choice .ant-radio-button-input:focus-visible {
 }
 
 @media (min-width: 992px) {
-  .dh-profile {
-    max-width: 960px;
-  }
-
   .dh-profile__grid {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
   }
+}
 
-  .dh-profile__grid > :first-child {
-    grid-row: 1 / span 2;
-  }
+.dh-profile__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--dh-space-lg);
+}
 
-  .dh-profile__grid .dh-avatar-field {
-    flex-direction: column;
-    align-items: flex-start;
+@media (min-width: 576px) {
+  .dh-profile__fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.dh-profile__actions {
+  padding-top: var(--dh-space-md);
+  border-top: 1px solid var(--dh-color-border);
+}
+
+/* Xem trước: nền nhạt phẳng, chỉ để nhìn (không bấm được) */
+.dh-profile-preview {
+  max-width: 420px;
+  padding: var(--dh-space-md);
+  background: var(--dh-color-surface-muted);
+  border-radius: var(--dh-radius);
+}
+
+.dh-profile-preview--admin {
+  padding: 0;
+  background: none;
+}
+
+.dh-profile-preview--admin .dh-reply {
+  margin: 0;
+}
+
+.dh-profile-preview__person {
+  display: flex;
+  align-items: center;
+  gap: var(--dh-space-md);
+}
+
+.dh-profile-preview__name {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dh-profile-preview__role {
+  margin: 0;
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-profile-preview__call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dh-space-xs);
+  min-height: var(--dh-control-height);
+  margin: var(--dh-space-md) 0 0;
+  padding: 0 var(--dh-space-md);
+  font-weight: 500;
+  background: var(--dh-color-surface);
+  border: 1px solid var(--dh-color-border-strong);
+  border-radius: var(--dh-radius);
+}
+
+.dh-profile-preview__line {
+  display: flex;
+  align-items: center;
+  gap: var(--dh-space-xs);
+  margin: 0;
+  min-width: 0;
+}
+
+.dh-profile-preview__line + .dh-profile-preview__line {
+  margin-top: var(--dh-space-xs);
+}
+
+.dh-profile-preview__line .lucide {
+  flex-shrink: 0;
+  color: var(--dh-color-text-secondary);
+}
+
+.dh-profile-preview__email {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dh-profile__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-lg);
+  min-width: 0;
+}
+
+/* Thông tin tài khoản chỉ để xem: điện thoại một cột, từ 576px ba cột */
+.dh-profile-account {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dh-space-md) var(--dh-space-lg);
+  margin: 0;
+}
+
+@media (min-width: 576px) {
+  .dh-profile-account {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.dh-profile-account dt {
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+}
+
+.dh-profile-account dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.dh-profile-account__note.dh-profile-account__note {
+  color: var(--dh-color-text-secondary);
+  font-size: var(--dh-font-size-small);
+  font-weight: 400;
 }

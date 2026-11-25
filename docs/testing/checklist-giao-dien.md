@@ -282,7 +282,17 @@ Kiểm bằng tài khoản người thuê và chủ trọ có sẵn (chỉ xem, 
 | 142 | Quản lý tài khoản, Bình luận & đánh giá | 1440, 390px | Thẻ điện thoại: email và số điện thoại bấm được; bình luận có tiêu đề là tên người viết, nhãn vai trò, ngày và phòng, nội dung tách trên nền nhạt, câu được trả lời hiện dạng trích dẫn | ✅ |
 | 143 | Thống kê (quản trị) | 1440, 390px | Mô tả trong dải số ngắn gọn; câu "không phải doanh thu nền tảng" nằm dưới biểu đồ giao dịch; nút "Duyệt tin"; không tràn ngang, không nút nhỏ hơn 44px (trừ nút xóa ô tìm kiếm có sẵn của antd) | ✅ |
 
-**Tổng: 143/143 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 25/11/2026 — Làm lại trang hồ sơ cá nhân (3 vai trò)
+
+| # | Trang | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 144 | Hồ sơ cá nhân (chủ trọ) | 1440, 768, 390px | Dải đầu trang: ảnh đại diện, họ tên, nhãn vai trò, "Tham gia từ tháng …", nút "Thêm ảnh"/"Đổi ảnh"; form Họ tên / Số điện thoại; khối "Tài khoản" (email không đổi được, trạng thái, ngày tham gia); khối "Người thuê thấy bạn thế nào" giống mục Liên hệ chủ nhà | ✅ |
+| 145 | Hồ sơ cá nhân (chủ trọ) | Gõ họ tên mới, nhập số điện thoại sai (không bấm Lưu) | Khối xem trước đổi theo ngay khi gõ; ô số điện thoại báo lỗi; tải lại trang thì về giá trị cũ | ✅ |
+| 146 | Hồ sơ cá nhân (người thuê) | 1440, 390px | Câu mô tả và khối "Chủ trọ thấy bạn thế nào" (tên, số điện thoại, email như trong yêu cầu thuê) | ✅ |
+| 147 | Hồ sơ cá nhân (quản trị) | 1440, 390px | Câu mô tả về mục người duyệt; khối xem trước "Đã duyệt / Bởi …" | ✅ |
+| 148 | Hồ sơ cá nhân (3 vai trò) | 390px | Không tràn ngang, không nút nhỏ hơn 44px, ảnh không hỏng; nút đổi ảnh và nút lưu rộng hết bề ngang | ✅ |
+
+**Tổng: 148/148 bước đạt**, phủ đủ 21 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.
