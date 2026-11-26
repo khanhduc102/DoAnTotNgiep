@@ -338,7 +338,17 @@ Kiểm thử bằng tài khoản người thuê `@e2e.test.duchome.local`, đã 
 | 165 | Hồ sơ cá nhân, ảnh đại diện | Chọn ảnh PNG thật, bấm "Lưu thay đổi" | Lưu thành công, ảnh đại diện mới hiện đúng | ✅ |
 | 166 | Hồ sơ cá nhân (1024px và 390px) | Bỏ trống "Họ tên" rồi lưu; lưu khi máy chủ báo lỗi ô "Số điện thoại" (giả lập phản hồi 400); lưu thành công | Trang cuộn tới ô có lỗi kèm câu báo; lưu thành công thì cuộn tới thông báo "Cập nhật hồ sơ thành công" (trước: thông báo ở đầu trang, không thấy khi đang ở cuối trang); không tràn ngang | ✅ |
 
-**Tổng: 166/166 bước đạt**, phủ đủ 22 use case. Có 2 ghi chú (của đợt 17/11):
+## Bổ sung 26/11/2026 — Trang đăng nhập, đăng ký, quên / đặt lại mật khẩu: ảnh trái, form phải
+
+Mở khi chưa đăng nhập; đăng nhập thử bằng tài khoản người thuê `@e2e.test.duchome.local`, đã xóa sau khi thử.
+
+| # | Trang | Bước | Kết quả mong đợi | KQ |
+|---|---|---|---|---|
+| 167 | Đăng nhập, Đăng ký, Quên mật khẩu, Đặt lại mật khẩu (1440px và 1024px) | Mở từng trang | Ảnh ở nửa trái, phủ kín ô ảnh (trang Đăng ký: ảnh cao theo form); form ở nửa phải; mép trái và mép phải của nội dung đều nhau; không tràn ngang | ✅ |
+| 168 | 4 trang trên (390px) | Mở từng trang | Bố cục như trước: form ở trên, ảnh ở dưới; không tràn ngang | ✅ |
+| 169 | Đăng nhập (1440px) | Xem thứ tự các ô trong phần nội dung; nhập email, mật khẩu, nhấn Enter | Ô nhập đầu tiên của phần nội dung vẫn là ô Email trong form (thứ tự trong mã không đổi, chỉ đổi vị trí hiển thị); đăng nhập vào trang người thuê | ✅ |
+
+**Tổng: 169/169 bước đạt**, phủ đủ 22 use case. Có 2 ghi chú (của đợt 17/11):
 
 1. **Hiệu ứng đóng modal bị đứng trong Browser pane.**
    - Hiện tượng: sau khi đóng modal, lớp phủ trong suốt của modal (đang chạy hiệu ứng đóng) vẫn chặn click.
