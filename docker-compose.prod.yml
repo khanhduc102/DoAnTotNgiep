@@ -1,0 +1,36 @@
+# Bản chạy trên máy chủ thật (VPS), dùng CHỒNG lên docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# (hoặc đặt COMPOSE_FILE trong .env, xem .env.docker.example, rồi chỉ cần `docker compose up -d --build`)
+# Thêm Caddy đứng trước web: cổng 80/443, HTTPS tự động cho tên miền DOMAIN.
+# web không mở cổng 8080 ra ngoài nữa; MySQL và backend vẫn chỉ nằm trong mạng nội bộ của Docker.
+# Cần Docker Compose 2.24 trở lên (cú pháp !reset).
+services:
+  backend:
+    environment:
+      CLIENT_URL: https://${DOMAIN:?Thiếu DOMAIN trong .env (tên miền, vd duchome.vn)}
+      # Trước backend có 2 lớp chuyển tiếp: Caddy và nginx của web
+      TRUST_PROXY: 2
+
+  web:
+    ports: !reset []
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      DOMAIN: ${DOMAIN:?Thiếu DOMAIN trong .env (tên miền, vd duchome.vn)}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Chứng chỉ HTTPS: giữ lại khi chạy lại container (Let's Encrypt giới hạn số lần cấp)
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:

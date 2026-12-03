@@ -20,7 +20,7 @@ Hệ thống có 21 use case (UC-01 → UC-21; bổ sung sau: UC-17 Quên mật 
 8. [Cấu trúc thư mục](#8-cấu-trúc-thư-mục)
 9. [Build production](#9-build-production)
 10. [Bảo mật](#10-bảo-mật)
-11. [Triển khai đám mây (tham khảo)](#11-triển-khai-đám-mây-tham-khảo)
+11. [Triển khai lên máy chủ thuê (VPS)](#11-triển-khai-lên-máy-chủ-thuê-vps)
 12. [Xử lý sự cố](#12-xử-lý-sự-cố)
 
 ## 1. Công nghệ
@@ -322,7 +322,7 @@ duchome/
 ## 9. Build production
 
 - **Docker** (mục 2) là bản production hoàn chỉnh:
-  - Backend chạy `NODE_ENV=production`, sau nginx với `TRUST_PROXY=1`.
+  - Backend chạy `NODE_ENV=production`, sau nginx với `TRUST_PROXY=1` (bản máy chủ thêm Caddy nên là 2, xem mục 11).
   - Frontend là bản build tối ưu, phục vụ bằng nginx.
   - MySQL không mở cổng ra ngoài.
 - **Không dùng Docker:**
@@ -345,22 +345,103 @@ duchome/
 | Phân quyền | JWT + kiểm tra vai trò từng endpoint; tài khoản bị khóa bị chặn ngay | Ma trận phân quyền 44 endpoint |
 | Lỗi máy chủ | Chỉ trả "Lỗi máy chủ", không lộ stack hay câu lệnh SQL | — |
 
-## 11. Triển khai đám mây (tham khảo)
+## 11. Triển khai lên máy chủ thuê (VPS)
 
-Đồ án dùng bản Docker. Nếu cần một đường dẫn công khai, có thể dùng các gói miễn phí:
-- **MySQL:** Aiven for MySQL (gói free). Lấy chuỗi kết nối làm `DATABASE_URL`.
-- **Backend:** Render (Web Service, thư mục gốc `backend`):
-  - lệnh build: `npm ci && npx prisma generate`
-  - lệnh chạy: `npx prisma migrate deploy && node prisma/seed.js && node src/server.js`
-  - biến môi trường như mục 5, cộng thêm `NODE_ENV=production`, `TRUST_PROXY=1`
-- **Frontend:** Vercel hoặc Netlify (thư mục gốc `frontend`):
-  - build `npm run build`, thư mục xuất `dist`
-  - `VITE_API_URL=https://<backend>.onrender.com/api`
-  - cấu hình chuyển mọi đường dẫn về `index.html`
+Cho người thuê và chủ trọ dùng thật trên điện thoại, máy tính ở bất cứ đâu, qua `https://<tên-miền>`. Máy chủ chạy đúng bản Docker ở mục 2, thêm **Caddy** đứng trước để có HTTPS (tự xin và gia hạn chứng chỉ Let's Encrypt):
 
-Hạn chế của gói miễn phí:
-- Render ngủ sau 15 phút không dùng, lần gọi đầu chậm khoảng 50 giây.
-- **Ổ đĩa của Render bị xóa mỗi lần deploy, nên ảnh tải lên sẽ mất.** Muốn giữ ảnh phải dùng dịch vụ lưu trữ đám mây; hệ thống hiện chưa hỗ trợ.
+```
+Điện thoại / máy tính ──HTTPS──▶ caddy (cổng 80, 443) ──▶ web (nginx: React, /api, /uploads) ──▶ backend ──▶ db (MySQL)
+```
+
+| File | Vai trò |
+|---|---|
+| `docker-compose.prod.yml` | Chạy chồng lên `docker-compose.yml`: thêm Caddy, bỏ cổng 8080, đặt `TRUST_PROXY=2`, `CLIENT_URL=https://DOMAIN` |
+| `deploy/Caddyfile` | Tên miền, HTTPS, nén, header HSTS, chuyển tiếp vào `web` |
+| `deploy/backup.sh`, `deploy/restore.sh` | Sao lưu và khôi phục database + ảnh |
+
+Chỉ cổng 22 (SSH), 80, 443 mở ra Internet. MySQL, backend, nginx chỉ nằm trong mạng nội bộ của Docker.
+
+### 11.1. Chuẩn bị
+- **VPS:** Ubuntu 24.04, **ít nhất 2 GB RAM** (MySQL và bước build cần), 1–2 CPU, ổ khoảng 25 GB; nên đặt ở Việt Nam hoặc Singapore cho nhanh. Đăng nhập bằng SSH key thay cho mật khẩu nếu nhà cung cấp cho chọn.
+- **Tên miền:** tạo bản ghi **A** trỏ tên miền (vd `duchome.vn`, hoặc tên miền phụ `thue.duchome.vn`) về IP của VPS. Kiểm tra: `nslookup duchome.vn` trả đúng IP (có thể mất vài phút đến vài giờ).
+- Không cần cài Node.js hay MySQL trên VPS.
+
+### 11.2. Cài Docker và tường lửa (trên VPS)
+```bash
+ssh root@<IP-VPS>
+curl -fsSL https://get.docker.com | sh          # Docker Engine + Compose (cần Compose 2.24 trở lên)
+docker compose version
+ufw allow OpenSSH && ufw allow 80/tcp && ufw allow 443/tcp && ufw allow 443/udp
+ufw enable
+```
+
+### 11.3. Đưa code lên VPS
+Trên máy Windows của bạn, ở thư mục dự án (chỉ đóng gói các file đã commit, không lẫn `.env`, ảnh thử, `node_modules`):
+```powershell
+git archive --format=tar.gz -o duchome.tar.gz HEAD
+scp duchome.tar.gz root@<IP-VPS>:~
+```
+Trên VPS:
+```bash
+mkdir -p ~/duchome && tar -xzf ~/duchome.tar.gz -C ~/duchome && cd ~/duchome
+```
+
+### 11.4. Cấu hình `.env` (trên VPS)
+```bash
+cp .env.docker.example .env
+openssl rand -hex 48          # chép kết quả làm JWT_SECRET
+nano .env
+```
+Sửa trong `.env`:
+- `DOMAIN=duchome.vn` (tên miền ở 11.1, không ghi `https://`) và bỏ dấu `#` ở dòng `COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml` để mọi lệnh `docker compose` luôn chạy kèm Caddy.
+- `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`: mật khẩu dài, chỉ chữ, số, `-`, `_`.
+- `JWT_SECRET`: chuỗi vừa sinh.
+- `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`: tài khoản quản trị thật của bạn, mật khẩu mạnh. `SEED_OWNER_EMAIL`, `SEED_TENANT_EMAIL`, `SEED_DEMO_PASSWORD`: hai tài khoản demo (đặt mật khẩu mạnh, hoặc khóa chúng ở trang Admin sau khi chạy).
+- `SMTP_*`, `MAIL_FROM` (nên có): để người dùng tự đặt lại mật khẩu qua email (mục 5).
+
+`chmod 600 .env` để chỉ chủ máy đọc được.
+
+### 11.5. Chạy
+```bash
+docker compose up -d --build      # lần đầu mất vài phút (tải image, build)
+docker compose ps                  # db, backend, web, caddy đều "running"/"healthy"
+docker compose logs -f caddy       # thấy "certificate obtained successfully" là có HTTPS
+```
+Mở `https://<tên-miền>` trên điện thoại. Đăng nhập Admin, vào **Hồ sơ cá nhân → Đổi mật khẩu** nếu muốn đổi mật khẩu khác với `.env`. Người thuê, chủ trọ tự đăng ký tài khoản.
+
+Mỗi lần khởi động, backend tự áp migration và chạy seed (không tạo trùng). Database bắt đầu trống (chỉ có tài khoản seed và danh mục tiện nghi).
+
+### 11.6. Cập nhật phiên bản mới
+1. Sao lưu trước: `sh deploy/backup.sh` (11.7).
+2. Trên máy bạn: commit, tạo lại `duchome.tar.gz` và `scp` như 11.3.
+3. Trên VPS:
+   ```bash
+   cd ~/duchome && tar -xzf ~/duchome.tar.gz -C ~/duchome
+   docker compose up -d --build
+   ```
+   `.env`, database, ảnh và chứng chỉ được giữ nguyên (nằm trong `.env` và các volume Docker). File đã xóa khỏi code vẫn còn trên VPS nhưng không ảnh hưởng; muốn sạch hẳn thì giải nén vào thư mục mới rồi chép `.env` sang.
+
+### 11.7. Sao lưu và khôi phục
+| Việc | Lệnh (trên VPS, trong `~/duchome`) |
+|---|---|
+| Sao lưu ngay | `sh deploy/backup.sh` → `backups/duchome-<ngày>-<giờ>.tar.gz` (database + ảnh), giữ 14 bản mới nhất |
+| Sao lưu tự động 2h30 mỗi đêm | `crontab -e`, thêm dòng `30 2 * * * cd ~/duchome && sh deploy/backup.sh >> backups/backup.log 2>&1` |
+| Chép bản sao lưu về máy bạn | Trên máy bạn: `scp root@<IP-VPS>:~/duchome/backups/duchome-<ngày>-<giờ>.tar.gz .` |
+| Khôi phục (**ghi đè** dữ liệu hiện tại) | `sh deploy/restore.sh backups/duchome-<ngày>-<giờ>.tar.gz`, gõ `dong-y` khi được hỏi |
+
+Bản sao lưu chứa dữ liệu người dùng: không chia sẻ, nên giữ thêm một bản ngoài VPS (phòng khi mất VPS).
+
+### 11.8. Sự cố thường gặp khi triển khai
+| Hiện tượng | Cách xử lý |
+|---|---|
+| `docker compose up` báo `Thiếu DOMAIN…` | Chưa điền `DOMAIN` trong `.env` (11.4) |
+| Báo lỗi ở dòng `ports: !reset []` | Docker Compose cũ: cài lại Docker theo 11.2 (cần Compose 2.24 trở lên) |
+| Log caddy báo không lấy được chứng chỉ | Tên miền chưa trỏ đúng IP (`nslookup`), hoặc cổng 80/443 chưa mở (`ufw status`, tường lửa của nhà cung cấp VPS) |
+| Trang báo 502 ngay sau khi chạy | Backend còn đang áp migration, seed: chờ vài chục giây, xem `docker compose logs backend` |
+| Build bị dừng giữa chừng, `Killed` | VPS thiếu RAM: thêm swap 2 GB (`fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile`) rồi chạy lại |
+| Quên mật khẩu không gửi được thư | Chưa cấu hình `SMTP_*`: liên kết nằm trong `docker compose logs backend` |
+
+> **Gói miễn phí (không khuyên dùng):** có thể ghép Aiven (MySQL) + Render (backend) + Vercel (frontend, `VITE_API_URL=https://<backend>.onrender.com/api`), nhưng Render ngủ sau 15 phút không dùng (lần gọi đầu chậm khoảng 50 giây) và **xóa ảnh tải lên mỗi lần deploy**.
 
 ## 12. Xử lý sự cố
 

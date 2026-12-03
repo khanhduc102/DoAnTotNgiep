@@ -9,6 +9,7 @@ node_modules/
 dist/
 backend/uploads/
 backend/uploads-test/
+backups/
 *.log
 
 # Editor / hệ điều hành

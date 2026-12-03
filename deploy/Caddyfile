@@ -1,0 +1,13 @@
+# Caddy cho bản chạy trên máy chủ thật (docker-compose.prod.yml): nhận HTTPS ở tên miền DOMAIN,
+# tự xin và gia hạn chứng chỉ Let's Encrypt, chuyển tiếp mọi request vào service web (nginx).
+# DOMAIN=localhost (chạy thử trên máy): Caddy tự cấp chứng chỉ nội bộ, trình duyệt sẽ cảnh báo, bình thường.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Bắt trình duyệt luôn dùng HTTPS cho tên miền này trong 1 năm
+	header Strict-Transport-Security "max-age=31536000"
+
+	# Caddy không tin X-Forwarded-For do người dùng tự gửi: ghi lại đúng IP người dùng cho nginx và backend
+	# (backend đặt TRUST_PROXY=2: Caddy + nginx)
+	reverse_proxy web:80
+}
