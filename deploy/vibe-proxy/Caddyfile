@@ -1,0 +1,15 @@
+# Trạm chuyển tiếp chạy trên ZCloudViet Vibe Hosting (app "web", tên miền duchome.zcloudviet.xyz).
+# Vibe lo HTTPS cho tên miền của nó; Caddy ở đây chỉ nghe cổng PORT và chuyển mọi yêu cầu sang VPS.
+# UPSTREAM: tên miền HTTPS của VPS (vd 180.93.120.3.sslip.io), đặt bằng biến môi trường trên Vibe.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:{$PORT:3000} {
+	reverse_proxy https://{$UPSTREAM} {
+		# Caddy trên VPS chỉ phục vụ đúng tên miền DOMAIN của nó
+		header_up Host {$UPSTREAM}
+	}
+}

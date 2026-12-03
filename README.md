@@ -358,12 +358,13 @@ Cho người thuê và chủ trọ dùng thật trên điện thoại, máy tín
 | `docker-compose.prod.yml` | Chạy chồng lên `docker-compose.yml`: thêm Caddy, bỏ cổng 8080, đặt `TRUST_PROXY=2`, `CLIENT_URL=https://DOMAIN` |
 | `deploy/Caddyfile` | Tên miền, HTTPS, nén, header HSTS, chuyển tiếp vào `web` |
 | `deploy/backup.sh`, `deploy/restore.sh` | Sao lưu và khôi phục database + ảnh |
+| `deploy/vibe-proxy/` | Trạm chuyển tiếp chạy trên ZCloudViet Vibe Hosting khi dùng tên miền của họ (11.9) |
 
 Chỉ cổng 22 (SSH), 80, 443 mở ra Internet. MySQL, backend, nginx chỉ nằm trong mạng nội bộ của Docker.
 
 ### 11.1. Chuẩn bị
 - **VPS:** Ubuntu 24.04, **ít nhất 2 GB RAM** (MySQL và bước build cần), 1–2 CPU, ổ khoảng 25 GB; nên đặt ở Việt Nam hoặc Singapore cho nhanh. Đăng nhập bằng SSH key thay cho mật khẩu nếu nhà cung cấp cho chọn.
-- **Tên miền:** tạo bản ghi **A** trỏ tên miền (vd `duchome.vn`, hoặc tên miền phụ `thue.duchome.vn`) về IP của VPS. Kiểm tra: `nslookup duchome.vn` trả đúng IP (có thể mất vài phút đến vài giờ).
+- **Tên miền:** tạo bản ghi **A** trỏ tên miền (vd `duchome.vn`, hoặc tên miền phụ `thue.duchome.vn`) về IP của VPS. Kiểm tra: `nslookup duchome.vn` trả đúng IP (có thể mất vài phút đến vài giờ). Chưa có tên miền: dùng tạm `<IP-VPS>.sslip.io` (tự trỏ về IP đó, không cần cấu hình DNS, Caddy vẫn lấy được HTTPS); chỉ có tên miền do nhà cung cấp hosting quản lý (không tạo được bản ghi A): xem 11.9.
 - Không cần cài Node.js hay MySQL trên VPS.
 
 ### 11.2. Cài Docker và tường lửa (trên VPS)
@@ -440,6 +441,26 @@ Bản sao lưu chứa dữ liệu người dùng: không chia sẻ, nên giữ t
 | Trang báo 502 ngay sau khi chạy | Backend còn đang áp migration, seed: chờ vài chục giây, xem `docker compose logs backend` |
 | Build bị dừng giữa chừng, `Killed` | VPS thiếu RAM: thêm swap 2 GB (`fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile`) rồi chạy lại |
 | Quên mật khẩu không gửi được thư | Chưa cấu hình `SMTP_*`: liên kết nằm trong `docker compose logs backend` |
+
+### 11.9. Dùng tên miền của ZCloudViet Vibe Hosting (`duchome.zcloudviet.xyz`)
+Tên miền `*.zcloudviet.xyz` do ZCloudViet quản lý và chỉ trỏ vào hạ tầng Vibe Hosting của họ, không tạo được bản ghi A về VPS. Gói Vibe Starter (512 MB RAM, không có database) cũng không chạy được cả hệ thống. Cách dùng: app `web` trên Vibe chỉ làm **trạm chuyển tiếp** sang VPS, mọi dữ liệu vẫn nằm trên VPS:
+```
+Điện thoại ──HTTPS──▶ duchome.zcloudviet.xyz (Vibe: deploy/vibe-proxy) ──HTTPS──▶ <IP-VPS>.sslip.io (VPS: caddy → web → backend → db)
+```
+1. **VPS:** chạy như 11.4–11.5 với `DOMAIN=<IP-VPS>.sslip.io`, thêm vào `.env`:
+   ```
+   SITE_URL=https://duchome.zcloudviet.xyz,https://<IP-VPS>.sslip.io
+   REGISTER_RATE_LIMIT=60
+   ```
+   rồi `docker compose up -d`. `SITE_URL` (địa chỉ đầu) dùng cho liên kết trong email quên mật khẩu. `REGISTER_RATE_LIMIT` nâng lên vì người vào qua Vibe đều mang IP của máy Vibe, giới hạn đăng ký theo IP thành giới hạn chung (giới hạn đăng nhập, quên mật khẩu vẫn tính theo từng email).
+2. **Vibe** (trang dự án, hoặc công cụ MCP `zcloudviet`): app `web` đặt kiểu build `dockerfile`, biến `UPSTREAM=<IP-VPS>.sslip.io`, tải lên **chỉ** 2 file trong `deploy/vibe-proxy/` (Dockerfile, Caddyfile):
+   ```powershell
+   tar.exe -a -cf "$env:TEMP\zcv-proxy.zip" -C deploy\vibe-proxy Dockerfile Caddyfile
+   ```
+   Đổi IP VPS sau này: chỉ sửa `UPSTREAM` rồi redeploy app `web`. Cập nhật DUCHOME vẫn làm trên VPS (11.6), không cần deploy lại Vibe.
+3. Kiểm tra: `https://duchome.zcloudviet.xyz/api/health` trả `{"data":{"server":"ok","db":"ok"}}`. Trang báo 502: website trên VPS chưa chạy (xem log app `web` trên Vibe: `connection refused`) hoặc `UPSTREAM` sai.
+
+Lưu ý: chậm hơn một chút vì đi qua thêm một trạm; gói Vibe hết hạn thì `duchome.zcloudviet.xyz` ngừng chạy nhưng `https://<IP-VPS>.sslip.io` vẫn dùng được.
 
 > **Gói miễn phí (không khuyên dùng):** có thể ghép Aiven (MySQL) + Render (backend) + Vercel (frontend, `VITE_API_URL=https://<backend>.onrender.com/api`), nhưng Render ngủ sau 15 phút không dùng (lần gọi đầu chậm khoảng 50 giây) và **xóa ảnh tải lên mỗi lần deploy**.
 

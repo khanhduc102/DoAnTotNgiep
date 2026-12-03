@@ -7,7 +7,9 @@
 services:
   backend:
     environment:
-      CLIENT_URL: https://${DOMAIN:?Thiếu DOMAIN trong .env (tên miền, vd duchome.vn)}
+      # SITE_URL (tùy chọn): các địa chỉ người dùng mở web, cách nhau dấu phẩy; địa chỉ ĐẦU dùng cho liên kết
+      # trong email. Bỏ trống thì là https://DOMAIN. Xem README mục 11.9 (tên miền của Vibe Hosting).
+      CLIENT_URL: ${SITE_URL:-https://${DOMAIN:?Thiếu DOMAIN trong .env (tên miền, vd duchome.vn)}}
       # Trước backend có 2 lớp chuyển tiếp: Caddy và nginx của web
       TRUST_PROXY: 2
 
