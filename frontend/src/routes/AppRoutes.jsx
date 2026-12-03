@@ -88,9 +88,11 @@ export default function AppRoutes() {
           <Route path="login" element={<LoginPage />} />
           {/* UC-17: quên mật khẩu */}
           <Route path="forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="reset-password" element={<ResetPasswordPage />} />
           <Route path="register" element={<RegisterPage />} />
         </Route>
+        {/* UC-17: mở từ liên kết trong thư. Không nằm trong GuestRoute: trình duyệt có thể đang đăng nhập
+            tài khoản khác với tài khoản nhận thư, liên kết vẫn phải mở được trang đặt lại */}
+        <Route path="reset-password" element={<ResetPasswordPage />} />
       </Route>
 
       {/* Trang chủ: khung riêng giống các trang trên (header, các màn hình, chân trang), không có menu bên */}

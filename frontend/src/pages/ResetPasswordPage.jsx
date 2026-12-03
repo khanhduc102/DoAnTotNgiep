@@ -3,6 +3,7 @@ import { Link2Off } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import AuthCard from '../components/ui/AuthCard'
+import { useAuth } from '../context/AuthContext'
 import { resetPassword } from '../services/authService'
 import { applyServerErrors } from '../utils/formErrors'
 
@@ -10,9 +11,12 @@ const MIN_LENGTH = 8
 
 // UC-17 bước 2: mở từ liên kết trong thư (/reset-password?token=...), đặt mật khẩu mới.
 // Liên kết hết hạn sau 15 phút và chỉ dùng được 1 lần; đổi xong thì mọi phiên đăng nhập cũ bị đăng xuất.
+// Trình duyệt có thể đang đăng nhập một tài khoản khác với tài khoản nhận thư: vẫn cho đặt lại (token quyết định
+// tài khoản nào được đổi), báo trước cho người dùng và đăng xuất phiên đó sau khi đổi để đăng nhập lại được.
 export default function ResetPasswordPage() {
   const { message } = App.useApp()
   const navigate = useNavigate()
+  const { user, logout } = useAuth()
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token')
   const [form] = Form.useForm()
@@ -25,6 +29,7 @@ export default function ResetPasswordPage() {
     setError(null)
     try {
       const data = await resetPassword(token, password)
+      if (user) logout()
       message.success(data.message)
       navigate('/login', { replace: true })
     } catch (err) {
@@ -51,6 +56,14 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthCard title="Đặt lại mật khẩu tài khoản phòng trọ" description="Sau khi đổi, bạn cần đăng nhập lại trên mọi thiết bị.">
+      {user && (
+        <Alert
+          type="info"
+          showIcon
+          title={`Bạn đang đăng nhập tài khoản ${user.email}`}
+          description="Liên kết này đặt lại mật khẩu cho tài khoản nhận thư. Sau khi đổi, phiên đăng nhập hiện tại sẽ được đăng xuất để bạn đăng nhập bằng mật khẩu mới."
+        />
+      )}
       {error && <Alert type="error" title={error} showIcon role="alert" />}
       <Form form={form} layout="vertical" onFinish={onFinish} requiredMark={false}>
         <Form.Item
