@@ -138,7 +138,7 @@ Trên trang **Đăng nhập** hoặc **Đăng ký**, bấm **"Quên mật khẩu
 - Thư gửi tới chứa liên kết `/reset-password?token=…`, **hiệu lực 15 phút và chỉ dùng được 1 lần**. Tài khoản đang bị khóa không nhận được thư.
 - Đặt mật khẩu mới (≥ 8 ký tự) xong, **mọi phiên đăng nhập cũ của tài khoản đó bị đăng xuất**.
 
-**Chưa cấu hình SMTP** (`SMTP_HOST` bỏ trống): hệ thống không gửi thư mà **in liên kết ra log backend** để vẫn thử được:
+**Chưa cấu hình SMTP** (`SMTP_HOST` bỏ trống): hệ thống **không gửi thư tới bất kỳ email nào**, kể cả Gmail đã đăng ký, mà chỉ **in liên kết ra log backend** để vẫn thử được. Trang web vẫn báo "Đã gửi yêu cầu" (thông báo luôn giống nhau, cố ý không cho biết email có tồn tại hay không). Khi khởi động, backend in cảnh báo `[Mail] Chưa cấu hình SMTP …`. Xem liên kết ở:
 - dev: terminal chạy `npm run dev`
 - Docker: `docker compose logs backend`
 
@@ -153,6 +153,21 @@ Trên trang **Đăng nhập** hoặc **Đăng ký**, bấm **"Quên mật khẩu
    SMTP_PASS=<App Password 16 ký tự>
    MAIL_FROM="DUCHOME <tengmail@gmail.com>"
    ```
+   App Password dán liền hoặc giữ dấu cách như Google hiển thị đều được.
+4. Kiểm tra: khi khởi động backend phải in `[Mail] Đã đăng nhập máy chủ thư smtp.gmail.com:465 …`. Gửi thư thử tới hộp thư của bạn:
+   ```bash
+   cd backend && npm run mail:test -- tengmail@gmail.com          # máy cá nhân
+   docker compose exec backend npm run mail:test -- tengmail@gmail.com   # Docker / VPS
+   ```
+
+**Đọc lỗi gửi thư** (dòng `[Mail] …` trong log backend hoặc kết quả `mail:test`):
+
+| Mã lỗi | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| `EAUTH`, `535 … not accepted` | Sai `SMTP_USER`/`SMTP_PASS` | Gmail phải dùng App Password, không dùng mật khẩu đăng nhập Gmail |
+| `ETIMEDOUT`, `ECONNECTION` | Mạng hoặc nhà cung cấp VPS chặn cổng gửi thư | Thử `SMTP_PORT=587`; vẫn lỗi thì nhờ nhà cung cấp mở cổng 465/587 |
+| `EDNS`, `ENOTFOUND` | Sai `SMTP_HOST` | Kiểm tra lại tên máy chủ thư |
+| Không có lỗi nhưng không thấy thư | Thư vào mục Thư rác, hoặc email chưa đăng ký / tài khoản đang bị khóa (hệ thống không gửi) | Xem Thư rác; thử với email đã đăng ký |
 
 ## 5. Biến môi trường
 
@@ -440,7 +455,7 @@ Bản sao lưu chứa dữ liệu người dùng: không chia sẻ, nên giữ t
 | Log caddy báo không lấy được chứng chỉ | Tên miền chưa trỏ đúng IP (`nslookup`), hoặc cổng 80/443 chưa mở (`ufw status`, tường lửa của nhà cung cấp VPS) |
 | Trang báo 502 ngay sau khi chạy | Backend còn đang áp migration, seed: chờ vài chục giây, xem `docker compose logs backend` |
 | Build bị dừng giữa chừng, `Killed` | VPS thiếu RAM: thêm swap 2 GB (`fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile`) rồi chạy lại |
-| Quên mật khẩu không gửi được thư | Chưa cấu hình `SMTP_*`: liên kết nằm trong `docker compose logs backend` |
+| Quên mật khẩu không gửi được thư | Xem dòng `[Mail]` trong `docker compose logs backend`; chưa cấu hình `SMTP_*` thì điền vào `.env` rồi `docker compose up -d backend`; thử bằng `docker compose exec backend npm run mail:test -- <email>` (mục 4.1) |
 
 ### 11.9. Dùng tên miền của ZCloudViet Vibe Hosting (`duchome.zcloudviet.xyz`)
 Tên miền `*.zcloudviet.xyz` do ZCloudViet quản lý và chỉ trỏ vào hạ tầng Vibe Hosting của họ, không tạo được bản ghi A về VPS. Gói Vibe Starter (512 MB RAM, không có database) cũng không chạy được cả hệ thống. Cách dùng: app `web` trên Vibe chỉ làm **trạm chuyển tiếp** sang VPS, mọi dữ liệu vẫn nằm trên VPS:
@@ -473,7 +488,7 @@ Lưu ý: chậm hơn một chút vì đi qua thêm một trạm; gói Vibe hết
 | Docker báo không kết nối được daemon | Chưa mở Docker Desktop |
 | Trang web báo "Không kết nối được máy chủ" | Backend chưa chạy xong: xem `docker compose logs backend`; bản dev thì kiểm tra `npm run dev` ở `backend` |
 | Đăng nhập báo "đăng nhập sai quá nhiều lần" | Chờ 15 phút, hoặc khởi động lại backend (bộ đếm nằm trong bộ nhớ) |
-| Không nhận được thư quên mật khẩu | Xem mục Thư rác; nếu chưa cấu hình `SMTP_*` thì liên kết nằm trong log backend; Gmail báo lỗi đăng nhập SMTP: phải dùng App Password, không dùng mật khẩu Gmail |
+| Không nhận được thư quên mật khẩu | Chưa cấu hình `SMTP_*` thì hệ thống không gửi thư (liên kết nằm trong log backend); đã cấu hình thì chạy `npm run mail:test -- <email>` và đọc bảng lỗi ở mục 4.1 |
 | Seed báo `Thiếu hoặc sai SEED_OWNER_EMAIL` | Bản mới cần thêm `SEED_OWNER_EMAIL`, `SEED_TENANT_EMAIL` vào `.env` (xem file `.env.example`) |
 | Sau khi cập nhật bị đăng xuất | Bình thường: token đăng nhập nay gắn với mật khẩu, mọi người đăng nhập lại một lần |
 | Dev: `npm run dev` của frontend báo cổng 5173 đã bị dùng | Tắt tiến trình đang chiếm cổng 5173 (frontend cố định cổng này để khớp CORS) |

@@ -15,17 +15,70 @@ class MailService {
     return process.env.SMTP_HOST ? 'smtp' : 'log';
   }
 
+  port() {
+    return Number(process.env.SMTP_PORT) || 465;
+  }
+
+  // Google hiển thị App Password thành 4 nhóm cách nhau dấu cách; Gmail cần chuỗi liền nên bỏ dấu cách
+  password() {
+    const pass = process.env.SMTP_PASS || '';
+    return /gmail\.com$/i.test(process.env.SMTP_HOST || '') ? pass.replace(/\s+/g, '') : pass;
+  }
+
   getTransporter() {
     if (!this.transporter) {
-      const port = Number(process.env.SMTP_PORT) || 465;
+      const port = this.port();
       this.transporter = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
         port,
         secure: port === 465,
-        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+        auth: { user: process.env.SMTP_USER, pass: this.password() },
+        // Không treo lâu khi mạng hoặc VPS chặn cổng gửi thư
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 20000,
       });
     }
     return this.transporter;
+  }
+
+  // Mô tả lỗi gửi thư để ghi log: mã lỗi, dòng đầu câu trả lời của máy chủ thư và gợi ý cách sửa.
+  // Không bao giờ chứa mật khẩu.
+  describeError(err) {
+    const code = err?.code || err?.name || 'Error';
+    const reply = String(err?.response || err?.message || '').split('\n')[0].trim().slice(0, 200);
+    const hint = MAIL_ERROR_HINTS[code] || (err?.responseCode === 535 ? MAIL_ERROR_HINTS.EAUTH : '');
+    return [code, reply, hint].filter(Boolean).join(' - ');
+  }
+
+  // Kiểm tra cấu hình gửi thư: chế độ smtp thì thử kết nối và đăng nhập máy chủ thư (không gửi thư nào).
+  // Trả { mode, ok, error }.
+  async verify() {
+    const mode = this.mode();
+    if (mode !== 'smtp') return { mode, ok: mode === 'memory', error: null };
+    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+      return { mode, ok: false, error: 'Thiếu SMTP_USER hoặc SMTP_PASS' };
+    }
+    try {
+      await this.getTransporter().verify();
+      return { mode, ok: true, error: null };
+    } catch (err) {
+      return { mode, ok: false, error: this.describeError(err) };
+    }
+  }
+
+  // In một dòng về khả năng gửi thư khi server khởi động, để biết ngay thư quên mật khẩu có đi được không
+  async startupReport() {
+    const result = await this.verify();
+    const target = `${process.env.SMTP_HOST}:${this.port()}`;
+    if (result.mode === 'log') {
+      console.warn('[Mail] Chưa cấu hình SMTP (SMTP_HOST trống): thư quên mật khẩu và thư báo đổi mật khẩu sẽ KHÔNG được gửi, liên kết chỉ in ra log này. Xem README mục 4.1.');
+    } else if (result.mode === 'smtp' && result.ok) {
+      console.info(`[Mail] Đã đăng nhập máy chủ thư ${target} bằng ${maskEmail(process.env.SMTP_USER)}, sẵn sàng gửi thư.`);
+    } else if (result.mode === 'smtp') {
+      console.error(`[Mail] Cấu hình SMTP ${target} chưa dùng được, thư sẽ không gửi đi: ${result.error}`);
+    }
+    return result;
   }
 
   async send({ to, subject, text, html, logLine }) {
@@ -98,6 +151,25 @@ class MailService {
   }
 }
 
+// Gợi ý theo mã lỗi thường gặp của nodemailer
+const MAIL_ERROR_HINTS = {
+  EAUTH: 'Sai SMTP_USER hoặc SMTP_PASS; Gmail phải dùng App Password 16 ký tự (bật Xác minh 2 bước), không dùng mật khẩu đăng nhập Gmail',
+  ETIMEDOUT: 'Không kết nối được tới cổng này (mạng hoặc nhà cung cấp VPS chặn); thử SMTP_PORT=587 hoặc hỏi nhà cung cấp mở cổng',
+  ECONNECTION: 'Không kết nối được tới máy chủ thư; kiểm tra SMTP_HOST, SMTP_PORT và tường lửa',
+  ESOCKET: 'Lỗi kết nối hoặc TLS; với Gmail dùng cổng 465 hoặc 587',
+  ECONNREFUSED: 'Máy chủ thư từ chối kết nối; kiểm tra SMTP_HOST, SMTP_PORT',
+  EDNS: 'Không tìm thấy máy chủ thư; kiểm tra SMTP_HOST',
+  ENOTFOUND: 'Không tìm thấy máy chủ thư; kiểm tra SMTP_HOST',
+  EENVELOPE: 'Địa chỉ người gửi hoặc người nhận không hợp lệ; kiểm tra MAIL_FROM',
+};
+
+// Che bớt email trong log: tengmail@gmail.com -> te***@gmail.com
+function maskEmail(email) {
+  const [name, domain] = String(email || '').split('@');
+  if (!domain) return '***';
+  return `${name.slice(0, 2)}***@${domain}`;
+}
+
 // Giờ Việt Nam cho nội dung thư (máy chủ có thể chạy ở múi giờ khác)
 function formatVietnamTime(date) {
   return date.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' });
@@ -108,3 +180,4 @@ function escapeHtml(value) {
 }
 
 module.exports = new MailService();
+module.exports.MailService = MailService;

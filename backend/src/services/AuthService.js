@@ -130,7 +130,7 @@ class AuthService {
       try {
         await this.mailService.sendPasswordReset(user, link, RESET_TOKEN_MINUTES);
       } catch (err) {
-        console.error(`[Mail] Gửi thư đặt lại mật khẩu thất bại: ${err.name} ${err.code ?? ''}`);
+        console.error(`[Mail] Gửi thư đặt lại mật khẩu thất bại: ${this.mailService.describeError(err)}`);
       }
     }
     return `Nếu email này đã đăng ký, chúng tôi đã gửi liên kết đặt lại mật khẩu (hiệu lực ${RESET_TOKEN_MINUTES} phút). Vui lòng kiểm tra hộp thư, kể cả mục Thư rác.`;
@@ -209,7 +209,7 @@ class AuthService {
     try {
       await this.mailService.sendPasswordChanged(changed, `${this.appUrl()}/forgot-password`);
     } catch (err) {
-      console.error(`[Mail] Gửi thư báo đổi mật khẩu thất bại: ${err.name} ${err.code ?? ''}`);
+      console.error(`[Mail] Gửi thư báo đổi mật khẩu thất bại: ${this.mailService.describeError(err)}`);
     }
     return { token: this.generateToken(changed), user: toPublicUser(changed) };
   }
