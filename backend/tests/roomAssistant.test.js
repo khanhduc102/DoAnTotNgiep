@@ -205,7 +205,7 @@ describe('Tìm phòng bằng câu hỏi', () => {
       const { body } = await ask({ message: 'phòng ở tỉnh trợ lý' });
       assert.equal(body.data.total, 4);
       assert.deepEqual(body.data.rooms.map((room) => room.code), ['T3', 'T5', 'T1']);
-      assert.match(body.data.reply, /3 phòng đầu/);
+      assert.match(body.data.reply, /3 phòng đầu, bấm "Xem cả 4 phòng"/);
     } finally {
       await prisma.post.deleteMany({ where: { roomId: extra.id } });
       await prisma.room.delete({ where: { id: extra.id } });

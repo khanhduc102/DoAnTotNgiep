@@ -228,7 +228,7 @@ class RoomAssistantService {
     if (fromPreferences) sentences.push('Mình dùng thêm nhu cầu thuê bạn đã lưu.');
     if (total > 0) {
       sentences.push(`Mình tìm được ${total} phòng${criteria}.`);
-      if (total > SUGGESTION_COUNT) sentences.push(`Dưới đây là ${SUGGESTION_COUNT} phòng đầu, bấm "Áp dụng vào bộ lọc" để xem hết.`);
+      if (total > SUGGESTION_COUNT) sentences.push(`Dưới đây là ${SUGGESTION_COUNT} phòng đầu, bấm "Xem cả ${total} phòng" để xem hết.`);
     } else {
       sentences.push(`Chưa có phòng nào${criteria}. Bạn thử nới khoảng giá, diện tích hoặc bỏ bớt tiện ích nhé.`);
     }
