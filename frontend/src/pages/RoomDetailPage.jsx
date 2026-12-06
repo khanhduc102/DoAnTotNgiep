@@ -243,7 +243,7 @@ export default function RoomDetailPage() {
 
           <SectionCard title="Liên hệ chủ nhà">
             <div className="dh-contact">
-              <Avatar size={48} className="dh-avatar" src={fileUrl(owner.avatar)}>
+              <Avatar size={48} className="dh-avatar" src={fileUrl(owner.avatar)} alt={owner.fullName}>
                 {owner.fullName.trim().charAt(0).toUpperCase()}
               </Avatar>
               <div>

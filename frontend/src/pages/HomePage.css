@@ -550,6 +550,23 @@
   outline-offset: 2px;
 }
 
+/* Điện thoại, máy tính bảng: nút tạm dừng to bằng vùng bấm 44px (máy tính giữ nút 32px, vùng bấm vẫn 44px) */
+@media (max-width: 767px), (pointer: coarse) {
+  .home-why .loop-pause {
+    width: 44px;
+    height: 44px;
+  }
+
+  .home-why .loop-pause::before {
+    inset: 0;
+  }
+
+  .home-why .loop-pause svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-why .loop-pause {
     display: none;

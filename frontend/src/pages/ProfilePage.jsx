@@ -226,7 +226,7 @@ export default function ProfilePage() {
 
       {/* Dải nhận diện: ảnh đại diện (đổi ảnh tại chỗ, lưu cùng nút Lưu thay đổi), họ tên đã lưu, vai trò, ngày tham gia */}
       <section ref={avatarRef} className="dh-profile-id" aria-labelledby="profile-name">
-        <Avatar size={96} className="dh-avatar dh-avatar--lg dh-profile-id__avatar" src={avatarSrc}>
+        <Avatar size={96} className="dh-avatar dh-avatar--lg dh-profile-id__avatar" src={avatarSrc} alt={profile.fullName}>
           {initial}
         </Avatar>
         <div className="dh-profile-id__body">
@@ -385,7 +385,7 @@ export default function ProfilePage() {
             {isOwner && (
               <>
                 <div className="dh-profile-preview__person">
-                  <Avatar size={48} className="dh-avatar" src={avatarSrc}>
+                  <Avatar size={48} className="dh-avatar" src={avatarSrc} alt={shownName}>
                     {initial}
                   </Avatar>
                   <div>

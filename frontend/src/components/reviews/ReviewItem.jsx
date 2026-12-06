@@ -25,7 +25,7 @@ export default function ReviewItem({ review, viewer, handlers, isReply = false }
 
   return (
     <article className={`dh-review${isReply ? ' dh-review--reply' : ''}`} data-review-id={review.id}>
-      <Avatar size={isReply ? 36 : 44} className="dh-avatar" src={fileUrl(review.author.avatar)}>
+      <Avatar size={isReply ? 36 : 44} className="dh-avatar" src={fileUrl(review.author.avatar)} alt={review.author.fullName}>
         {initial}
       </Avatar>
       <div className="dh-review__main">

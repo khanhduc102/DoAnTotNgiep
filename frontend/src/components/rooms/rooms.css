@@ -503,6 +503,60 @@
   aspect-ratio: 4 / 3;
 }
 
+/* Mũi tên chuyển ảnh: nút tròn 44px trên nền tối mờ, thấy rõ trên ảnh sáng và đủ lớn để bấm trên điện thoại */
+.dh-gallery .ant-carousel .slick-arrow {
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  color: var(--dh-color-text-on-primary);
+  background: var(--dh-color-overlay);
+  border-radius: 50%;
+  opacity: 0.85;
+}
+
+.dh-gallery .ant-carousel .slick-arrow:hover,
+.dh-gallery .ant-carousel .slick-arrow:focus-visible {
+  color: var(--dh-color-text-on-primary);
+  background: var(--dh-color-overlay);
+  opacity: 1;
+}
+
+.dh-gallery .ant-carousel .slick-arrow::after {
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+}
+
+.dh-gallery .ant-carousel .slick-prev {
+  inset-inline-start: var(--dh-space-sm);
+}
+
+.dh-gallery .ant-carousel .slick-prev::after {
+  margin-left: -3px;
+}
+
+.dh-gallery .ant-carousel .slick-next {
+  inset-inline-end: var(--dh-space-sm);
+}
+
+.dh-gallery .ant-carousel .slick-next::after {
+  margin-left: -9px;
+}
+
+/* Chấm chuyển ảnh: vạch mảnh nhưng vùng bấm cao 24px */
+.dh-gallery .ant-carousel .slick-dots li {
+  height: 24px;
+}
+
+.dh-gallery .ant-carousel .slick-dots li button {
+  box-sizing: border-box;
+  height: 24px;
+  padding: 10px 0;
+  background-clip: content-box;
+}
+
 .dh-gallery__counter {
   position: absolute;
   top: var(--dh-space-sm);

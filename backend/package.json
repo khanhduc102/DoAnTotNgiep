@@ -10,6 +10,7 @@
     "start": "node --env-file=.env src/server.js",
     "test": "node --env-file=.env node_modules/jest/bin/jest.js --runInBand",
     "mail:test": "node --env-file-if-exists=.env src/tools/mailTest.js",
+    "data:normalize-locations": "node --env-file-if-exists=.env src/tools/normalizeLocations.js",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "prisma db seed",
     "prisma:studio": "prisma studio"

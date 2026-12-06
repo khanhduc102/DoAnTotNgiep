@@ -108,7 +108,7 @@ function UserLayout({ user, logout }) {
         <Logo />
         <div className="dh-header__spacer" />
         <Link to="/profile" className="dh-header__user" aria-label={`Hồ sơ cá nhân của ${user.fullName}`}>
-          <Avatar className="dh-avatar" src={fileUrl(user.avatar)}>
+          <Avatar className="dh-avatar" src={fileUrl(user.avatar)} alt={user.fullName}>
             {user.fullName.trim().charAt(0).toUpperCase()}
           </Avatar>
           {screens.md && (

@@ -248,6 +248,44 @@ describe('Tìm phòng bằng câu hỏi', () => {
     }
   });
 
+  it('một tỉnh lưu hai tên (kiểu cũ thiếu chữ "Tỉnh" và tên chính thức): chọn tên có phường người dùng hỏi', async () => {
+    // Giống "Đà Nẵng" (cũ) và "Thành phố Đà Nẵng": tìm theo khu vực so đúng nguyên văn nên là hai nơi khác nhau
+    const legacyName = PROVINCE.replace(/^Tỉnh /, '');
+    const owner = await prisma.property.findUnique({ where: { id: rooms.T1.propertyId }, select: { ownerId: true } });
+    const property = await prisma.property.create({
+      data: { ownerId: owner.ownerId, name: 'Nhà tên cũ', address: '3 Đường Test', province: legacyName, ward: 'Phường Ba', electricPrice: 3500, waterPrice: 15000 },
+    });
+    const room = await prisma.room.create({
+      data: { propertyId: property.id, code: 'T7', price: 2700000, area: 22, deposit: 0, maxOccupants: 2, status: 'AVAILABLE' },
+    });
+    await prisma.post.create({ data: { roomId: room.id, title: 'Tin T7', status: 'APPROVED', publishedAt: new Date() } });
+    try {
+      // AI chép tên cũ, nhưng phường chỉ có ở tên chính thức -> lấy tên chính thức
+      fakeAi.next = aiFilter({ province: legacyName, ward: 'Phường Hai' });
+      let { body } = await ask({ message: 'phòng ở phường hai trợ lý' });
+      assert.equal(body.data.filter.province, PROVINCE);
+      assert.equal(body.data.filter.ward, WARD_TWO);
+      assert.deepEqual(body.data.rooms.map((item) => item.code), ['T3']);
+      assert.equal(body.data.reply.includes('bỏ qua'), false);
+
+      // Ngược lại: phường chỉ có ở tên cũ -> lấy tên cũ
+      fakeAi.next = aiFilter({ province: PROVINCE, ward: 'ba' });
+      ({ body } = await ask({ message: 'phòng ở phường ba' }));
+      assert.equal(body.data.filter.province, legacyName);
+      assert.equal(body.data.filter.ward, 'Phường Ba');
+      assert.deepEqual(body.data.rooms.map((item) => item.code), ['T7']);
+
+      // Không nói phường: lấy tên có nhiều phòng hơn
+      fakeAi.next = aiFilter({ province: legacyName });
+      ({ body } = await ask({ message: 'phòng ở trợ lý' }));
+      assert.equal(body.data.filter.province, PROVINCE);
+    } finally {
+      await prisma.post.deleteMany({ where: { roomId: room.id } });
+      await prisma.room.delete({ where: { id: room.id } });
+      await prisma.property.delete({ where: { id: property.id } });
+    }
+  });
+
   it('giá thấp nhất bằng giá cao nhất: câu trả lời ghi một mức giá', async () => {
     fakeAi.next = aiFilter({ province: PROVINCE, minPrice: 2500000, maxPrice: 2500000 });
     const { body } = await ask({ message: 'phòng đúng 2,5 triệu' });

@@ -463,6 +463,7 @@ Bản sao lưu chứa dữ liệu người dùng: không chia sẻ, nên giữ t
 | Trang báo 502 ngay sau khi chạy | Backend còn đang áp migration, seed: chờ vài chục giây, xem `docker compose logs backend` |
 | Build bị dừng giữa chừng, `Killed` | VPS thiếu RAM: thêm swap 2 GB (`fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile`) rồi chạy lại |
 | Quên mật khẩu không gửi được thư | Xem dòng `[Mail]` trong `docker compose logs backend`; chưa cấu hình `SMTP_*` thì điền vào `.env` rồi `docker compose up -d backend`; thử bằng `docker compose exec backend npm run mail:test -- <email>` (mục 4.1) |
+| Tìm theo khu vực hoặc trợ lý tìm phòng bỏ sót phòng của nhà trọ nhập trước khi có danh mục hành chính (tên kiểu "Đà Nẵng", "cẩm lệ") | Xem trước danh sách sẽ đổi: `docker compose exec backend npm run data:normalize-locations`; đúng thì ghi: `docker compose exec backend npm run data:normalize-locations -- --apply`. Chỉ đổi tên tỉnh/thành, phường/xã về tên chính thức; tên không đoán được thì in ra để chủ trọ sửa tay |
 
 ### 11.9. Dùng tên miền của ZCloudViet Vibe Hosting (`duchome.zcloudviet.xyz`)
 Tên miền `*.zcloudviet.xyz` do ZCloudViet quản lý và chỉ trỏ vào hạ tầng Vibe Hosting của họ, không tạo được bản ghi A về VPS. Gói Vibe Starter (512 MB RAM, không có database) cũng không chạy được cả hệ thống. Cách dùng: app `web` trên Vibe chỉ làm **trạm chuyển tiếp** sang VPS, mọi dữ liệu vẫn nằm trên VPS:

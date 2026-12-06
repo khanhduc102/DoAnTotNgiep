@@ -118,6 +118,14 @@ button.site-nav__link {
   }
 }
 
+/* Điện thoại hẹp (dưới 420px): thanh chỉ có hai mục (trang đăng nhập, đăng ký) vẫn chật, "Tìm phòng" dính sát logo
+   nên cũng bỏ; trang đăng nhập/đăng ký đã có liên kết về trang chủ */
+@media (max-width: 419px) {
+  .site-nav__links > .site-nav__link--search {
+    display: none;
+  }
+}
+
 @media (max-width: 359px) {
   .site-nav .dh-logo__text {
     display: none;

@@ -257,6 +257,14 @@ body .dh-role-choice .ant-radio-button-input:focus-visible {
   grid-column: auto;
 }
 
+/* Điện thoại hẹp: hai ô mật khẩu chung hàng thì lời báo lỗi xuống dòng khác nhau làm hai ô lệch nhau,
+   nên mỗi ô một hàng */
+@media (max-width: 399px) {
+  .dh-register-form > .dh-register-form__half {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 1023px) {
   .dh-register-form .ant-form-item {
     margin-bottom: var(--dh-space-md);

@@ -159,16 +159,19 @@ class RoomAssistantService {
     const notes = [];
     const filter = { amenityIds: [], sort: SORTS.includes(raw.sort) ? raw.sort : 'newest' };
 
-    let province = raw.province ? locations.find((item) => sameName(item.name, raw.province)) : undefined;
+    // Một tỉnh có thể còn lưu dưới hai tên ("Đà Nẵng" kiểu cũ và "Thành phố Đà Nẵng"): lấy hết, rồi chọn theo phường
+    const provinces = raw.province ? locations.filter((item) => sameName(item.name, raw.province)) : [];
+    const mostRooms = (a, b) => b.roomCount - a.roomCount;
+    let province = [...provinces].sort(mostRooms)[0];
     if (raw.province && !province) notes.push(`Mình bỏ qua "${raw.province}" vì hiện chưa có phòng ở khu vực này.`);
     if (raw.ward) {
-      const pool = province ? [province] : locations;
+      const pool = provinces.length > 0 ? provinces : locations;
       const hits = pool.flatMap((item) => item.wards.filter((ward) => sameName(ward.name, raw.ward)).map((ward) => ({ item, ward })));
-      // Cùng một tỉnh có thể lưu một phường dưới vài cách viết hoa ("cẩm lệ", "Cẩm lệ"): tìm kiếm không phân biệt
-      // hoa thường nên coi là một. Tên phường trùng ở nhiều tỉnh mà không rõ tỉnh -> không đoán.
-      const provinceCount = new Set(hits.map((hit) => hit.item.name)).size;
-      // Khi trùng, ưu tiên cách viết có chữ hoa ("Cẩm lệ" thay vì "cẩm lệ") để câu trả lời dễ đọc
-      hits.sort((a, b) => Number(b.ward.name !== b.ward.name.toLowerCase()) - Number(a.ward.name !== a.ward.name.toLowerCase()));
+      // Tên phường trùng ở nhiều tỉnh mà không rõ tỉnh -> không đoán. Hai tên lưu của cùng một tỉnh tính là một.
+      const provinceCount = new Set(hits.map((hit) => nameKey(hit.item.name))).size;
+      // Khi trùng, ưu tiên nơi nhiều phòng hơn, rồi cách viết có chữ hoa ("Cẩm lệ" thay vì "cẩm lệ") để câu trả lời dễ đọc
+      const capitalized = (hit) => Number(hit.ward.name !== hit.ward.name.toLowerCase());
+      hits.sort((a, b) => b.ward.roomCount - a.ward.roomCount || capitalized(b) - capitalized(a));
       if (provinceCount === 1) {
         province = hits[0].item;
         filter.ward = hits[0].ward.name;

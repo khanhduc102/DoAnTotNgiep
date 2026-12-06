@@ -197,6 +197,37 @@ describe('Khu vực đang có phòng: GET /api/rooms/locations', () => {
     }
   });
 
+  it('tên lưu khác hoa thường ("phường a", "tỉnh ...") gộp làm một mục, hiện cách viết hoa, số phòng khớp khi tìm', async () => {
+    const owner = await prisma.property.findUnique({ where: { id: rooms.S1.propertyId }, select: { ownerId: true } });
+    const property = await prisma.property.create({
+      data: { ownerId: owner.ownerId, name: 'Nhà chữ thường', address: '3 Đường Test', province: PROVINCE.toLowerCase(), ward: 'phường a', electricPrice: 3500, waterPrice: 15000 },
+    });
+    const room = await prisma.room.create({
+      data: { propertyId: property.id, code: 'S9', price: 2100000, area: 21, deposit: 0, maxOccupants: 2, status: 'AVAILABLE' },
+    });
+    await prisma.post.create({ data: { roomId: room.id, title: 'Tin S9', status: 'APPROVED', publishedAt: new Date('2026-01-06') } });
+    try {
+      const { data } = JSON.parse(await (await fetch(`${baseUrl}/api/rooms/locations`)).text());
+      const mine = data.filter((province) => province.name.toLowerCase() === PROVINCE.toLowerCase());
+      assert.deepEqual(mine, [
+        {
+          name: PROVINCE,
+          roomCount: 4,
+          wards: [
+            { name: 'Phường A', roomCount: 3 },
+            { name: 'Phường B', roomCount: 1 },
+          ],
+        },
+      ]);
+      const total = async (query) => (await search(query)).body.data.pagination.total;
+      assert.equal(await total(`province=${encodeURIComponent(PROVINCE)}&ward=${encodeURIComponent('Phường A')}`), 3);
+    } finally {
+      await prisma.post.deleteMany({ where: { roomId: room.id } });
+      await prisma.room.delete({ where: { id: room.id } });
+      await prisma.property.delete({ where: { id: property.id } });
+    }
+  });
+
   it('khớp đúng tên khu vực, không khớp một phần (tỉnh cũ "Đà Nẵng" không gồm "Thành phố Đà Nẵng")', async () => {
     assert.deepEqual(await codes(`ward=${encodeURIComponent('Phường')}`), []);
     const partial = await search(`province=${encodeURIComponent(PROVINCE.slice(5))}`);

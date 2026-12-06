@@ -189,7 +189,7 @@ export default function ReviewPostPage() {
             <div className="dh-decision__group">
               <h3 className="dh-decision__label">Chủ trọ</h3>
               <div className="dh-decision__owner">
-                <Avatar size={40} className="dh-avatar" src={fileUrl(owner.avatar)}>
+                <Avatar size={40} className="dh-avatar" src={fileUrl(owner.avatar)} alt={owner.fullName}>
                   {owner.fullName.trim().charAt(0).toUpperCase()}
                 </Avatar>
                 <strong>{owner.fullName}</strong>

@@ -104,7 +104,7 @@ export default function UserManagementPage() {
   }
 
   const avatarOf = (user) => (
-    <Avatar className="dh-avatar" src={fileUrl(user.avatar)} style={{ flex: 'none' }}>
+    <Avatar className="dh-avatar" src={fileUrl(user.avatar)} alt={user.fullName} style={{ flex: 'none' }}>
       {user.fullName.trim().charAt(0).toUpperCase()}
     </Avatar>
   )
