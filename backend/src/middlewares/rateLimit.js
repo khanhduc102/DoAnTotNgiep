@@ -65,4 +65,14 @@ const changePasswordLimiter = rateLimit({
   message: { message: 'Bạn nhập sai mật khẩu quá nhiều lần, vui lòng thử lại sau 15 phút' },
 });
 
-module.exports = { loginLimiter, registerLimiter, forgotPasswordLimiter, reviewLimiter, changePasswordLimiter };
+// Trợ lý tìm phòng (UC-23): tối đa ASSISTANT_RATE_LIMIT câu hỏi trong 1 giờ cho mỗi IP (mặc định 20).
+// Mỗi câu hỏi là một lần gọi Claude API có tính phí, nên giới hạn để không bị dùng tràn lan.
+const assistantLimiter = rateLimit({
+  windowMs: ONE_HOUR,
+  limit: limitFromEnv('ASSISTANT_RATE_LIMIT', 20),
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { message: 'Bạn đã hỏi trợ lý quá nhiều lần, vui lòng thử lại sau hoặc dùng bộ lọc bên dưới' },
+});
+
+module.exports = { loginLimiter, registerLimiter, forgotPasswordLimiter, reviewLimiter, changePasswordLimiter, assistantLimiter };

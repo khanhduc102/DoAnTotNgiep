@@ -1,10 +1,10 @@
-import { Alert, Button, Checkbox, Col, Flex, Form, Row } from 'antd'
+import { Alert, Button, Checkbox, Col, Flex, Form, InputNumber, Row } from 'antd'
 import { moneyInputProps } from '../../utils/format'
 import { AREA_PRESETS, PRICE_PRESETS, filtersToForm, formToFilters } from '../../utils/searchParams'
 import AreaFields from './AreaFields'
 import RangePresetFields from './RangePresetFields'
 
-// Form bộ lọc tìm phòng: khu vực (chọn tỉnh -> phường đang có phòng), mức giá, diện tích, tiện ích.
+// Form bộ lọc tìm phòng: khu vực (chọn tỉnh -> phường đang có phòng), mức giá, diện tích, số người ở, tiện ích.
 // filters: bộ lọc đang áp dụng (từ URL); onApply(filters) khi bấm Áp dụng; onReset() khi Xóa bộ lọc.
 // Trang cha đặt key theo URL để form nạp lại khi bấm Quay lại/Tiến tới trên trình duyệt.
 export default function SearchFilters({ filters, amenities, amenityError, onApply, onReset }) {
@@ -54,6 +54,13 @@ export default function SearchFilters({ filters, amenities, amenityError, onAppl
           orderMessage="Diện tích đến phải lớn hơn hoặc bằng diện tích từ"
           inputProps={{ step: 5 }}
         />
+      </fieldset>
+
+      <fieldset className="dh-filter-group">
+        <legend>Số người ở</legend>
+        <Form.Item name="minOccupants" label="Phòng ở được từ" extra="Bỏ trống nếu không cần lọc">
+          <InputNumber min={1} max={20} precision={0} suffix="người" placeholder="Ví dụ: 2" style={{ width: '100%' }} />
+        </Form.Item>
       </fieldset>
 
       <fieldset className="dh-filter-group">

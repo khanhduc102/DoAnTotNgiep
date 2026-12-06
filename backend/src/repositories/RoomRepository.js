@@ -29,6 +29,7 @@ function searchWhere(filter) {
   const range = (min, max) => ({ ...(min !== undefined && { gte: min }), ...(max !== undefined && { lte: max }) });
   if (filter.minPrice !== undefined || filter.maxPrice !== undefined) room.price = range(filter.minPrice, filter.maxPrice);
   if (filter.minArea !== undefined || filter.maxArea !== undefined) room.area = range(filter.minArea, filter.maxArea);
+  if (filter.minOccupants !== undefined) room.maxOccupants = { gte: filter.minOccupants };
 
   const property = { owner: { status: 'ACTIVE' } };
   for (const field of ['province', 'district', 'ward']) {

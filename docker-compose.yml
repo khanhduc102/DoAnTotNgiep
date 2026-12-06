@@ -51,6 +51,10 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       MAIL_FROM: ${MAIL_FROM:-}
+      # Trợ lý tìm phòng (UC-23): bỏ trống ANTHROPIC_API_KEY thì trợ lý tắt
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ASSISTANT_MODEL: ${ASSISTANT_MODEL:-}
+      ASSISTANT_RATE_LIMIT: ${ASSISTANT_RATE_LIMIT:-20}
       # Số proxy đứng trước backend, để lấy đúng IP người dùng cho giới hạn đăng nhập:
       # 1 = nginx của service web; bản máy chủ (docker-compose.prod.yml) đặt 2 vì có thêm Caddy
       TRUST_PROXY: ${TRUST_PROXY:-1}

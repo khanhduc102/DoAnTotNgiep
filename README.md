@@ -190,6 +190,9 @@ Trên trang **Đăng nhập** hoặc **Đăng ký**, bấm **"Quên mật khẩu
 | `FORGOT_PASSWORD_RATE_LIMIT` | | Số lần yêu cầu quên mật khẩu / giờ / (IP + email), mặc định 5 |
 | `CHANGE_PASSWORD_RATE_LIMIT` | | Số lần nhập **sai** mật khẩu hiện tại khi đổi mật khẩu / 15 phút / tài khoản (UC-22), mặc định 5 |
 | `REVIEW_RATE_LIMIT` | | Số lần gửi / sửa bình luận / giờ / tài khoản (UC-21), mặc định 30 |
+| `ANTHROPIC_API_KEY` | | Key Claude API cho trợ lý tìm phòng (UC-23); bỏ trống thì trợ lý tắt, bộ lọc thường vẫn chạy |
+| `ASSISTANT_MODEL` | | Model của trợ lý, mặc định `claude-haiku-5-5` |
+| `ASSISTANT_RATE_LIMIT` | | Số câu hỏi trợ lý / giờ / IP, mặc định 20 |
 | `TRUST_PROXY` | | Số reverse proxy đứng trước server (nginx: `1`), để lấy đúng IP |
 | `UPLOAD_DIR` | | Thư mục lưu ảnh (mặc định `backend/uploads`) |
 | `SEED_RESET_PASSWORDS` | | `true`: seed đặt lại mật khẩu admin/demo theo `.env` |
@@ -201,7 +204,9 @@ Trên trang **Đăng nhập** hoặc **Đăng ký**, bấm **"Quên mật khẩu
 |---|---|
 | `VITE_API_URL` | Địa chỉ API: `http://localhost:5000/api` khi dev; `/api` khi frontend và API cùng một máy chủ (bản Docker) |
 
-**`.env` ở thư mục gốc** (chỉ dùng cho Docker, mẫu `.env.docker.example`): `WEB_PORT`, `PUBLIC_URL`, `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `SEED_*`, `SMTP_*`, `MAIL_FROM`, `LOGIN_RATE_LIMIT`, `REGISTER_RATE_LIMIT`, `FORGOT_PASSWORD_RATE_LIMIT`.
+**`.env` ở thư mục gốc** (chỉ dùng cho Docker, mẫu `.env.docker.example`): `WEB_PORT`, `PUBLIC_URL`, `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `SEED_*`, `SMTP_*`, `MAIL_FROM`, `LOGIN_RATE_LIMIT`, `REGISTER_RATE_LIMIT`, `FORGOT_PASSWORD_RATE_LIMIT`, `ANTHROPIC_API_KEY`, `ASSISTANT_MODEL`, `ASSISTANT_RATE_LIMIT`.
+
+**Trợ lý tìm phòng (UC-23).** Trang Tìm phòng có khung trợ lý: người dùng gõ một câu ("phòng dưới 3 triệu ở Cầu Giấy, có máy lạnh, cho 2 người"), Claude chỉ đổi câu đó thành bộ lọc; backend đối chiếu với khu vực, tiện ích có thật rồi tìm bằng đúng API tìm phòng, nên chỉ trả về phòng thật. Để bật: tạo key tại https://platform.claude.com/settings/keys, điền `ANTHROPIC_API_KEY` vào `.env` rồi khởi động lại backend; log khởi động có dòng `[Trợ lý] Đã bật …`. Chỉ câu hỏi, bộ lọc, tên khu vực và tên tiện ích được gửi đi, không gửi thông tin cá nhân. Bộ test không bao giờ gọi Claude thật.
 
 > Không commit các file `.env`; `.gitignore` đã chặn sẵn. Chỉ commit `*.example`.
 
@@ -212,7 +217,7 @@ cd backend
 npm test
 ```
 
-- Chạy khoảng 380 ca: API theo 21 use case, kịch bản xuyên suốt, ma trận phân quyền 58 endpoint, danh mục địa giới, bảo mật, seed. Mất khoảng 30 giây.
+- Chạy khoảng 487 ca: API theo 23 use case, kịch bản xuyên suốt, ma trận phân quyền 62 endpoint, danh mục địa giới, bảo mật, seed. Mất khoảng 1 phút.
 - Tài khoản seed trong database kiểm thử dùng miền `.local` (không nhận được thư), và thư chỉ giữ trong bộ nhớ: **bộ test không bao giờ gửi email thật**.
 - Bộ test **dùng database riêng `<tên database>_test`** (ví dụ `duchome_test`). Mỗi lần chạy, nó tự tạo database, áp migration, xóa sạch dữ liệu và seed lại; **không đụng database thật**. Nếu tên database không kết thúc bằng `_test`, bộ test dừng ngay.
 - Tài khoản MySQL trong `DATABASE_URL` cần quyền tạo database. Muốn dùng database khác thì đặt `TEST_DATABASE_URL`.
@@ -246,7 +251,8 @@ Kiểm tra code frontend: `cd frontend && npm run lint && npm run build`.
 | UC-10 | `PUT` | `/api/users/me` | Sửa họ tên, SĐT, ảnh đại diện (multipart); giới tính, ngày sinh, giới thiệu; nghề nghiệp, thói quen sinh hoạt (người thuê); giờ nhận liên hệ (chủ trọ) | Đã đăng nhập |
 | UC-10 | `GET` | `/api/users/me/preferences` | Xem nhu cầu thuê (ngân sách, khu vực, diện tích, tiện ích, ngày muốn vào ở) | Người thuê |
 | UC-10 | `PUT` | `/api/users/me/preferences` | Lưu nhu cầu thuê (thay toàn bộ) | Người thuê |
-| UC-11 | `GET` | `/api/rooms` | Tìm phòng: khu vực (khớp đúng tên tỉnh/phường), giá, diện tích, tiện ích, sắp xếp, phân trang | Công khai |
+| UC-11 | `GET` | `/api/rooms` | Tìm phòng: khu vực (khớp đúng tên tỉnh/phường), giá, diện tích, số người ở (`minOccupants`), tiện ích, sắp xếp, phân trang | Công khai |
+| UC-23 | `POST` | `/api/assistant/room-search` | Trợ lý tìm phòng: `{ message, currentFilter? }` → câu trả lời, bộ lọc, tổng số và 3 phòng đầu; chưa bật trợ lý hoặc Claude lỗi → 503; quá giới hạn → 429 | Công khai |
 | UC-11 | `GET` | `/api/rooms/locations` | Tỉnh/thành, phường/xã đang có phòng cho thuê kèm số phòng (ô chọn khu vực ở bộ lọc) | Công khai |
 | UC-11 | `GET` | `/api/amenities` | Danh sách tiện ích | Công khai |
 | UC-15 | `GET` | `/api/locations/provinces` | 34 tỉnh/thành theo địa giới sau sáp nhập 01/07/2025 (ô chọn địa chỉ nhà trọ) | Công khai |
@@ -414,6 +420,7 @@ Sửa trong `.env`:
 - `JWT_SECRET`: chuỗi vừa sinh.
 - `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`: tài khoản quản trị thật của bạn, mật khẩu mạnh. `SEED_OWNER_EMAIL`, `SEED_TENANT_EMAIL`, `SEED_DEMO_PASSWORD`: hai tài khoản demo (đặt mật khẩu mạnh, hoặc khóa chúng ở trang Admin sau khi chạy).
 - `SMTP_*`, `MAIL_FROM` (nên có): để người dùng tự đặt lại mật khẩu qua email (mục 5).
+- `ANTHROPIC_API_KEY` (tùy chọn): bật trợ lý tìm phòng (mục 5). Bỏ trống thì trang Tìm phòng vẫn chạy, trợ lý báo chưa bật.
 
 `chmod 600 .env` để chỉ chủ máy đọc được.
 

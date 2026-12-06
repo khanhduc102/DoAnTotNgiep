@@ -6,7 +6,7 @@ class RoomController {
     this.roomService = service;
   }
 
-  // GET /api/rooms?province=&district=&ward=&minPrice=&maxPrice=&minArea=&maxArea=&amenityIds=&sort=&page=&limit=
+  // GET /api/rooms?province=&district=&ward=&minPrice=&maxPrice=&minArea=&maxArea=&minOccupants=&amenityIds=&sort=&page=&limit=
   async search(req, res) {
     const result = await this.roomService.searchRooms(req.query);
     res.json({ data: result });

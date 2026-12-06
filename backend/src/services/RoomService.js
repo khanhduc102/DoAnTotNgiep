@@ -260,6 +260,8 @@ class RoomService {
       minArea: parseOptionalNonNegative(query.minArea, 'Diện tích từ'),
       maxArea: parseOptionalNonNegative(query.maxArea, 'Diện tích đến'),
       amenityIds: parseIdList(query.amenityIds, 'Tiện ích'),
+      // Số người sẽ ở: chỉ lấy phòng cho phép ở từ chừng ấy người trở lên (cột maxOccupants)
+      minOccupants: query.minOccupants === undefined || query.minOccupants === '' ? { value: undefined } : parseInteger(query.minOccupants, 'Số người ở', 1),
       page: query.page === undefined ? { value: 1 } : parseInteger(query.page, 'Trang', 1),
       limit: query.limit === undefined ? { value: SEARCH_DEFAULT_LIMIT } : parseInteger(query.limit, 'Số phòng mỗi trang', 1),
     });

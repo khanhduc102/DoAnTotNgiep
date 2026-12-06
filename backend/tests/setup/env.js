@@ -12,5 +12,9 @@ process.env.LOGIN_RATE_LIMIT = '1000';
 process.env.REGISTER_RATE_LIMIT = '1000';
 process.env.FORGOT_PASSWORD_RATE_LIMIT = '1000';
 process.env.CHANGE_PASSWORD_RATE_LIMIT = '1000';
+process.env.ASSISTANT_RATE_LIMIT = '1000';
+// Trợ lý tìm phòng (UC-23): không bao giờ gọi Claude API thật khi kiểm thử, kể cả khi .env có key.
+// Test của trợ lý tự gắn một AI giả vào RoomAssistantService.
+process.env.ANTHROPIC_API_KEY = '';
 // Thư (quên mật khẩu) chỉ giữ trong bộ nhớ để test đọc, không bao giờ gửi thật
 process.env.MAIL_TRANSPORT = 'memory';

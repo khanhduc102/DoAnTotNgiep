@@ -25,5 +25,6 @@ router.use('/admin/posts', require('./adminPostRoutes'));
 router.use('/admin/users', require('./adminUserRoutes'));
 router.use('/reviews', require('./reviewRoutes'));
 router.use('/admin/reviews', require('./adminReviewRoutes'));
+router.use('/assistant', require('./assistantRoutes'));
 
 module.exports = router;

@@ -38,6 +38,8 @@ const ENDPOINTS = [
   { uc: 'UC-15', method: 'GET', path: '/locations/provinces', access: 'PUBLIC' },
   { uc: 'UC-15', method: 'GET', path: '/locations/provinces/:id/wards', access: 'PUBLIC' },
   { uc: 'UC-12', method: 'GET', path: '/rooms/:id', access: 'PUBLIC' },
+  // UC-23: trợ lý tìm phòng (công khai, giới hạn số lần theo IP)
+  { uc: 'UC-23', method: 'POST', path: '/assistant/room-search', access: 'PUBLIC' },
   // UC-15, UC-16: đăng tin, quản lý tin (nhà trọ, phòng, tin)
   { uc: 'UC-15', method: 'POST', path: '/properties', access: ['OWNER'] },
   { uc: 'UC-15', method: 'GET', path: '/properties', access: ['OWNER'] },

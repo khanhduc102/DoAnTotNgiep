@@ -12,7 +12,7 @@ export const SORT_OPTIONS = [
 
 // Quận/huyện không còn ô nhập (địa giới mới 07/2025 không có cấp này) nhưng vẫn đọc từ URL cũ để không mất bộ lọc
 const TEXT_KEYS = ['province', 'district', 'ward']
-const NUMBER_KEYS = ['minPrice', 'maxPrice', 'minArea', 'maxArea']
+const NUMBER_KEYS = ['minPrice', 'maxPrice', 'minArea', 'maxArea', 'minOccupants']
 const FILTER_KEYS = [...TEXT_KEYS, ...NUMBER_KEYS, 'amenityIds']
 
 // Mốc chọn nhanh cho khoảng giá (đ/tháng) và diện tích (m²); "custom" = tự nhập từ / đến
@@ -126,6 +126,9 @@ export function describeFilters(filters, amenities = []) {
       label: `Diện tích ${rangeLabel(toNumber(filters.minArea), toNumber(filters.maxArea), formatArea)}`,
       remove: without('minArea', 'maxArea'),
     })
+  }
+  if (filters.minOccupants) {
+    chips.push({ key: 'occupants', label: `Từ ${filters.minOccupants} người ở`, remove: without('minOccupants') })
   }
   const ids = filtersToForm(filters).amenityIds
   for (const id of ids) {
