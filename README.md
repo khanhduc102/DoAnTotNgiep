@@ -1,15 +1,99 @@
 # DUCHOME — Website cho thuê phòng trọ, căn hộ
 
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-6.19-2D3748?logo=prisma&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+
 DUCHOME là đồ án tốt nghiệp: một website cho thuê phòng trọ dùng chung cho 3 vai trò.
 
-- **Mọi người dùng:** đăng ký, đăng nhập, **quên mật khẩu** (nhận liên kết đặt lại qua email), cập nhật hồ sơ.
-- **Người thuê (TENANT):** tìm phòng theo khu vực, giá, diện tích, tiện ích; xem chi tiết; gửi và theo dõi yêu cầu thuê; xem hợp đồng, hóa đơn, công nợ.
-- **Người cho thuê (OWNER):** tạo nhà trọ, phòng, đăng tin; duyệt yêu cầu thuê (hệ thống tự tạo hợp đồng); nhập chỉ số điện nước, lập hóa đơn, ghi nhận thanh toán; xem thống kê doanh thu, công nợ, tỷ lệ lấp đầy.
-- **Quản trị viên (ADMIN):** kiểm duyệt tin đăng, khóa/mở khóa tài khoản, xem thống kê toàn hệ thống.
+- **Người thuê** tìm phòng theo khu vực, giá, diện tích, tiện ích hoặc gõ một câu cho trợ lý.
+- Họ gửi yêu cầu thuê, rồi xem hợp đồng và hóa đơn ngay trên web.
+- **Chủ trọ** đăng tin và duyệt yêu cầu. Hệ thống tự tạo hợp đồng.
+- Chủ trọ lập hóa đơn điện nước hằng tháng và theo dõi công nợ.
+- **Quản trị viên** kiểm duyệt tin đăng và quản lý tài khoản.
 
-Hệ thống có 21 use case (UC-01 → UC-21; bổ sung sau: UC-17 Quên mật khẩu, UC-18 Kết thúc hợp đồng, UC-19 Sửa thông tin nhà trọ, UC-20 Phòng của tôi, UC-21 Bình luận và đánh giá phòng). Báo cáo kiểm thử và bảng truy vết nằm trong [docs/testing](docs/testing).
+## Ảnh giao diện
+
+| Trang chủ | Tìm phòng với bộ lọc |
+|---|---|
+| ![Trang chủ](docs/screenshots/trang-chu-moi/trang-chu-1440.png) | ![Tìm phòng](docs/screenshots/bo-loc/tim-phong-bo-loc-1280.jpg) |
+| **Chi tiết phòng** | **Phòng của tôi (chủ trọ)** |
+| ![Chi tiết phòng](docs/screenshots/ui/after/chi-tiet-phong-1280.jpg) | ![Phòng của tôi](docs/screenshots/uc20/phong-cua-toi-1280.jpg) |
+| **Thống kê kinh doanh** | **Bình luận và đánh giá** |
+| ![Thống kê](docs/screenshots/ui/after/thong-ke-chu-tro-1280.jpg) | ![Bình luận](docs/screenshots/uc21/binh-luan-tra-loi-1280.jpg) |
+
+Ảnh chụp bằng dữ liệu kiểm thử; tên, số điện thoại và địa chỉ trong ảnh là dữ liệu giả.
+
+## Tính năng
+
+Hệ thống có 23 use case (UC-01 → UC-23).
+
+**Mọi người dùng**
+- Đăng ký (UC-01).
+- Đăng nhập (UC-02).
+- Quên mật khẩu (UC-17): nhận liên kết đặt lại qua email.
+- Đổi mật khẩu (UC-22).
+- Cập nhật hồ sơ (UC-10).
+
+**Khách và người thuê (TENANT)**
+- Tìm phòng (UC-11): lọc theo tỉnh, phường, giá, diện tích, số người ở và tiện ích. Danh mục địa giới dùng 34 tỉnh/thành sau sáp nhập 01/07/2025.
+- Trợ lý tìm phòng (UC-23), không bắt buộc: gõ một câu như "phòng dưới 3 triệu ở Hải Châu, có máy lạnh". Trợ lý đổi câu đó thành bộ lọc và chỉ trả về phòng có thật. Cần `ANTHROPIC_API_KEY`, xem [mục 5](#5-biến-môi-trường).
+- Xem chi tiết phòng (UC-12).
+- Gửi yêu cầu thuê (UC-03) và theo dõi yêu cầu (UC-13).
+- Xem hợp đồng, hóa đơn và công nợ (UC-14).
+- Bình luận và hỏi đáp về phòng (UC-21). Chỉ người đã thuê phòng mới chấm sao và gửi ảnh được; chủ trọ trả lời bình luận.
+
+**Chủ trọ (OWNER)**
+- Đăng tin (UC-15): tạo nhà trọ, phòng và ảnh.
+- Quản lý tin đăng (UC-16).
+- Sửa thông tin nhà trọ (UC-19).
+- Phòng của tôi (UC-20): xem phòng trống, phòng đã thuê và người thuê.
+- Duyệt yêu cầu thuê (UC-04): hệ thống tự tạo hợp đồng.
+- Kết thúc hợp đồng (UC-18). Người thuê cũng làm được việc này.
+- Nhập chỉ số điện nước và lập hóa đơn (UC-05).
+- Ghi nhận thanh toán (UC-06).
+- Thống kê doanh thu, công nợ và tỷ lệ lấp đầy (UC-09).
+
+**Quản trị viên (ADMIN)**
+- Kiểm duyệt tin đăng (UC-07).
+- Quản lý tài khoản (UC-08): khóa và mở khóa.
+- Thống kê toàn hệ thống (UC-09).
+
+Báo cáo kiểm thử và bảng truy vết nằm trong [docs/testing](docs/testing).
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+  FE["Frontend<br/>React + Ant Design"] -->|REST /api, JWT| R[Route]
+  R --> C[Controller] --> S[Service] --> Repo[Repository] --> P[Prisma] --> DB[(MySQL)]
+  S -. trợ lý tìm phòng .-> AI[Claude API]
+```
+
+Mỗi tầng ở backend có một việc:
+- **Route** định nghĩa endpoint và phân quyền theo vai trò.
+- **Controller** nhận request và trả response.
+- **Service** giữ nghiệp vụ và kiểm tra dữ liệu.
+- **Repository** truy vấn database qua Prisma.
+
+Khi chạy bằng Docker, nginx phục vụ frontend và chuyển `/api` sang backend.
+
+## Khởi động nhanh
+
+```bash
+git clone https://github.com/khanhduc102/DoAnTotNgiep.git duchome
+cd duchome
+cp .env.docker.example .env      # sửa JWT_SECRET, mật khẩu MySQL, email tài khoản demo
+docker compose up -d --build
+```
+
+Sau khi chạy xong, mở http://localhost:8080 và đăng nhập bằng [tài khoản demo](#4-tài-khoản-demo). Các bước chi tiết nằm ở [mục 2](#2-chạy-nhanh-bằng-docker-khuyên-dùng).
 
 ## Mục lục
+- [Ảnh giao diện](#ảnh-giao-diện) · [Tính năng](#tính-năng) · [Kiến trúc](#kiến-trúc) · [Khởi động nhanh](#khởi-động-nhanh) · [Tác giả](#tác-giả)
+
 1. [Công nghệ](#1-công-nghệ)
 2. [Chạy nhanh bằng Docker (khuyên dùng)](#2-chạy-nhanh-bằng-docker-khuyên-dùng)
 3. [Chạy môi trường phát triển (không Docker)](#3-chạy-môi-trường-phát-triển-không-docker)
@@ -40,7 +124,7 @@ Kiến trúc backend: **Route → Controller → Service → Repository** (thư 
 **Yêu cầu:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS) hoặc Docker Engine + Compose v2 (Linux), Git. Không cần cài Node.js hay MySQL.
 
 ```bash
-git clone <địa-chỉ-repo> duchome
+git clone https://github.com/khanhduc102/DoAnTotNgiep.git duchome
 cd duchome
 ```
 
@@ -501,3 +585,9 @@ Lưu ý: chậm hơn một chút vì đi qua thêm một trạm; gói Vibe hết
 | Sau khi cập nhật bị đăng xuất | Bình thường: token đăng nhập nay gắn với mật khẩu, mọi người đăng nhập lại một lần |
 | Dev: `npm run dev` của frontend báo cổng 5173 đã bị dùng | Tắt tiến trình đang chiếm cổng 5173 (frontend cố định cổng này để khớp CORS) |
 | `npm test` báo không tạo được database | Tài khoản MySQL cần quyền `CREATE`, hoặc đặt `TEST_DATABASE_URL` tới một database `..._test` có sẵn |
+
+## Tác giả
+
+- **Sinh viên thực hiện:** Phan Khánh Đức
+- **Giảng viên hướng dẫn:** TS. Lê Văn Minh
+- **Đơn vị:** Đồ án tốt nghiệp ngành Công nghệ thông tin, Trường Đại học Kiến trúc Đà Nẵng, năm 2026
